@@ -24,6 +24,9 @@ export interface HeroContent {
   primaryCtaUrl: string;
   secondaryCtaLabel: string;
   secondaryCtaUrl: string;
+  headingLine1?: string;
+  headingLine2?: string;
+  headingHighlight?: string;
 }
 
 export interface Stat {

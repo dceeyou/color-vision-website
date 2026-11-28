@@ -1,14 +1,18 @@
 (function (wp) {
   var registerBlockType = wp.blocks.registerBlockType;
   var el = wp.element.createElement;
+  var useState = wp.element.useState;
+  var useRef = wp.element.useRef;
+  var useEffect = wp.element.useEffect;
+  var useLayoutEffect = wp.element.useLayoutEffect;
+
   var components = wp.components;
   var blockEditor = wp.blockEditor;
+  var useBlockProps = (blockEditor && blockEditor.useBlockProps) ? blockEditor.useBlockProps : function (p) { return p; };
 
-  var TextControl = components.TextControl;
-  var TextareaControl = components.TextareaControl;
   var ToggleControl = components.ToggleControl;
   var PanelBody = components.PanelBody;
-  var InspectorControls = blockEditor.InspectorControls || wp.editor.InspectorControls;
+  var InspectorControls = blockEditor.InspectorControls || (wp.editor && wp.editor.InspectorControls);
 
   var cardStyle = {
     padding: '24px',
@@ -78,6 +82,168 @@
     letterSpacing: '0.05em'
   };
 
+  var inputLabelStyle = {
+    display: 'block',
+    fontSize: '11px',
+    fontWeight: '600',
+    color: '#8E9098',
+    textTransform: 'uppercase',
+    letterSpacing: '0.08em',
+    marginBottom: '6px'
+  };
+
+  var inputStyle = {
+    width: '100%',
+    padding: '10px 14px',
+    background: '#161820',
+    color: '#F4F2ED',
+    border: '1px solid rgba(255, 255, 255, 0.15)',
+    borderRadius: '6px',
+    fontSize: '14px',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    boxSizing: 'border-box',
+    outline: 'none',
+    transition: 'border-color 0.2s',
+  };
+
+  var textareaStyle = {
+    width: '100%',
+    padding: '10px 14px',
+    background: '#161820',
+    color: '#F4F2ED',
+    border: '1px solid rgba(255, 255, 255, 0.15)',
+    borderRadius: '6px',
+    fontSize: '14px',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    lineHeight: '1.6',
+    boxSizing: 'border-box',
+    outline: 'none',
+    resize: 'vertical',
+    transition: 'border-color 0.2s',
+  };
+
+  // =========================================================================
+  // STABLE INPUT CONTROLS (Zero Cursor-Jumping & Stable Focus)
+  // Maintains local selectionStart/selectionEnd and restores immediately on render
+  // =========================================================================
+  function StableTextControl(props) {
+    var initialVal = (props.value !== undefined && props.value !== null) ? String(props.value) : '';
+    var state = useState(initialVal);
+    var localVal = state[0];
+    var setLocalVal = state[1];
+
+    var inputRef = useRef(null);
+    var cursorRef = useRef(null);
+    var isTypingRef = useRef(false);
+
+    useEffect(function () {
+      if (props.value !== undefined && props.value !== null) {
+        var strProp = String(props.value);
+        if (strProp !== localVal && !isTypingRef.current) {
+          setLocalVal(strProp);
+        }
+      }
+    }, [props.value]);
+
+    useLayoutEffect(function () {
+      if (inputRef.current && cursorRef.current !== null) {
+        try {
+          inputRef.current.setSelectionRange(cursorRef.current.start, cursorRef.current.end);
+        } catch (err) {}
+        cursorRef.current = null;
+      }
+      isTypingRef.current = false;
+    });
+
+    function handleChange(e) {
+      var nextVal = e.target.value;
+      isTypingRef.current = true;
+      cursorRef.current = {
+        start: e.target.selectionStart,
+        end: e.target.selectionEnd
+      };
+      setLocalVal(nextVal);
+      props.onChange(nextVal);
+    }
+
+    return el('div', { style: { marginBottom: '14px' } },
+      props.label && el('label', { style: inputLabelStyle }, props.label),
+      el('input', {
+        ref: inputRef,
+        type: props.type || 'text',
+        value: localVal,
+        onChange: handleChange,
+        placeholder: props.placeholder || '',
+        style: inputStyle,
+        onFocus: function (e) {
+          e.target.style.borderColor = '#FF5108';
+        },
+        onBlur: function (e) {
+          e.target.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+        }
+      })
+    );
+  }
+
+  function StableTextareaControl(props) {
+    var initialVal = (props.value !== undefined && props.value !== null) ? String(props.value) : '';
+    var state = useState(initialVal);
+    var localVal = state[0];
+    var setLocalVal = state[1];
+
+    var textareaRef = useRef(null);
+    var cursorRef = useRef(null);
+    var isTypingRef = useRef(false);
+
+    useEffect(function () {
+      if (props.value !== undefined && props.value !== null) {
+        var strProp = String(props.value);
+        if (strProp !== localVal && !isTypingRef.current) {
+          setLocalVal(strProp);
+        }
+      }
+    }, [props.value]);
+
+    useLayoutEffect(function () {
+      if (textareaRef.current && cursorRef.current !== null) {
+        try {
+          textareaRef.current.setSelectionRange(cursorRef.current.start, cursorRef.current.end);
+        } catch (err) {}
+        cursorRef.current = null;
+      }
+      isTypingRef.current = false;
+    });
+
+    function handleChange(e) {
+      var nextVal = e.target.value;
+      isTypingRef.current = true;
+      cursorRef.current = {
+        start: e.target.selectionStart,
+        end: e.target.selectionEnd
+      };
+      setLocalVal(nextVal);
+      props.onChange(nextVal);
+    }
+
+    return el('div', { style: { marginBottom: '14px' } },
+      props.label && el('label', { style: inputLabelStyle }, props.label),
+      el('textarea', {
+        ref: textareaRef,
+        rows: props.rows || 3,
+        value: localVal,
+        onChange: handleChange,
+        placeholder: props.placeholder || '',
+        style: textareaStyle,
+        onFocus: function (e) {
+          e.target.style.borderColor = '#FF5108';
+        },
+        onBlur: function (e) {
+          e.target.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+        }
+      })
+    );
+  }
+
   function renderInspector(props, extraControls) {
     var isEnabled = props.attributes.isEnabled !== false;
     return el(InspectorControls, null,
@@ -126,57 +292,61 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-hero'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('01', 'Hero & Studio Headline', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Eyebrow Tagline',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
         el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' } },
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Heading Line 1',
             value: a.headingLine1,
             onChange: function (val) { props.setAttributes({ headingLine1: val }); }
           }),
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Heading Line 2',
             value: a.headingLine2,
             onChange: function (val) { props.setAttributes({ headingLine2: val }); }
           }),
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Highlight Word (Orange)',
             value: a.headingHighlight,
             onChange: function (val) { props.setAttributes({ headingHighlight: val }); }
           })
         ),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Supporting Description',
           rows: 3,
           value: a.description,
           onChange: function (val) { props.setAttributes({ description: val }); }
         }),
         el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' } },
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Primary CTA Button Label',
             value: a.primaryCtaLabel,
             onChange: function (val) { props.setAttributes({ primaryCtaLabel: val }); }
           }),
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Primary CTA URL / Anchor',
             value: a.primaryCtaUrl,
             onChange: function (val) { props.setAttributes({ primaryCtaUrl: val }); }
           })
         ),
         el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' } },
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Secondary CTA Button Label',
             value: a.secondaryCtaLabel,
             onChange: function (val) { props.setAttributes({ secondaryCtaLabel: val }); }
           }),
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'Secondary CTA URL / Link',
             value: a.secondaryCtaUrl,
             onChange: function (val) { props.setAttributes({ secondaryCtaUrl: val }); }
@@ -202,11 +372,15 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-marquee'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('02', 'Discipline Marquee Ticker', isEnabled),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Ticker Loop Text (Separated by middle dots ·)',
           rows: 2,
           value: a.text,
@@ -234,21 +408,25 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-services'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('03', 'Services Showcase', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Eyebrow',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Heading',
           value: a.heading,
           onChange: function (val) { props.setAttributes({ heading: val }); }
         }),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Supporting Description',
           rows: 2,
           value: a.description,
@@ -281,16 +459,20 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-work'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('04', 'Selected Work Portfolio', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Eyebrow',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Heading',
           value: a.heading,
           onChange: function (val) { props.setAttributes({ heading: val }); }
@@ -323,21 +505,25 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-process'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('05', 'Process Methodology', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Eyebrow',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Heading',
           value: a.heading,
           onChange: function (val) { props.setAttributes({ heading: val }); }
         }),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Supporting Description',
           rows: 2,
           value: a.description,
@@ -374,39 +560,43 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-about'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('06', 'About Statement', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Eyebrow',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Primary Heading',
           value: a.heading,
           onChange: function (val) { props.setAttributes({ heading: val }); }
         }),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Primary Statement Paragraph',
           rows: 3,
           value: a.description,
           onChange: function (val) { props.setAttributes({ description: val }); }
         }),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Secondary Supporting Paragraph',
           rows: 3,
           value: a.secondaryDescription,
           onChange: function (val) { props.setAttributes({ secondaryDescription: val }); }
         }),
         el('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' } },
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'CTA Button Label',
             value: a.ctaLabel,
             onChange: function (val) { props.setAttributes({ ctaLabel: val }); }
           }),
-          el(TextControl, {
+          el(StableTextControl, {
             label: 'CTA Link Destination',
             value: a.ctaUrl,
             onChange: function (val) { props.setAttributes({ ctaUrl: val }); }
@@ -433,16 +623,20 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-testimonials'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('07', 'Client Perspectives', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Eyebrow',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Heading',
           value: a.heading,
           onChange: function (val) { props.setAttributes({ heading: val }); }
@@ -475,21 +669,25 @@
     edit: function (props) {
       var a = props.attributes;
       var isEnabled = a.isEnabled !== false;
+      var blockProps = useBlockProps({
+        style: isEnabled ? cardStyle : disabledCardStyle,
+        className: 'cv-homepage-section cv-home-faq'
+      });
 
-      return el('div', { style: isEnabled ? cardStyle : disabledCardStyle },
+      return el('div', blockProps,
         renderInspector(props),
         renderSectionHeader('08', 'Frequently Asked Questions', isEnabled),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Eyebrow',
           value: a.eyebrow,
           onChange: function (val) { props.setAttributes({ eyebrow: val }); }
         }),
-        el(TextControl, {
+        el(StableTextControl, {
           label: 'Section Heading',
           value: a.heading,
           onChange: function (val) { props.setAttributes({ heading: val }); }
         }),
-        el(TextareaControl, {
+        el(StableTextareaControl, {
           label: 'Supporting Description',
           rows: 2,
           value: a.description,

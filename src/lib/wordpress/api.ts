@@ -224,6 +224,9 @@ export async function getHero(): Promise<HeroContent> {
     return {
       eyebrow: h.heroEyebrow || "INDEPENDENT DESIGN STUDIO · SRI LANKA",
       heading,
+      headingLine1: h.heroHeadingLine1 || "WE TRANSFORM",
+      headingLine2: h.heroHeadingLine2 || "IDEAS INTO",
+      headingHighlight: h.heroHeadingHighlight || "EXPERIENCES.",
       highlightedText: h.heroHeadingHighlight || "into meaningful experiences.",
       description: h.heroDescription || "Color Vision brings strategy, creativity and thoughtful design together to shape distinctive brands, intuitive digital products and meaningful digital experiences.",
       primaryCtaLabel: h.heroPrimaryCtaLabel || "VIEW OUR WORK →",
@@ -236,6 +239,9 @@ export async function getHero(): Promise<HeroContent> {
   return {
     eyebrow: "INDEPENDENT DESIGN STUDIO · SRI LANKA",
     heading: "We transform ideas",
+    headingLine1: "WE TRANSFORM",
+    headingLine2: "IDEAS INTO",
+    headingHighlight: "EXPERIENCES.",
     highlightedText: "into meaningful experiences.",
     description: "Color Vision brings strategy, creativity and thoughtful design together to shape distinctive brands, intuitive digital products and meaningful digital experiences.",
     primaryCtaLabel: "VIEW OUR WORK →",

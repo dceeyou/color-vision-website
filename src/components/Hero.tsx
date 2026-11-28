@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,18 +10,6 @@ interface HeroProps {
   hero?: HeroContent;
 }
 
-// Character mapping for staggered kinetic reveals
-const LINE1_WORDS = [
-  { word: "WE", chars: ["W", "E"] },
-  { word: "TRANSFORM", chars: ["T", "R", "A", "N", "S", "F", "O", "R", "M"] },
-];
-
-const LINE2_WORDS = [
-  { word: "IDEAS", chars: ["I", "D", "E", "A", "S"] },
-  { word: "INTO", chars: ["I", "N", "T", "O"] },
-];
-
-const FULL_WORD = "EXPERIENCES.";
 // Natural keystroke delay sequence (approximately 55-75ms, subtle pauses for human cadence)
 const KEYSTROKE_DELAYS = [65, 70, 65, 80, 60, 65, 70, 65, 75, 65, 80, 110];
 
@@ -60,6 +48,25 @@ export default function Hero({ hero }: HeroProps) {
   const ambientLightLeftRef = useRef<HTMLDivElement>(null);
   const peripheralDecorRef = useRef<HTMLDivElement>(null);
   const mouseLightRef = useRef<HTMLDivElement>(null);
+
+  // Dynamic headline texts from CMS with rock-solid studio defaults
+  const line1Text = (hero?.headingLine1 || "WE TRANSFORM").trim();
+  const line2Text = (hero?.headingLine2 || "IDEAS INTO").trim();
+  const highlightWord = (hero?.headingHighlight || hero?.highlightedText || "EXPERIENCES.").trim();
+
+  const line1Words = useMemo(() => {
+    return line1Text.split(/\s+/).filter(Boolean).map((word) => ({
+      word,
+      chars: Array.from(word),
+    }));
+  }, [line1Text]);
+
+  const line2Words = useMemo(() => {
+    return line2Text.split(/\s+/).filter(Boolean).map((word) => ({
+      word,
+      chars: Array.from(word),
+    }));
+  }, [line2Text]);
 
   // Content Refs for sequential kinetic typography entrance
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -130,7 +137,7 @@ export default function Hero({ hero }: HeroProps) {
     ];
 
     if (isReduced) {
-      setTypedCount(FULL_WORD.length);
+      setTypedCount(highlightWord.length);
       setShowCursor(false);
       gsap.set(revealElements, { opacity: 1, y: 0, yPercent: 0, rotate: 0, x: 0, filter: "none" });
       if (line1Ref.current) {
@@ -259,7 +266,7 @@ export default function Hero({ hero }: HeroProps) {
       );
 
     // =========================================================================
-    // 2. TYPEWRITER ANIMATION FOR LINE 03 ("EXPERIENCES.")
+    // 2. TYPEWRITER ANIMATION FOR LINE 03 (Highlight Word)
     // Begins right after the first two lines complete their entrance (~1.45s)
     // =========================================================================
     const typewriterStartDelay = 1450;
@@ -268,13 +275,13 @@ export default function Hero({ hero }: HeroProps) {
       setShowCursor(true);
 
       let cumulativeDelay = 0;
-      for (let i = 0; i < FULL_WORD.length; i++) {
+      for (let i = 0; i < highlightWord.length; i++) {
         cumulativeDelay += KEYSTROKE_DELAYS[i] || 65;
         const charTimer = setTimeout(() => {
           setTypedCount(i + 1);
 
-          // Once final period is typed, hold cursor for 450ms then remove permanently
-          if (i === FULL_WORD.length - 1) {
+          // Once final character is typed, hold cursor for 450ms then remove permanently
+          if (i === highlightWord.length - 1) {
             const finishTimer = setTimeout(() => {
               setShowCursor(false);
             }, 450);
@@ -592,19 +599,19 @@ export default function Hero({ hero }: HeroProps) {
         <h1
           ref={headlineRef}
           className="relative w-full max-w-[1240px] mx-auto flex flex-col items-center justify-center select-none"
-          aria-label="We transform ideas into experiences."
+          aria-label={`${line1Text} ${line2Text} ${highlightWord}`}
         >
           {/* Accessible screen reader announcement (avoids announcing character-by-character changes) */}
-          <span className="sr-only">WE TRANSFORM IDEAS INTO EXPERIENCES.</span>
+          <span className="sr-only">{`${line1Text} ${line2Text} ${highlightWord}`}</span>
 
-          {/* LINE 01: WE TRANSFORM (#F4F2ED Inter Tight Bold) */}
+          {/* LINE 01: Dynamic Heading Line 1 (#F4F2ED Inter Tight Bold) */}
           <div className="overflow-hidden py-1" aria-hidden="true">
             <span
               ref={line1Ref}
               className="inline-flex flex-wrap items-center justify-center font-[800] text-[#F4F2ED] uppercase tracking-[-0.035em] leading-[0.94] text-[44px] sm:text-[64px] md:text-[84px] lg:text-[104px] xl:text-[120px]"
             >
-              {LINE1_WORDS.map((w, wIdx) => (
-                <span key={w.word} className="inline-flex whitespace-nowrap">
+              {line1Words.map((w, wIdx) => (
+                <span key={`${w.word}-${wIdx}`} className="inline-flex whitespace-nowrap">
                   {w.chars.map((char, cIdx) => (
                     <span
                       key={cIdx}
@@ -613,7 +620,7 @@ export default function Hero({ hero }: HeroProps) {
                       {char}
                     </span>
                   ))}
-                  {wIdx < LINE1_WORDS.length - 1 && (
+                  {wIdx < line1Words.length - 1 && (
                     <span className="inline-block">&nbsp;</span>
                   )}
                 </span>
@@ -621,14 +628,14 @@ export default function Hero({ hero }: HeroProps) {
             </span>
           </div>
 
-          {/* LINE 02: IDEAS INTO (#F4F2ED Inter Tight Bold) */}
+          {/* LINE 02: Dynamic Heading Line 2 (#F4F2ED Inter Tight Bold) */}
           <div className="overflow-hidden py-1 -mt-1 sm:-mt-2 md:-mt-3" aria-hidden="true">
             <span
               ref={line2Ref}
               className="inline-flex flex-wrap items-center justify-center font-[800] text-[#F4F2ED] uppercase tracking-[-0.035em] leading-[0.94] text-[44px] sm:text-[64px] md:text-[84px] lg:text-[104px] xl:text-[120px]"
             >
-              {LINE2_WORDS.map((w, wIdx) => (
-                <span key={w.word} className="inline-flex whitespace-nowrap">
+              {line2Words.map((w, wIdx) => (
+                <span key={`${w.word}-${wIdx}`} className="inline-flex whitespace-nowrap">
                   {w.chars.map((char, cIdx) => (
                     <span
                       key={cIdx}
@@ -637,7 +644,7 @@ export default function Hero({ hero }: HeroProps) {
                       {char}
                     </span>
                   ))}
-                  {wIdx < LINE2_WORDS.length - 1 && (
+                  {wIdx < line2Words.length - 1 && (
                     <span className="inline-block">&nbsp;</span>
                   )}
                 </span>
@@ -645,7 +652,7 @@ export default function Hero({ hero }: HeroProps) {
             </span>
           </div>
 
-          {/* LINE 03: EXPERIENCES. (Instrument Serif Italic, Signature Orange with Typewriter Reveal) */}
+          {/* LINE 03: Highlight Word (Instrument Serif Italic, Signature Orange with Typewriter Reveal) */}
           <div className="py-1 -mt-1 sm:-mt-2 md:-mt-3 relative flex items-center justify-center font-editorial italic" aria-hidden="true">
             <span
               ref={line3Ref}
@@ -658,7 +665,7 @@ export default function Hero({ hero }: HeroProps) {
                 style={{ fontFamily: "var(--font-editorial, 'Instrument Serif', Georgia, serif)" }}
                 aria-hidden="true"
               >
-                {FULL_WORD}
+                {highlightWord}
               </span>
 
               {/* Progressive typewriter character reveal with slim orange cursor */}
@@ -670,7 +677,7 @@ export default function Hero({ hero }: HeroProps) {
                   className="font-editorial italic"
                   style={{ fontFamily: "var(--font-editorial, 'Instrument Serif', Georgia, serif)" }}
                 >
-                  {FULL_WORD.slice(0, typedCount)}
+                  {highlightWord.slice(0, typedCount)}
                 </span>
                 {showCursor && (
                   <span

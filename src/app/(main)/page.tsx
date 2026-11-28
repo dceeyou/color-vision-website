@@ -7,6 +7,7 @@ import Statement from "@/components/Statement";
 import Testimonials from "@/components/Testimonials";
 import FAQSection from "@/components/home/FAQSection";
 import ContinuousBackground from "@/components/ContinuousBackground";
+import { HeroContent } from "@/lib/wordpress/types";
 import { 
   getHero, 
   getAbout, 
@@ -39,13 +40,14 @@ export default async function Home() {
         switch (sec.section) {
           case "hero": {
             const d = sec.data || {};
-            const mergedHero = {
+            const mergedHero: HeroContent = {
               ...hero,
               ...(d.eyebrow ? { eyebrow: d.eyebrow } : {}),
-              ...(d.headingLine1 || d.headingLine2 ? {
-                heading: [d.headingLine1, d.headingLine2].filter(Boolean).join(" ")
-              } : {}),
-              ...(d.headingHighlight ? { highlightedText: d.headingHighlight } : {}),
+              headingLine1: d.headingLine1 || hero.headingLine1 || "WE TRANSFORM",
+              headingLine2: d.headingLine2 || hero.headingLine2 || "IDEAS INTO",
+              headingHighlight: d.headingHighlight || hero.headingHighlight || "EXPERIENCES.",
+              highlightedText: d.headingHighlight || hero.highlightedText || "into meaningful experiences.",
+              heading: [d.headingLine1 || hero.headingLine1, d.headingLine2 || hero.headingLine2].filter(Boolean).join(" "),
               ...(d.description ? { description: d.description } : {}),
               ...(d.primaryCtaLabel ? { primaryCtaLabel: d.primaryCtaLabel } : {}),
               ...(d.primaryCtaUrl ? { primaryCtaUrl: d.primaryCtaUrl } : {}),
