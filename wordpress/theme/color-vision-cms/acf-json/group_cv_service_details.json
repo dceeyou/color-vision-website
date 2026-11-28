@@ -1,0 +1,83 @@
+{
+  "key": "group_cv_service_details",
+  "title": "Service Details",
+  "fields": [
+    {
+      "key": "field_cv_service_number",
+      "label": "Service Number (e.g. 01, 02)",
+      "name": "service_number",
+      "type": "text",
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_service_short_desc",
+      "label": "Short Summary Description",
+      "name": "short_description",
+      "type": "textarea",
+      "rows": 3,
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_service_long_desc",
+      "label": "Full Overview Description",
+      "name": "long_description",
+      "type": "wysiwyg",
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_service_category",
+      "label": "Category",
+      "name": "category",
+      "type": "select",
+      "choices": {
+        "Branding": "Branding",
+        "Design": "Design",
+        "Product": "Product",
+        "Web": "Web",
+        "Systems": "Systems",
+        "Communication": "Communication"
+      },
+      "default_value": "Branding",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_service_icon",
+      "label": "Service Icon / Vector Graphic",
+      "name": "service_icon",
+      "type": "image",
+      "return_format": "array",
+      "preview_size": "thumbnail",
+      "library": "all",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_service_featured",
+      "label": "Featured on Homepage",
+      "name": "is_featured",
+      "type": "true_false",
+      "default_value": 1,
+      "ui": 1,
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "services"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "serviceFields"
+}

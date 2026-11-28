@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { contactData } from "@/lib/contact/contactData";
+import { getContactPage } from "@/lib/wordpress/api";
 import ContactHero from "@/components/contact/ContactHero";
 import ContactForm from "@/components/contact/ContactForm";
 import ContactInformation from "@/components/contact/ContactInformation";
@@ -21,7 +21,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contactData = await getContactPage();
+
   return (
     <main className="relative min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108]/20 selection:text-[#FF5108]">
       {/* 1. Contact Hero */}

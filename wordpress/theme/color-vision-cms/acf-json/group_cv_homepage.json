@@ -1,0 +1,154 @@
+{
+  "key": "group_cv_homepage",
+  "title": "Homepage Content & Hero Settings",
+  "fields": [
+    {
+      "key": "field_cv_hero_eyebrow",
+      "label": "Hero Eyebrow",
+      "name": "hero_eyebrow",
+      "type": "text",
+      "default_value": "INDEPENDENT DESIGN STUDIO \u00b7 SRI LANKA",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_heading_line1",
+      "label": "Hero Heading Line 1",
+      "name": "hero_heading_line1",
+      "type": "text",
+      "default_value": "WE TRANSFORM",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_heading_line2",
+      "label": "Hero Heading Line 2",
+      "name": "hero_heading_line2",
+      "type": "text",
+      "default_value": "IDEAS INTO",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_heading_highlight",
+      "label": "Hero Heading Highlight (Italic Orange)",
+      "name": "hero_heading_highlight",
+      "type": "text",
+      "default_value": "EXPERIENCES.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_description",
+      "label": "Hero Supporting Description",
+      "name": "hero_description",
+      "type": "textarea",
+      "rows": 3,
+      "default_value": "Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_primary_cta_label",
+      "label": "Primary CTA Label",
+      "name": "hero_primary_cta_label",
+      "type": "text",
+      "default_value": "VIEW OUR WORK \u2192",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_primary_cta_url",
+      "label": "Primary CTA Destination",
+      "name": "hero_primary_cta_url",
+      "type": "text",
+      "default_value": "#work",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_secondary_cta_label",
+      "label": "Secondary CTA Label",
+      "name": "hero_secondary_cta_label",
+      "type": "text",
+      "default_value": "START A PROJECT \u2192",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_hero_secondary_cta_url",
+      "label": "Secondary CTA Destination",
+      "name": "hero_secondary_cta_url",
+      "type": "text",
+      "default_value": "/contact",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_marquee_text",
+      "label": "Marquee Ticker Text",
+      "name": "marquee_text",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "BRAND IDENTITY \u00b7 UI/UX DESIGN \u00b7 DIGITAL PRODUCTS \u00b7 DESIGN SYSTEMS \u00b7 CREATIVE DIRECTION",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_about_eyebrow",
+      "label": "About Section Eyebrow",
+      "name": "about_eyebrow",
+      "type": "text",
+      "default_value": "ABOUT COLOR VISION",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_about_heading",
+      "label": "About Section Heading",
+      "name": "about_heading",
+      "type": "text",
+      "default_value": "We turn ideas into clear, meaningful experiences.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_about_description",
+      "label": "About Section Description",
+      "name": "about_description",
+      "type": "textarea",
+      "rows": 4,
+      "default_value": "Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_home_seo_title",
+      "label": "SEO Meta Title",
+      "name": "seo_title",
+      "type": "text",
+      "default_value": "Color Vision \u2014 Design That Matters.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_home_seo_description",
+      "label": "SEO Meta Description",
+      "name": "seo_description",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Independent design studio based in Sri Lanka helping ambitious businesses turn ideas into clear brands, digital products and meaningful experiences.",
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "page_type",
+        "operator": "==",
+        "value": "front_page"
+      }
+    ],
+    [
+      {
+        "param": "page",
+        "operator": "==",
+        "value": "home"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "homepageFields"
+}

@@ -1,0 +1,111 @@
+{
+  "key": "group_cv_contact_page",
+  "title": "Contact Page Channels & Introduction",
+  "fields": [
+    {
+      "key": "field_cv_contact_hero_eyebrow",
+      "label": "Hero Eyebrow",
+      "name": "hero_eyebrow",
+      "type": "text",
+      "default_value": "LET'S CREATE TOGETHER",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_hero_h1",
+      "label": "Hero Heading Line 1",
+      "name": "hero_heading1",
+      "type": "text",
+      "default_value": "Have a project in mind?",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_hero_h2",
+      "label": "Hero Heading Line 2",
+      "name": "hero_heading2",
+      "type": "text",
+      "default_value": "Let's make it matter.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_hero_desc",
+      "label": "Hero Description",
+      "name": "hero_description",
+      "type": "textarea",
+      "rows": 3,
+      "default_value": "Tell us what you're working on and what you're trying to solve. We'll bring strategy and purposeful design together to turn your idea into an experience people can understand, use, and remember.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_email",
+      "label": "Studio Contact Email",
+      "name": "email",
+      "type": "text",
+      "default_value": "info@colorvision.lk",
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_phone",
+      "label": "Phone / Mobile",
+      "name": "phone",
+      "type": "text",
+      "default_value": "+94 76 142 8445",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_whatsapp",
+      "label": "WhatsApp Direct URL",
+      "name": "whatsapp_url",
+      "type": "url",
+      "default_value": "https://wa.me/94761428445",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_location",
+      "label": "Studio Location",
+      "name": "location",
+      "type": "text",
+      "default_value": "Colombo, Sri Lanka",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_form_heading",
+      "label": "Inquiry Form Heading",
+      "name": "form_heading",
+      "type": "text",
+      "default_value": "Start a Project",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_form_desc",
+      "label": "Inquiry Form Description",
+      "name": "form_description",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Share your project goals, timelines, and requirements. We review every inquiry carefully and respond within 24-48 business hours.",
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "page",
+        "operator": "==",
+        "value": "contact"
+      }
+    ],
+    [
+      {
+        "param": "page_template",
+        "operator": "==",
+        "value": "page-contact.php"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "contactFields"
+}

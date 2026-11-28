@@ -1,0 +1,174 @@
+{
+  "key": "group_cv_project_metadata",
+  "title": "Project Specification & Metadata",
+  "fields": [
+    {
+      "key": "field_cv_proj_subtitle",
+      "label": "Subtitle / Tagline",
+      "name": "subtitle",
+      "type": "text",
+      "instructions": "One-line descriptive summary of the project scope",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_short_desc",
+      "label": "Short Summary Description",
+      "name": "short_description",
+      "type": "textarea",
+      "rows": 3,
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_full_desc",
+      "label": "Full Overview Description",
+      "name": "full_description",
+      "type": "wysiwyg",
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_client",
+      "label": "Client Partner Name",
+      "name": "client",
+      "type": "text",
+      "default_value": "Studio Partner",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_industry",
+      "label": "Industry Domain",
+      "name": "industry",
+      "type": "text",
+      "default_value": "Technology & Design",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_year",
+      "label": "Project Year",
+      "name": "year",
+      "type": "text",
+      "default_value": "2025",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_duration",
+      "label": "Project Duration",
+      "name": "duration",
+      "type": "text",
+      "default_value": "8 Weeks",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_status",
+      "label": "Project Availability Status",
+      "name": "project_status",
+      "type": "select",
+      "instructions": "Coming Soon locks the thumbnail with blur and disables case-study navigation.",
+      "choices": {
+        "AVAILABLE": "Available (Public Case Study)",
+        "COMING_SOON": "Coming Soon (Blurred & Locked)"
+      },
+      "default_value": "AVAILABLE",
+      "ui": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_featured",
+      "label": "Featured on Homepage Work Grid",
+      "name": "featured_project",
+      "type": "true_false",
+      "default_value": 1,
+      "ui": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_services_provided",
+      "label": "Services Provided (Comma Separated)",
+      "name": "services_provided",
+      "type": "text",
+      "instructions": "e.g. Interface Design, Product Strategy, Design System",
+      "default_value": "Brand Identity, UI/UX Design",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_tools_used",
+      "label": "Tools & Technologies (Comma Separated)",
+      "name": "tools_used",
+      "type": "text",
+      "instructions": "e.g. Figma, Next.js, Design Systems",
+      "default_value": "Figma, Design Systems",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_team_credits",
+      "label": "Team & Credits",
+      "name": "team_credits",
+      "type": "textarea",
+      "rows": 2,
+      "instructions": "e.g. Lead Designer: Dilshan Udawatta",
+      "default_value": "Lead Designer: Dilshan Udawatta",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_live_url",
+      "label": "Live External Project URL",
+      "name": "live_url",
+      "type": "url",
+      "instructions": "Optional external website or product URL",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_hero_image",
+      "label": "Hero Image (Full Resolution)",
+      "name": "hero_image",
+      "type": "image",
+      "return_format": "array",
+      "preview_size": "medium",
+      "library": "all",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_thumbnail_image",
+      "label": "Thumbnail Image (Card Preview)",
+      "name": "thumbnail_image",
+      "type": "image",
+      "return_format": "array",
+      "preview_size": "thumbnail",
+      "library": "all",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_seo_title",
+      "label": "SEO Case Study Title",
+      "name": "seo_title",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_proj_seo_desc",
+      "label": "SEO Case Study Meta Description",
+      "name": "seo_description",
+      "type": "textarea",
+      "rows": 2,
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "projects"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "projectFields"
+}

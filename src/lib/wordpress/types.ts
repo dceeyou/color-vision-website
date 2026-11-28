@@ -103,3 +103,11 @@ export interface ContactContent {
   formHeading: string;
   formSuccessMessage: string;
 }
+
+// Re-export page and component data models for unified Headless CMS access
+export type { FAQData, FAQItem } from "@/lib/faq/types";
+export type { AboutPageData } from "@/lib/about/types";
+export type { ContactPageData } from "@/lib/contact/types";
+export type { LegalPageData, LegalSection } from "@/lib/legal/types";
+export type { CaseStudyProject, CaseStudyBlock } from "@/lib/types/caseStudy";
+

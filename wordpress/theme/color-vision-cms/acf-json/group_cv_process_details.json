@@ -1,0 +1,48 @@
+{
+  "key": "group_cv_process_details",
+  "title": "Process Step Details",
+  "fields": [
+    {
+      "key": "field_cv_step_number",
+      "label": "Step Number (e.g. 01, 02, 03, 04, 05)",
+      "name": "step_number",
+      "type": "text",
+      "default_value": "01",
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_step_label",
+      "label": "Step Label Capsule (e.g. DISCOVER, DEFINE, DESIGN)",
+      "name": "step_label",
+      "type": "text",
+      "default_value": "DISCOVER",
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_step_desc",
+      "label": "Step Methodology Description",
+      "name": "step_description",
+      "type": "textarea",
+      "rows": 3,
+      "required": 1,
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "process_steps"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "processFields"
+}

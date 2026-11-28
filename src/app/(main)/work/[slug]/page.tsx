@@ -1,5 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { draftMode } from "next/headers";
+import Link from "next/link";
 import { getCaseStudyBySlug, getAllCaseStudySlugs } from "@/lib/wordpress/api";
 import ProjectHero from "@/components/case-study/ProjectHero";
 import BlockRenderer from "@/components/case-study/BlockRenderer";
@@ -56,7 +58,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // Dynamic Case Study Page Template
 export default async function CaseStudyPage({ params }: PageProps) {
   const { slug } = await params;
-  const project = await getCaseStudyBySlug(slug);
+  const draft = await draftMode();
+  const project = await getCaseStudyBySlug(slug, draft.isEnabled);
 
   if (!project) {
     notFound();
@@ -69,6 +72,19 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
   return (
     <article className="min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108] selection:text-[#08090D]">
+      {/* Draft Mode Preview Banner */}
+      {draft.isEnabled && (
+        <div className="sticky top-0 z-50 w-full bg-[#FF5108] text-[#08090D] px-4 py-2 text-center text-xs font-[700] uppercase tracking-wider flex items-center justify-center gap-3">
+          <span>WordPress Preview Mode Active (Viewing Draft Content)</span>
+          <Link
+            href={`/api/disable-draft?redirect=/work/${slug}`}
+            className="underline hover:text-white transition-colors"
+          >
+            Exit Preview
+          </Link>
+        </div>
+      )}
+
       {/* 01. Dynamic Project Hero */}
       <ProjectHero project={project} />
 

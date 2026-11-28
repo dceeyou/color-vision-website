@@ -1,0 +1,175 @@
+{
+  "key": "group_cv_founder_profile",
+  "title": "About Page & Founder Profile",
+  "fields": [
+    {
+      "key": "field_cv_about_hero_eyebrow",
+      "label": "About Hero Eyebrow",
+      "name": "hero_eyebrow",
+      "type": "text",
+      "default_value": "ABOUT COLOR VISION / INDEPENDENT DESIGN STUDIO",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_about_hero_h1",
+      "label": "About Hero Line 1",
+      "name": "hero_heading1",
+      "type": "text",
+      "default_value": "Design with purpose.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_about_hero_h2",
+      "label": "About Hero Line 2",
+      "name": "hero_heading2",
+      "type": "text",
+      "default_value": "Create with intention.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_about_hero_desc",
+      "label": "About Hero Description",
+      "name": "hero_description",
+      "type": "textarea",
+      "rows": 3,
+      "default_value": "We're an independent design studio helping businesses turn ideas into clear brands, intuitive digital products and meaningful digital experiences.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_story_heading",
+      "label": "Studio Story Heading",
+      "name": "story_heading",
+      "type": "text",
+      "default_value": "Built on the belief that clarity creates value.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_story_highlight",
+      "label": "Studio Story Highlight Statement",
+      "name": "story_highlight",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Design is not what something looks like in isolation. It is how clearly an idea is understood, how naturally an interface responds, and how deeply a brand resonates in the real world.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_name",
+      "label": "Founder Full Name",
+      "name": "founder_name",
+      "type": "text",
+      "default_value": "Dilshan Udawatta",
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_role",
+      "label": "Founder Title / Role",
+      "name": "founder_role",
+      "type": "text",
+      "default_value": "Founder & Lead Designer",
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_location",
+      "label": "Founder Location",
+      "name": "founder_location",
+      "type": "text",
+      "default_value": "Colombo, Sri Lanka",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_exp_years",
+      "label": "Years of Experience",
+      "name": "founder_experience_years",
+      "type": "text",
+      "default_value": "10+ Years",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_founded_date",
+      "label": "Founded Studio Date",
+      "name": "founder_founded_date",
+      "type": "text",
+      "default_value": "Est. 2024",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_bio",
+      "label": "Founder Biography",
+      "name": "founder_bio",
+      "type": "wysiwyg",
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "default_value": "<p>Dilshan Udawatta is a designer, creative strategist, and the founder of Color Vision. With over a decade of hands-on experience across digital design, brand development, and interface architecture, he has partnered with ambitious founders, emerging technology startups, and established enterprises across Sri Lanka, Australia, Singapore, and the United Kingdom.</p>",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_portrait",
+      "label": "Founder Portrait Image (Media Library)",
+      "name": "founder_portrait",
+      "type": "image",
+      "instructions": "Upload or select Dilshan Udawatta's high-resolution portrait from the WordPress Media Library.",
+      "return_format": "array",
+      "preview_size": "medium",
+      "library": "all",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_quote_line1",
+      "label": "Philosophy Quote Line 1",
+      "name": "founder_quote_line1",
+      "type": "text",
+      "default_value": "Good design is not about",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_quote_hl",
+      "label": "Philosophy Quote Highlight",
+      "name": "founder_quote_highlight",
+      "type": "text",
+      "default_value": "decorating an idea.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_quote_line2",
+      "label": "Philosophy Quote Line 2",
+      "name": "founder_quote_line2",
+      "type": "text",
+      "default_value": "It's about making it unmistakably clear.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_founder_quote_sub",
+      "label": "Philosophy Supporting Text",
+      "name": "founder_quote_supporting",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Every pixel, word, and interaction either creates clarity or causes confusion. We deliberately choose clarity.",
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "page",
+        "operator": "==",
+        "value": "about"
+      }
+    ],
+    [
+      {
+        "param": "page_template",
+        "operator": "==",
+        "value": "page-about.php"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "aboutFields"
+}

@@ -1,0 +1,72 @@
+{
+  "key": "group_cv_testimonial_details",
+  "title": "Testimonial Details",
+  "fields": [
+    {
+      "key": "field_cv_testimonial_client_role",
+      "label": "Client Role / Title",
+      "name": "client_role",
+      "type": "text",
+      "default_value": "Product Director",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_testimonial_company_name",
+      "label": "Company / Organization Name",
+      "name": "company_name",
+      "type": "text",
+      "default_value": "Company Name",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_testimonial_quote",
+      "label": "Testimonial Statement / Quote",
+      "name": "quote",
+      "type": "textarea",
+      "rows": 4,
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_testimonial_service_cat",
+      "label": "Service Category Delivered",
+      "name": "service_category",
+      "type": "text",
+      "default_value": "UI/UX & Product Design",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_testimonial_project_ref",
+      "label": "Project Reference (e.g. 01 — Elegant AI)",
+      "name": "project_reference",
+      "type": "text",
+      "default_value": "01 — Elegant AI",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_testimonial_company_logo",
+      "label": "Company Logo (SVG / Monochrome PNG)",
+      "name": "company_logo",
+      "type": "image",
+      "return_format": "array",
+      "preview_size": "thumbnail",
+      "library": "all",
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "testimonials"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "testimonialFields"
+}

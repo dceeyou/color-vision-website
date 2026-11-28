@@ -430,9 +430,12 @@ export default function Hero({ hero }: HeroProps) {
   const eyebrowText =
     hero?.eyebrow || "INDEPENDENT DESIGN STUDIO · SRI LANKA";
   const descriptionText =
+    hero?.description ||
     "Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.";
   const primaryText = (hero?.primaryCtaLabel || "VIEW OUR WORK").replace("→", "").trim();
   const secondaryText = (hero?.secondaryCtaLabel || "START A PROJECT").replace("→", "").trim();
+  const primaryUrl = hero?.primaryCtaUrl || "#work";
+  const secondaryUrl = hero?.secondaryCtaUrl || "/contact";
 
   return (
     <section
@@ -694,23 +697,38 @@ export default function Hero({ hero }: HeroProps) {
           className="opacity-0 mt-7 sm:mt-8 md:mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto"
         >
           {/* Primary CTA: Studio Orange with Deep Black Text */}
-          <a
-            href="#work"
-            onClick={(e) => scrollToAnchor(e, "work")}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#FF5108] text-[#08090D] border border-[#FF5108] px-7 sm:px-8 py-3.5 sm:py-4 font-[700] uppercase tracking-[0.1em] text-[12px] sm:text-[13px] rounded-full hover:bg-[#FF7A24] hover:shadow-[0_0_24px_rgba(255,81,8,0.35)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF5108]"
-          >
-            <span>{primaryText}</span>
-            <span
-              className="transition-transform duration-300 group-hover:translate-x-1"
-              aria-hidden="true"
+          {primaryUrl.startsWith("#") ? (
+            <a
+              href={primaryUrl}
+              onClick={(e) => scrollToAnchor(e, primaryUrl.replace("#", ""))}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#FF5108] text-[#08090D] border border-[#FF5108] px-7 sm:px-8 py-3.5 sm:py-4 font-[700] uppercase tracking-[0.1em] text-[12px] sm:text-[13px] rounded-full hover:bg-[#FF7A24] hover:shadow-[0_0_24px_rgba(255,81,8,0.35)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF5108]"
             >
-              →
-            </span>
-          </a>
+              <span>{primaryText}</span>
+              <span
+                className="transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </a>
+          ) : (
+            <Link
+              href={primaryUrl}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#FF5108] text-[#08090D] border border-[#FF5108] px-7 sm:px-8 py-3.5 sm:py-4 font-[700] uppercase tracking-[0.1em] text-[12px] sm:text-[13px] rounded-full hover:bg-[#FF7A24] hover:shadow-[0_0_24px_rgba(255,81,8,0.35)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF5108]"
+            >
+              <span>{primaryText}</span>
+              <span
+                className="transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              >
+                →
+              </span>
+            </Link>
+          )}
 
           {/* Secondary CTA: Sleek Glass Surface with White/Orange Hover Border */}
           <Link
-            href="/contact"
+            href={secondaryUrl}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white/[0.035] backdrop-blur-md text-[#F4F2ED] border border-white/[0.14] px-7 sm:px-8 py-3.5 sm:py-4 font-[700] uppercase tracking-[0.1em] text-[12px] sm:text-[13px] rounded-full hover:border-[#FF5108] hover:text-white hover:bg-white/[0.07] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF5108]"
           >
             <span>{secondaryText}</span>

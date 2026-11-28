@@ -1,0 +1,46 @@
+{
+  "key": "group_cv_faq_details",
+  "title": "FAQ Item Details",
+  "fields": [
+    {
+      "key": "field_cv_faq_question",
+      "label": "Question",
+      "name": "question",
+      "type": "text",
+      "instructions": "Leave blank to use the post title as question",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_faq_answer",
+      "label": "Answer",
+      "name": "answer",
+      "type": "textarea",
+      "rows": 4,
+      "required": 1,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_faq_order",
+      "label": "Display Sequence Number",
+      "name": "display_order",
+      "type": "number",
+      "default_value": 1,
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "faqs"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "faqFields"
+}

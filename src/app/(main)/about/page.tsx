@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { aboutData } from "@/lib/about/aboutData";
+import { getAboutPage } from "@/lib/wordpress/api";
 import AboutHero from "@/components/about/AboutHero";
 import StudioStory from "@/components/about/StudioStory";
 import StudioPhilosophy from "@/components/about/StudioPhilosophy";
@@ -25,7 +25,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const aboutData = await getAboutPage();
+
   return (
     <main className="relative min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108]/20 selection:text-[#FF5108]">
       {/* 1. Hero */}
