@@ -142,6 +142,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     brandName: "Color Vision",
     tagline: "Design That Matters.",
     email: "info@colorvision.lk",
+    phone: "+94 76 142 8445",
     location: "Sri Lanka",
     footerDescription: "Independent design studio based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.",
     socialLinks: {

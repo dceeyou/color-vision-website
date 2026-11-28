@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { SiteSettings } from "@/lib/wordpress/types";
 
-export default function Footer() {
+interface FooterProps {
+  settings?: SiteSettings;
+}
+
+export default function Footer({ settings }: FooterProps) {
   const navLinks = [
     { name: "Work", href: "/#work" },
     { name: "Services", href: "/#services" },
@@ -12,13 +17,24 @@ export default function Footer() {
     { name: "Contact", href: "/contact" },
   ];
 
-  // Configurable social destinations (kept clean and inactive until live handles are configured)
+  // Configurable social destinations from WordPress Site Settings API
   const socialLinks = [
-    { name: "Instagram", url: "#" },
-    { name: "LinkedIn", url: "#" },
-    { name: "Behance", url: "#" },
-    { name: "Dribbble", url: "#" },
+    { name: "Instagram", url: settings?.socialLinks?.instagram || "#" },
+    { name: "LinkedIn", url: settings?.socialLinks?.linkedin || "#" },
+    { name: "Behance", url: settings?.socialLinks?.behance || "#" },
+    { name: "Dribbble", url: settings?.socialLinks?.dribbble || "#" },
   ];
+
+  const email = settings?.email || "info@colorvision.lk";
+  const phone = settings?.phone || "+94 76 142 8445";
+  const location = settings?.location || "Maguruboda Road, Dodangoda, Kalutara South, Sri Lanka";
+  const footerStatement = settings?.footerStatement || "Ideas, made clear.";
+  const footerDescription =
+    settings?.footerDescription ||
+    "Independent design studio based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.";
+  const copyrightText =
+    settings?.copyrightText ||
+    `© ${new Date().getFullYear()} Color Vision. All rights reserved.`;
 
   const handleScrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href === "/about" || href === "/contact") {
@@ -70,16 +86,17 @@ export default function Footer() {
 
             {/* Main Statement */}
             <h2 className="text-[36px] sm:text-[46px] md:text-[56px] lg:text-[64px] font-[800] tracking-[-0.03em] leading-tight select-none">
-              <span className="text-[#F4F2ED]">Ideas, </span>
-              <span className="text-[#FF5108]">made clear.</span>
+              <span className="text-[#F4F2ED]">{footerStatement.split(',')[0] || "Ideas"}, </span>
+              <span className="text-[#FF5108]">
+                {footerStatement.includes(',') ? footerStatement.split(',').slice(1).join(',').trim() : "made clear."}
+              </span>
             </h2>
           </div>
 
           {/* Supporting Description */}
           <div className="lg:max-w-md pb-2">
             <p className="text-[#8E9098] text-[15px] sm:text-[16px] leading-[1.75] font-[400]">
-              Independent design studio based in Sri Lanka, helping ambitious businesses turn ideas
-              into clear brands, digital products, and meaningful experiences.
+              {footerDescription}
             </p>
           </div>
         </div>
@@ -145,22 +162,22 @@ export default function Footer() {
             <div className="space-y-4 text-[15px]">
               <div>
                 <a
-                  href="mailto:info@colorvision.lk"
+                  href={`mailto:${email}`}
                   className="text-[#F4F2ED] hover:text-[#FF5108] transition-colors duration-200 font-[500] inline-block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
                 >
-                  info@colorvision.lk
+                  {email}
                 </a>
               </div>
               <div>
                 <a
-                  href="tel:+94761428445"
+                  href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
                   className="text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 font-mono text-[14px] inline-block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
                 >
-                  +94 76 142 8445
+                  {phone}
                 </a>
               </div>
               <p className="text-[#8E9098] leading-[1.65] max-w-xs text-[14px]">
-                Maguruboda Road, Dodangoda, Kalutara South, Sri Lanka
+                {location}
               </p>
             </div>
           </div>
@@ -179,7 +196,7 @@ export default function Footer() {
           <div className="pt-8 border-t border-white/[0.06] flex flex-col md:flex-row justify-between items-center gap-6 text-[12px] md:text-[13px] font-[500] text-[#737680]">
             {/* Copyright */}
             <div>
-              <p>&copy; {new Date().getFullYear()} Color Vision. All rights reserved.</p>
+              <p>{copyrightText}</p>
             </div>
 
             {/* Privacy Policy & Terms */}

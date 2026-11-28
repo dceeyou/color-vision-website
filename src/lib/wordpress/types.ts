@@ -2,6 +2,7 @@ export interface SiteSettings {
   brandName: string;
   tagline: string;
   email: string;
+  phone?: string;
   location: string;
   footerDescription: string;
   socialLinks: {

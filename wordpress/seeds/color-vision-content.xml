@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- generator="WordPress/6.7" created="2026-11-28 13:00" -->
+<rss version="2.0"
+	xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:wp="http://wordpress.org/export/1.2/"
+>
+<channel>
+	<title>Color Vision CMS</title>
+	<link>https://cms.colorvision.lk</link>
+	<description>Design That Matters.</description>
+	<pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+	<language>en-US</language>
+	<wp:wxr_version>1.2</wp:wxr_version>
+	<wp:base_site_url>https://cms.colorvision.lk</wp:base_site_url>
+	<wp:base_blog_url>https://cms.colorvision.lk</wp:base_blog_url>
+
+	<!-- =================================================================== -->
+	<!-- 1. PAGES -->
+	<!-- =================================================================== -->
+	<item>
+		<title>Home</title>
+		<link>https://cms.colorvision.lk/home</link>
+		<pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://cms.colorvision.lk/?page_id=10</guid>
+		<description></description>
+		<content:encoded><![CDATA[]]></content:encoded>
+		<excerpt:encoded><![CDATA[]]></excerpt:encoded>
+		<wp:post_id>10</wp:post_id>
+		<wp:post_date>2026-11-28 13:00:00</wp:post_date>
+		<wp:post_name>home</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>page</wp:post_type>
+		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[INDEPENDENT DESIGN STUDIO · SRI LANKA]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_line1</wp:meta_key><wp:meta_value><![CDATA[WE TRANSFORM]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_line2</wp:meta_key><wp:meta_value><![CDATA[IDEAS INTO]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_highlight</wp:meta_key><wp:meta_value><![CDATA[EXPERIENCES.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_description</wp:meta_key><wp:meta_value><![CDATA[Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_primary_cta_label</wp:meta_key><wp:meta_value><![CDATA[VIEW OUR WORK →]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_primary_cta_url</wp:meta_key><wp:meta_value><![CDATA[#work]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_secondary_cta_label</wp:meta_key><wp:meta_value><![CDATA[START A PROJECT →]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_secondary_cta_url</wp:meta_key><wp:meta_value><![CDATA[/contact]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>marquee_text</wp:meta_key><wp:meta_value><![CDATA[BRAND IDENTITY · UI/UX DESIGN · DIGITAL PRODUCTS · DESIGN SYSTEMS · CREATIVE DIRECTION]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>about_eyebrow</wp:meta_key><wp:meta_value><![CDATA[ABOUT COLOR VISION]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>about_heading</wp:meta_key><wp:meta_value><![CDATA[We turn ideas into clear, meaningful experiences.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>about_description</wp:meta_key><wp:meta_value><![CDATA[Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>seo_title</wp:meta_key><wp:meta_value><![CDATA[Color Vision — Design That Matters.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>seo_description</wp:meta_key><wp:meta_value><![CDATA[Independent design studio based in Sri Lanka helping ambitious businesses turn ideas into clear brands, digital products and meaningful experiences.]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>About Us</title>
+		<link>https://cms.colorvision.lk/about</link>
+		<pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://cms.colorvision.lk/?page_id=11</guid>
+		<wp:post_id>11</wp:post_id>
+		<wp:post_date>2026-11-28 13:00:00</wp:post_date>
+		<wp:post_name>about</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>page</wp:post_type>
+		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[ABOUT COLOR VISION]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_1</wp:meta_key><wp:meta_value><![CDATA[Design That Begins]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_2</wp:meta_key><wp:meta_value><![CDATA[With What Matters]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_description</wp:meta_key><wp:meta_value><![CDATA[Color Vision is an independent creative design studio founded by Dilshan Udawatta. We turn ideas into clear brands, digital products, and meaningful experiences through thoughtful design and deliberate execution.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>founder_name</wp:meta_key><wp:meta_value><![CDATA[Dilshan Udawatta]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>founder_role</wp:meta_key><wp:meta_value><![CDATA[Founder & Creative Director]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>founder_location</wp:meta_key><wp:meta_value><![CDATA[Colombo, Sri Lanka]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Contact</title>
+		<link>https://cms.colorvision.lk/contact</link>
+		<pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://cms.colorvision.lk/?page_id=12</guid>
+		<wp:post_id>12</wp:post_id>
+		<wp:post_date>2026-11-28 13:00:00</wp:post_date>
+		<wp:post_name>contact</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>page</wp:post_type>
+		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[LET'S CREATE TOGETHER]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_1</wp:meta_key><wp:meta_value><![CDATA[Have a project in mind?]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_heading_2</wp:meta_key><wp:meta_value><![CDATA[Let's make it matter.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>email</wp:meta_key><wp:meta_value><![CDATA[info@colorvision.lk]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>phone</wp:meta_key><wp:meta_value><![CDATA[+94 76 142 8445]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>location</wp:meta_key><wp:meta_value><![CDATA[Colombo, Sri Lanka]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<!-- =================================================================== -->
+	<!-- 2. PROJECTS (With Gutenberg 12-Block Case Study) -->
+	<!-- =================================================================== -->
+	<item>
+		<title>Elegant AI</title>
+		<link>https://cms.colorvision.lk/work/elegant-ai</link>
+		<pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://cms.colorvision.lk/?post_type=projects&#038;p=20</guid>
+		<content:encoded><![CDATA[<!-- wp:colorvision/rich-text {"id":"blk-ea-1","eyebrow":"THE CHALLENGE","heading":"Translating Deep Intelligence into Everyday Intuition","content":["Elegant AI develops advanced multimodal models for enterprise decision makers. Despite cutting-edge capabilities, their core platform suffered from complex workflow bottlenecks, steep learning curves, and inconsistent design patterns across tools.","Color Vision was engaged to architect a cohesive digital experience from the ground up—unifying model orchestration, prompt engineering workflows, and system analytics into a single, intuitive operating interface."]} /-->
+
+<!-- wp:colorvision/project-metadata {"client":"Elegant AI Labs","industry":"Artificial Intelligence & SaaS","year":"2025","duration":"14 Weeks","services":["Interface Design","Product Strategy","Design System"],"tools":["Figma","Tokens Studio","Next.js"]} /-->
+
+<!-- wp:colorvision/spacer-divider {"spacing":"medium","showDivider":true} /-->
+
+<!-- wp:colorvision/two-column {"layout":"text-left","eyebrow":"STRATEGIC DIRECTION","heading":"Design Systems Engineered for Rapid Scale","content":["We established a modular tokenized design system based on atomic components and predictable spatial scales. Every state, data density variant, and keyboard shortcut was rigorously specified.","The result is a unified design language that engineering teams could implement with zero ambiguity, drastically accelerating deployment velocity."],"media":{"src":"/case-studies/elegant-ai-redesign.svg","alt":"Elegant AI Design System Interface"}} /-->
+
+<!-- wp:colorvision/statistics {"eyebrow":"MEASURABLE OUTCOMES","heading":"System Performance Across 40,000+ Active Users","items":[{"value":"42%","label":"Reduction in onboarding drop-off"},{"value":"3.8x","label":"Increase in daily active workflow completion"},{"value":"65%","label":"Faster feature rollout for engineering"}]} /-->
+
+<!-- wp:colorvision/quote {"quote":"Color Vision translated our most intricate product logic into an interface that felt completely natural to everyday business users. Their disciplined attention to typography and layout set a brand new benchmark.","author":"Alexandre Vance","role":"VP of Product & AI Systems","company":"Elegant AI Labs"} /-->
+
+<!-- wp:colorvision/spacer-divider {"spacing":"large","showDivider":false} /-->]]></content:encoded>
+		<wp:post_id>20</wp:post_id>
+		<wp:post_date>2026-11-28 13:00:00</wp:post_date>
+		<wp:post_name>elegant-ai</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>projects</wp:post_type>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:postmeta><wp:meta_key>subtitle</wp:meta_key><wp:meta_value><![CDATA[A clearer digital experience for AI-powered technology]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A clearer digital experience for AI-powered technology, making complex capabilities easier to understand and use.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>client</wp:meta_key><wp:meta_value><![CDATA[Elegant AI Labs]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>industry</wp:meta_key><wp:meta_value><![CDATA[Artificial Intelligence]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>year</wp:meta_key><wp:meta_value><![CDATA[2025]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>duration</wp:meta_key><wp:meta_value><![CDATA[14 Weeks]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_status</wp:meta_key><wp:meta_value><![CDATA[AVAILABLE]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>featured_project</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>services_provided</wp:meta_key><wp:meta_value><![CDATA[Interface Design, Product Strategy, Design System]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>tools_used</wp:meta_key><wp:meta_value><![CDATA[Figma, Design Tokens, Next.js]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Vehicle Service Platform</title>
+		<link>https://cms.colorvision.lk/work/vehicle-service-platform</link>
+		<pubDate>Sat, 28 Nov 2026 13:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[admin]]></dc:creator>
+		<guid isPermaLink="false">https://cms.colorvision.lk/?post_type=projects&#038;p=21</guid>
+		<content:encoded><![CDATA[<!-- wp:colorvision/rich-text {"id":"blk-vsp-1","eyebrow":"MOBILITY ECOSYSTEM","heading":"A Connected Platform for Modern Fleet Operations","content":["FleetMotion required an enterprise platform bridging vehicle telemetry, scheduled maintenance, and on-demand field technician dispatching."]} /-->]]></content:encoded>
+		<wp:post_id>21</wp:post_id>
+		<wp:post_date>2026-11-28 13:00:00</wp:post_date>
+		<wp:post_name>vehicle-service-platform</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>projects</wp:post_type>
+		<wp:menu_order>2</wp:menu_order>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A connected product experience designed to simplify vehicle servicing workflows and everyday operations.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>client</wp:meta_key><wp:meta_value><![CDATA[FleetMotion Mobility]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>industry</wp:meta_key><wp:meta_value><![CDATA[Mobility & Logistics]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>year</wp:meta_key><wp:meta_value><![CDATA[2025]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_status</wp:meta_key><wp:meta_value><![CDATA[AVAILABLE]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>featured_project</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>CR Cricket Bar</title>
+		<link>https://cms.colorvision.lk/work/cr-cricket-bar</link>
+		<wp:post_id>22</wp:post_id>
+		<wp:post_name>cr-cricket-bar</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>projects</wp:post_type>
+		<wp:menu_order>3</wp:menu_order>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A distinctive identity translating the energy of cricket culture into a bold and memorable brand.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>client</wp:meta_key><wp:meta_value><![CDATA[CR Hospitality]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_status</wp:meta_key><wp:meta_value><![CDATA[AVAILABLE]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Goodly</title>
+		<link>https://cms.colorvision.lk/work/goodly</link>
+		<wp:post_id>23</wp:post_id>
+		<wp:post_name>goodly</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>projects</wp:post_type>
+		<wp:menu_order>4</wp:menu_order>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A fresh visual identity for a healthy snack brand, balancing an approachable personality with contemporary packaging design.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>client</wp:meta_key><wp:meta_value><![CDATA[Goodly Organics]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_status</wp:meta_key><wp:meta_value><![CDATA[AVAILABLE]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>My Little Kevi</title>
+		<link>https://cms.colorvision.lk/work/my-little-kevi</link>
+		<wp:post_id>24</wp:post_id>
+		<wp:post_name>my-little-kevi</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>projects</wp:post_type>
+		<wp:menu_order>5</wp:menu_order>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A thoughtful mobile experience designed around pregnancy tracking and everyday personal care.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>client</wp:meta_key><wp:meta_value><![CDATA[Kevi Healthcare]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_status</wp:meta_key><wp:meta_value><![CDATA[COMING_SOON]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>BAPS</title>
+		<link>https://cms.colorvision.lk/work/baps</link>
+		<wp:post_id>25</wp:post_id>
+		<wp:post_name>baps</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>projects</wp:post_type>
+		<wp:menu_order>6</wp:menu_order>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A cohesive visual identity and digital presentation designed to establish a consistent brand experience.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>client</wp:meta_key><wp:meta_value><![CDATA[BAPS Group]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_status</wp:meta_key><wp:meta_value><![CDATA[COMING_SOON]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<!-- =================================================================== -->
+	<!-- 3. SERVICES -->
+	<!-- =================================================================== -->
+	<item>
+		<title>Brand Identity</title>
+		<wp:post_id>31</wp:post_id>
+		<wp:post_name>brand-identity</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>services</wp:post_type>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:postmeta><wp:meta_key>service_number</wp:meta_key><wp:meta_value><![CDATA[01]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[A clear visual language that makes a brand distinctive, consistent, and easy to recognize.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>category</wp:meta_key><wp:meta_value><![CDATA[Branding]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>is_featured</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>UI/UX Design</title>
+		<wp:post_id>32</wp:post_id>
+		<wp:post_name>ui-ux-design</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>services</wp:post_type>
+		<wp:menu_order>2</wp:menu_order>
+		<wp:postmeta><wp:meta_key>service_number</wp:meta_key><wp:meta_value><![CDATA[02]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[Digital experiences shaped around real people, clear interactions, and purposeful journeys.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>category</wp:meta_key><wp:meta_value><![CDATA[Design]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>is_featured</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Digital Product Design</title>
+		<wp:post_id>33</wp:post_id>
+		<wp:post_name>digital-product-design</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>services</wp:post_type>
+		<wp:menu_order>3</wp:menu_order>
+		<wp:postmeta><wp:meta_key>service_number</wp:meta_key><wp:meta_value><![CDATA[03]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[Structured product experiences that turn complex requirements into simple, useful interfaces.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>category</wp:meta_key><wp:meta_value><![CDATA[Product]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>is_featured</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Web Design</title>
+		<wp:post_id>34</wp:post_id>
+		<wp:post_name>web-design</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>services</wp:post_type>
+		<wp:menu_order>4</wp:menu_order>
+		<wp:postmeta><wp:meta_key>service_number</wp:meta_key><wp:meta_value><![CDATA[04]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[Responsive digital experiences that balance brand character, usability, clarity, and conversion.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>category</wp:meta_key><wp:meta_value><![CDATA[Web]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>is_featured</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Design Systems</title>
+		<wp:post_id>35</wp:post_id>
+		<wp:post_name>design-systems</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>services</wp:post_type>
+		<wp:menu_order>5</wp:menu_order>
+		<wp:postmeta><wp:meta_key>service_number</wp:meta_key><wp:meta_value><![CDATA[05]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[Flexible visual foundations that keep digital products consistent, scalable, and easier to evolve.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>category</wp:meta_key><wp:meta_value><![CDATA[Systems]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>is_featured</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Visual Communication</title>
+		<wp:post_id>36</wp:post_id>
+		<wp:post_name>visual-communication</wp:post_name>
+		<wp:status>publish</wp:status>
+		<wp:post_type>services</wp:post_type>
+		<wp:menu_order>6</wp:menu_order>
+		<wp:postmeta><wp:meta_key>service_number</wp:meta_key><wp:meta_value><![CDATA[06]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>short_description</wp:meta_key><wp:meta_value><![CDATA[Purposeful visuals that make ideas easier to understand, remember, and connect with.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>category</wp:meta_key><wp:meta_value><![CDATA[Communication]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>is_featured</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<!-- =================================================================== -->
+	<!-- 4. PROCESS STEPS -->
+	<!-- =================================================================== -->
+	<item>
+		<title>Understand the challenge</title>
+		<wp:post_id>41</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>process_steps</wp:post_type>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:postmeta><wp:meta_key>step_number</wp:meta_key><wp:meta_value><![CDATA[01]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_label</wp:meta_key><wp:meta_value><![CDATA[DISCOVER]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_description</wp:meta_key><wp:meta_value><![CDATA[We learn about your business, audience, goals and challenges to understand what really matters.]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Find the right direction</title>
+		<wp:post_id>42</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>process_steps</wp:post_type>
+		<wp:menu_order>2</wp:menu_order>
+		<wp:postmeta><wp:meta_key>step_number</wp:meta_key><wp:meta_value><![CDATA[02]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_label</wp:meta_key><wp:meta_value><![CDATA[DEFINE]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_description</wp:meta_key><wp:meta_value><![CDATA[We identify priorities, clarify the problem and establish a focused direction for the project.]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Explore the possibilities</title>
+		<wp:post_id>43</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>process_steps</wp:post_type>
+		<wp:menu_order>3</wp:menu_order>
+		<wp:postmeta><wp:meta_key>step_number</wp:meta_key><wp:meta_value><![CDATA[03]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_label</wp:meta_key><wp:meta_value><![CDATA[DESIGN]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_description</wp:meta_key><wp:meta_value><![CDATA[We translate ideas into purposeful visual concepts and intuitive digital experiences.]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Make the details count</title>
+		<wp:post_id>44</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>process_steps</wp:post_type>
+		<wp:menu_order>4</wp:menu_order>
+		<wp:postmeta><wp:meta_key>step_number</wp:meta_key><wp:meta_value><![CDATA[04]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_label</wp:meta_key><wp:meta_value><![CDATA[REFINE]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_description</wp:meta_key><wp:meta_value><![CDATA[We review, test and improve the solution to ensure every detail works as intended.]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Ready for the real world</title>
+		<wp:post_id>45</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>process_steps</wp:post_type>
+		<wp:menu_order>5</wp:menu_order>
+		<wp:postmeta><wp:meta_key>step_number</wp:meta_key><wp:meta_value><![CDATA[05]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_label</wp:meta_key><wp:meta_value><![CDATA[DELIVER]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>step_description</wp:meta_key><wp:meta_value><![CDATA[We prepare and hand over the final work for implementation and real-world use.]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<!-- =================================================================== -->
+	<!-- 5. TESTIMONIALS -->
+	<!-- =================================================================== -->
+	<item>
+		<title>Client Partner [Demo Placeholder]</title>
+		<wp:post_id>51</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>testimonials</wp:post_type>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:postmeta><wp:meta_key>client_role</wp:meta_key><wp:meta_value><![CDATA[Product Director]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>company_name</wp:meta_key><wp:meta_value><![CDATA[Fintech & Mobility Ecosystem]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>quote</wp:meta_key><wp:meta_value><![CDATA[Working with Color Vision brought clarity to our product structure from day one. Their team took the time to understand the underlying problem before touching a single wireframe, resulting in an interface that our users found genuinely intuitive.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_reference</wp:meta_key><wp:meta_value><![CDATA[02 — Vehicle Service Platform]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>service_category</wp:meta_key><wp:meta_value><![CDATA[UI/UX & Product Design]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>Design Director [Demo Placeholder]</title>
+		<wp:post_id>52</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>testimonials</wp:post_type>
+		<wp:menu_order>2</wp:menu_order>
+		<wp:postmeta><wp:meta_key>client_role</wp:meta_key><wp:meta_value><![CDATA[Brand Strategy Lead]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>company_name</wp:meta_key><wp:meta_value><![CDATA[Digital Technology Group]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>quote</wp:meta_key><wp:meta_value><![CDATA[The visual identity and design system created by Color Vision gave our brand a distinct, enduring presence. Their disciplined approach to typography, layout, and purpose-driven design set a completely new benchmark for our team.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>project_reference</wp:meta_key><wp:meta_value><![CDATA[01 — Elegant AI]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>service_category</wp:meta_key><wp:meta_value><![CDATA[Brand Identity & Design System]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<!-- =================================================================== -->
+	<!-- 6. FAQS -->
+	<!-- =================================================================== -->
+	<item>
+		<title>What services does Color Vision offer?</title>
+		<wp:post_id>61</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>faqs</wp:post_type>
+		<wp:menu_order>1</wp:menu_order>
+		<wp:postmeta><wp:meta_key>question</wp:meta_key><wp:meta_value><![CDATA[What services does Color Vision offer?]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>answer</wp:meta_key><wp:meta_value><![CDATA[Color Vision provides brand identity design, UI/UX design, digital product design, web design, design systems and visual communication. We work with both early-stage businesses finding their visual voice and established companies improving complex digital products.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>display_order</wp:meta_key><wp:meta_value><![CDATA[1]]></wp:meta_value></wp:postmeta>
+	</item>
+
+	<item>
+		<title>How does a typical project begin?</title>
+		<wp:post_id>62</wp:post_id>
+		<wp:status>publish</wp:status>
+		<wp:post_type>faqs</wp:post_type>
+		<wp:menu_order>2</wp:menu_order>
+		<wp:postmeta><wp:meta_key>question</wp:meta_key><wp:meta_value><![CDATA[How does a typical project begin?]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>answer</wp:meta_key><wp:meta_value><![CDATA[Every engagement begins with an initial conversation to understand what you're working on, what challenge you're trying to solve, and what your timeline looks like. From there, we review the project scope and deliver a focused proposal outlining direction, deliverables, timeline, and investment.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>display_order</wp:meta_key><wp:meta_value><![CDATA[2]]></wp:meta_value></wp:postmeta>
+	</item>
+
+</channel>
+</rss>
