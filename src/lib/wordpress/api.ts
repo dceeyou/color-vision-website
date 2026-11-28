@@ -1,6 +1,7 @@
 import { 
   SiteSettings, HeroContent, Stat, Service, 
-  Project, ProcessStep, AboutContent, Testimonial, ContactContent 
+  Project, ProcessStep, AboutContent, Testimonial, ContactContent,
+  HomepageSection, HomepageSectionType
 } from './types';
 import { CaseStudyProject, CaseStudyBlock } from '../types/caseStudy';
 import { demoCaseStudies } from './caseStudies';
@@ -154,6 +155,48 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     copyrightText: "© Color Vision. All rights reserved.",
     footerStatement: "Ideas, made clear."
   };
+}
+
+export const defaultHomepageSections: HomepageSection[] = [
+  { id: "home-sec-hero-0", section: "hero", isEnabled: true, data: {} },
+  { id: "home-sec-marquee-1", section: "marquee", isEnabled: true, data: {} },
+  { id: "home-sec-services-2", section: "services", isEnabled: true, data: {} },
+  { id: "home-sec-work-3", section: "work", isEnabled: true, data: {} },
+  { id: "home-sec-process-4", section: "process", isEnabled: true, data: {} },
+  { id: "home-sec-about-5", section: "about", isEnabled: true, data: {} },
+  { id: "home-sec-testimonials-6", section: "testimonials", isEnabled: true, data: {} },
+  { id: "home-sec-faq-7", section: "faq", isEnabled: true, data: {} },
+];
+
+export async function getHomepageSections(): Promise<HomepageSection[]> {
+  // 1. Try WPGraphQL query for dynamic Gutenberg block sections
+  const data = await fetchWP(`
+    query HomepageSections {
+      page(id: "home", idType: URI) {
+        homepageSectionsJson
+      }
+    }
+  `, {}, ['homepage', 'homepage-sections']);
+
+  if (data?.page?.homepageSectionsJson) {
+    try {
+      const parsed = JSON.parse(data.page.homepageSectionsJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    } catch {
+      // Fall through to REST
+    }
+  }
+
+  // 2. Fallback to custom REST endpoint
+  const restData = await fetchWPRest<HomepageSection[]>('/colorvision/v1/home-sections', {}, ['homepage', 'homepage-sections']);
+  if (Array.isArray(restData) && restData.length > 0) {
+    return restData;
+  }
+
+  // 3. Fallback to default canonical order
+  return defaultHomepageSections;
 }
 
 export async function getHero(): Promise<HeroContent> {

@@ -105,6 +105,23 @@ export interface ContactContent {
   formSuccessMessage: string;
 }
 
+export type HomepageSectionType =
+  | "hero"
+  | "marquee"
+  | "services"
+  | "work"
+  | "process"
+  | "about"
+  | "testimonials"
+  | "faq";
+
+export interface HomepageSection {
+  id: string;
+  section: HomepageSectionType;
+  isEnabled: boolean;
+  data: Record<string, any>;
+}
+
 // Re-export page and component data models for unified Headless CMS access
 export type { FAQData, FAQItem } from "@/lib/faq/types";
 export type { AboutPageData } from "@/lib/about/types";

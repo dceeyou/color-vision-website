@@ -39,13 +39,37 @@ update_option('cv_social_dribbble', 'https://dribbble.com/colorvision');
 // -----------------------------------------------------------------------------
 echo "2. Seeding Core Pages...\n";
 
-// 2.1 Front Page (Home)
-$home_id = wp_insert_post([
-    'post_title'   => 'Home',
-    'post_name'    => 'home',
-    'post_status'  => 'publish',
-    'post_type'    => 'page',
-], true);
+// 2.1 Front Page (Home) with 8 Gutenberg Custom Homepage Blocks
+$home_blocks = [
+    '<!-- wp:colorvision/home-hero {"isEnabled":true,"eyebrow":"INDEPENDENT DESIGN STUDIO · SRI LANKA","headingLine1":"WE TRANSFORM","headingLine2":"IDEAS INTO","headingHighlight":"EXPERIENCES.","description":"Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.","primaryCtaLabel":"VIEW OUR WORK →","primaryCtaUrl":"#work","secondaryCtaLabel":"START A PROJECT →","secondaryCtaUrl":"/contact"} /-->',
+    '<!-- wp:colorvision/home-marquee {"isEnabled":true,"text":"BRAND IDENTITY · UI/UX DESIGN · DIGITAL PRODUCTS · DESIGN SYSTEMS · CREATIVE DIRECTION"} /-->',
+    '<!-- wp:colorvision/home-services {"isEnabled":true,"eyebrow":"WHAT WE DO","heading":"Capabilities built for clarity and impact","description":"We help businesses articulate what they stand for and design digital products people love to use."} /-->',
+    '<!-- wp:colorvision/home-work {"isEnabled":true,"eyebrow":"SELECTED WORK","heading":"Purposeful design across brands & products"} /-->',
+    '<!-- wp:colorvision/home-process {"isEnabled":true,"eyebrow":"OUR PROCESS","heading":"A disciplined path from problem to product","description":"We follow a focused, five-stage methodology engineered for clarity, momentum and craft."} /-->',
+    '<!-- wp:colorvision/home-about {"isEnabled":true,"eyebrow":"ABOUT COLOR VISION","heading":"We turn ideas into clear, meaningful experiences.","description":"Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.","secondaryDescription":"We believe good design sits between what a business needs to achieve and what people need to understand. That\'s why we don\'t begin with colours, screens, or trends. We begin with the problem.","ctaLabel":"LET\'S TALK ABOUT YOUR PROJECT","ctaUrl":"/contact"} /-->',
+    '<!-- wp:colorvision/home-testimonials {"isEnabled":true,"eyebrow":"CLIENT PERSPECTIVES","heading":"What clients say about collaborating with Color Vision"} /-->',
+    '<!-- wp:colorvision/home-faq {"isEnabled":true,"eyebrow":"GOOD TO KNOW / FAQ","heading":"Frequently Asked Questions","description":"Have questions about working with Color Vision? Find answers to some of the things clients commonly ask before starting a project."} /-->',
+];
+$home_content = implode("\n\n", $home_blocks);
+
+$existing_home = get_page_by_path('home');
+if ($existing_home) {
+    $home_id = $existing_home->ID;
+    wp_update_post([
+        'ID'           => $home_id,
+        'post_title'   => 'Home',
+        'post_content' => $home_content,
+        'post_status'  => 'publish',
+    ]);
+} else {
+    $home_id = wp_insert_post([
+        'post_title'   => 'Home',
+        'post_name'    => 'home',
+        'post_status'  => 'publish',
+        'post_type'    => 'page',
+        'post_content' => $home_content,
+    ], true);
+}
 
 if (!is_wp_error($home_id)) {
     update_option('show_on_front', 'page');

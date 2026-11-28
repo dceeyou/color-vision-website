@@ -62,6 +62,7 @@ require_once $inc_dir . 'post-types.php';
 require_once $inc_dir . 'graphql.php';
 require_once $inc_dir . 'acf.php';
 require_once $inc_dir . 'blocks.php';
+require_once $inc_dir . 'homepage-blocks.php';
 
 // -----------------------------------------------------------------------------
 // 4. HEADLESS CLEANUP (Strip unused frontend overhead)

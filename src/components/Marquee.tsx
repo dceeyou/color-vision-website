@@ -2,14 +2,27 @@
 
 import React from "react";
 
-export default function Marquee() {
-  const items = [
+interface MarqueeProps {
+  text?: string;
+}
+
+export default function Marquee({ text }: MarqueeProps = {}) {
+  const defaultItems = [
     "STRATEGY",
     "IDENTITY",
     "DIGITAL",
     "EXPERIENCE",
     "PURPOSEFUL DESIGN",
   ];
+
+  const parsedItems = text
+    ? text
+        .split(/[·•,\n]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
+
+  const items = parsedItems.length > 0 ? parsedItems : defaultItems;
 
   // We repeat the sequence to ensure an unbroken, seamless continuous loop across all screen sizes
   const repeatedItems = [...items, ...items, ...items, ...items];
