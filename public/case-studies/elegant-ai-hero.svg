@@ -101,7 +101,7 @@
 
   <!-- Bottom Metrics Panel -->
   <rect x="330" y="440" width="750" height="150" rx="12" fill="#13151D" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-  <text x="355" y="475" fill="#8E9098" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">INFERENCE METRICS & SYSTEM TELEMETRY</text>
+  <text x="355" y="475" fill="#8E9098" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">INFERENCE METRICS &amp; SYSTEM TELEMETRY</text>
 
   <g transform="translate(355, 495)">
     <rect x="0" y="0" width="220" height="75" rx="8" fill="#1A1D27"/>

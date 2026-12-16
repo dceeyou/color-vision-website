@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { AboutHeroData } from "@/lib/about/types";
 
@@ -13,12 +12,12 @@ export default function AboutHero({ data }: AboutHeroProps) {
   const line1Full = data.headingLine1;
   const line2Full = data.headingLine2;
 
-  // Typewriter Animation State
-  const [displayedLine1, setDisplayedLine1] = useState<string>("");
-  const [displayedLine2, setDisplayedLine2] = useState<string>("");
+  // Render full H1 immediately for LCP/SSR/no-JS, then run progressive typewriter on client mount
+  const [displayedLine1, setDisplayedLine1] = useState<string>(line1Full);
+  const [displayedLine2, setDisplayedLine2] = useState<string>(line2Full);
   const [cursorLine, setCursorLine] = useState<1 | 2>(1);
-  const [showCursor, setShowCursor] = useState<boolean>(true);
-  const [isFinished, setIsFinished] = useState<boolean>(false);
+  const [showCursor, setShowCursor] = useState<boolean>(false);
+  const [isFinished, setIsFinished] = useState<boolean>(true);
 
   const timersRef = useRef<NodeJS.Timeout[]>([]);
 
@@ -34,9 +33,10 @@ export default function AboutHero({ data }: AboutHeroProps) {
           targetElement.getBoundingClientRect().top +
           window.pageYOffset -
           navbarOffset;
+        const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({
           top: targetPosition,
-          behavior: "smooth",
+          behavior: isReduced ? "auto" : "smooth",
         });
         window.history.pushState(null, "", `#${cleanId}`);
       }
@@ -45,21 +45,25 @@ export default function AboutHero({ data }: AboutHeroProps) {
   );
 
   useEffect(() => {
-    // Check prefers-reduced-motion
-    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isReduced) {
-      setDisplayedLine1(line1Full);
-      setDisplayedLine2(line2Full);
-      setShowCursor(false);
-      setIsFinished(true);
+    // Respect prefers-reduced-motion cleanly without extra re-render
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
     const timers = timersRef.current;
-    let accumulatedTime = 250; // Initial brief pause before typing begins
+    // Start progressive typewriter cleanly in scheduled frames (not synchronous in effect body)
+    let accumulatedTime = 60;
+    const initTimeout = setTimeout(() => {
+      setDisplayedLine1("");
+      setDisplayedLine2("");
+      setCursorLine(1);
+      setShowCursor(true);
+      setIsFinished(false);
+    }, 16);
+    timers.push(initTimeout);
 
-    // 1. Type Line 1 character by character
-    const charDelayLine1 = 52; // ms per character (within 45–65ms)
+    accumulatedTime += 180;
+    const charDelayLine1 = 52;
     for (let i = 1; i <= line1Full.length; i++) {
       const timeout = setTimeout(() => {
         setDisplayedLine1(line1Full.slice(0, i));
@@ -68,18 +72,13 @@ export default function AboutHero({ data }: AboutHeroProps) {
       accumulatedTime += charDelayLine1;
     }
 
-    // 2. Pause between lines (approx 420ms, within 350–500ms)
-    const linePause = 420;
-    accumulatedTime += linePause;
-
-    // Switch cursor to line 2
+    accumulatedTime += 380;
     const cursorSwitchTimeout = setTimeout(() => {
       setCursorLine(2);
     }, accumulatedTime - 100);
     timers.push(cursorSwitchTimeout);
 
-    // 3. Type Line 2 character by character
-    const charDelayLine2 = 50; // ms per character
+    const charDelayLine2 = 50;
     for (let j = 1; j <= line2Full.length; j++) {
       const timeout = setTimeout(() => {
         setDisplayedLine2(line2Full.slice(0, j));
@@ -88,8 +87,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
       accumulatedTime += charDelayLine2;
     }
 
-    // 4. Headline complete: brief cursor linger before removal
-    accumulatedTime += 400;
+    accumulatedTime += 360;
     const finishTimeout = setTimeout(() => {
       setIsFinished(true);
       setShowCursor(false);
@@ -148,7 +146,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
               <span>{displayedLine1}</span>
               {cursorLine === 1 && showCursor && (
                 <span
-                  className="inline-block w-[2.5px] sm:w-[3.5px] h-[0.85em] bg-[#FF5108] align-baseline ml-1.5 sm:ml-2 animate-pulse shadow-[0_0_8px_rgba(255,81,8,0.8)] relative -bottom-[0.02em]"
+                  className="inline-block w-[2.5px] sm:w-[3.5px] h-[0.85em] bg-[#FF5108] align-baseline ml-1.5 sm:ml-2 animate-pulse motion-reduce:animate-none shadow-[0_0_8px_rgba(255,81,8,0.8)] relative -bottom-[0.02em]"
                   aria-hidden="true"
                 />
               )}
@@ -158,7 +156,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
               <span className="text-[#F4F2ED]">{displayedLine2}</span>
               {cursorLine === 2 && showCursor && (
                 <span
-                  className="inline-block w-[2.5px] sm:w-[3.5px] h-[0.85em] bg-[#FF5108] align-baseline ml-1.5 sm:ml-2 animate-pulse shadow-[0_0_8px_rgba(255,81,8,0.8)] relative -bottom-[0.02em]"
+                  className="inline-block w-[2.5px] sm:w-[3.5px] h-[0.85em] bg-[#FF5108] align-baseline ml-1.5 sm:ml-2 animate-pulse motion-reduce:animate-none shadow-[0_0_8px_rgba(255,81,8,0.8)] relative -bottom-[0.02em]"
                   aria-hidden="true"
                 />
               )}
@@ -213,7 +211,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
           {/* Studio Meta Strip */}
           <div className="pt-8 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
             <div>
-              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#737680] font-[600] mb-1.5">
+              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8E9098] font-[600] mb-1.5">
                 Founded
               </div>
               <div className="text-[14px] sm:text-[15px] font-[600] text-[#F4F2ED]">
@@ -221,7 +219,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
               </div>
             </div>
             <div>
-              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#737680] font-[600] mb-1.5">
+              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8E9098] font-[600] mb-1.5">
                 Studio Base
               </div>
               <div className="text-[14px] sm:text-[15px] font-[600] text-[#F4F2ED]">
@@ -229,7 +227,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
               </div>
             </div>
             <div>
-              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#737680] font-[600] mb-1.5">
+              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8E9098] font-[600] mb-1.5">
                 Discipline
               </div>
               <div className="text-[14px] sm:text-[15px] font-[600] text-[#F4F2ED]">
@@ -237,7 +235,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
               </div>
             </div>
             <div>
-              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#737680] font-[600] mb-1.5">
+              <div className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#8E9098] font-[600] mb-1.5">
                 Founder & Lead
               </div>
               <div className="text-[14px] sm:text-[15px] font-[600] text-[#F4F2ED]">

@@ -22,7 +22,7 @@ export default function LegalPageHeader({
   relatedLink,
 }: LegalPageHeaderProps) {
   return (
-    <header className="relative w-full pt-32 sm:pt-36 md:pt-40 pb-12 sm:pb-16 border-b border-white/[0.08]">
+    <div className="relative w-full pt-32 sm:pt-36 md:pt-40 pb-12 sm:pb-16 border-b border-white/[0.08]">
       <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Eyebrow */}
         <div className="flex items-center gap-2.5 mb-5 sm:mb-6">
@@ -46,7 +46,7 @@ export default function LegalPageHeader({
         </p>
 
         {/* Metadata Row */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/[0.06] text-[12px] sm:text-[13px] font-mono text-[#737680]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/[0.06] text-[12px] sm:text-[13px] font-mono text-[#8E9098]">
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-2">
               <span className="text-[#8E9098]">LAST UPDATED:</span>
@@ -72,6 +72,6 @@ export default function LegalPageHeader({
           )}
         </div>
       </div>
-    </header>
+    </div>
   );
 }

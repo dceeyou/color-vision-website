@@ -1,7 +1,7 @@
-import { 
-  SiteSettings, HeroContent, Stat, Service, 
+import {
+  SiteSettings, HeroContent, Service,
   Project, ProcessStep, AboutContent, Testimonial, ContactContent,
-  HomepageSection, HomepageSectionType
+  HomepageSection
 } from './types';
 import { CaseStudyProject, CaseStudyBlock } from '../types/caseStudy';
 import { demoCaseStudies } from './caseStudies';
@@ -14,10 +14,36 @@ import { ContactPageData } from "@/lib/contact/types";
 import { privacyPolicyData } from "@/lib/legal/privacyPolicyData";
 import { termsAndConditionsData } from "@/lib/legal/termsAndConditionsData";
 import { LegalPageData } from "@/lib/legal/types";
+import { ServicePillarData, ServicesHubData } from "@/lib/services/types";
+import { getServicePillarBySlug, servicesHubData as defaultServicesHubData, getAllServicePillarSlugs } from "@/lib/services/serviceData";
 
-const WP_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || 'https://cms.colorvision.lk';
-const GRAPHQL_ENDPOINT = process.env.WORDPRESS_API_URL || `${WP_URL}/graphql`;
-const REST_ENDPOINT = process.env.WORDPRESS_REST_URL || `${WP_URL}/wp-json`;
+function allowDemoFallback(): boolean {
+  return (
+    process.env.NEXT_PUBLIC_WORDPRESS_MOCK_MODE === 'true' ||
+    (process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_WORDPRESS_MOCK_MODE !== 'false')
+  );
+}
+
+const WP_URL = (process.env.NEXT_PUBLIC_WORDPRESS_URL || 'https://cms.colorvision.lk')
+  .trim()
+  .replace(/\/+$/, '');
+const GRAPHQL_ENDPOINT = (
+  process.env.WORDPRESS_GRAPHQL_URL ||
+  process.env.WORDPRESS_API_URL ||
+  `${WP_URL}/graphql`
+).trim();
+const REST_ENDPOINT = (process.env.WORDPRESS_REST_URL || `${WP_URL}/wp-json`)
+  .trim()
+  .replace(/\/+$/, '');
+
+function safeEndpointLabel(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    return `${parsed.origin}${parsed.pathname}`;
+  } catch {
+    return 'configured-wordpress-endpoint';
+  }
+}
 
 /**
  * Universal fetch method for WordPress GraphQL API.
@@ -26,7 +52,8 @@ const REST_ENDPOINT = process.env.WORDPRESS_REST_URL || `${WP_URL}/wp-json`;
 export async function fetchWP(
   query: string,
   variables: Record<string, unknown> = {},
-  tags: string[] = []
+  tags: string[] = [],
+  isDraft: boolean = false
 ) {
   // If no URL is set or in explicit mock mode, return null to trigger fallbacks
   if (!WP_URL || process.env.NEXT_PUBLIC_WORDPRESS_MOCK_MODE === 'true') {
@@ -35,41 +62,53 @@ export async function fetchWP(
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (isDraft && process.env.WORDPRESS_AUTH_REFRESH_TOKEN) {
+      headers.Authorization = `Bearer ${process.env.WORDPRESS_AUTH_REFRESH_TOKEN}`;
+    }
 
     const res = await fetch(GRAPHQL_ENDPOINT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(process.env.WORDPRESS_AUTH_REFRESH_TOKEN ? {
-          Authorization: `Bearer ${process.env.WORDPRESS_AUTH_REFRESH_TOKEN}`
-        } : {})
-      },
+      headers,
       body: JSON.stringify({ query, variables }),
       signal: controller.signal,
-      next: {
-        revalidate: 60,
-        tags
-      }
+      ...(isDraft
+        ? { cache: 'no-store' as const }
+        : {
+            next: {
+              revalidate: 60,
+              tags,
+            },
+          }),
     });
 
     clearTimeout(timeout);
 
     if (!res.ok) {
-      console.warn(`[WordPress GraphQL API] Failed to fetch. Status: ${res.status}`);
+      console.warn(
+        `[WordPress GraphQL API] HTTP ${res.status} from ${safeEndpointLabel(GRAPHQL_ENDPOINT)}`
+      );
       return null;
     }
 
     const json = await res.json();
-    
+
     if (json.errors) {
-      console.warn('[WordPress GraphQL API] Errors:', json.errors);
+      console.warn('[WordPress GraphQL API] GraphQL errors:', json.errors);
       return null;
     }
-    
+
     return json.data;
-  } catch {
-    // Network errors, unreachable host, or timeouts gracefully return null
+  } catch (err) {
+    if (err instanceof Error) {
+      const reason = err.name === 'AbortError' ? 'Request timed out after 10000ms' : err.message;
+      console.warn(
+        `[WordPress GraphQL API] Error contacting ${safeEndpointLabel(GRAPHQL_ENDPOINT)}: ${reason}`
+      );
+    }
     return null;
   }
 }
@@ -80,42 +119,57 @@ export async function fetchWP(
 export async function fetchWPRest<T>(
   endpoint: string,
   options: RequestInit = {},
-  tags: string[] = []
+  tags: string[] = [],
+  isDraft: boolean = false
 ): Promise<T | null> {
   if (!WP_URL || process.env.NEXT_PUBLIC_WORDPRESS_MOCK_MODE === 'true') {
     return null;
   }
 
+  const url = endpoint.startsWith('http') ? endpoint : `${REST_ENDPOINT}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    const url = endpoint.startsWith('http') ? endpoint : `${REST_ENDPOINT}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    const headers = new Headers(options.headers);
+    if (!headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    if (isDraft && process.env.WORDPRESS_AUTH_REFRESH_TOKEN) {
+      headers.set('Authorization', `Bearer ${process.env.WORDPRESS_AUTH_REFRESH_TOKEN}`);
+    }
 
     const res = await fetch(url, {
       ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(process.env.WORDPRESS_AUTH_REFRESH_TOKEN ? {
-          Authorization: `Bearer ${process.env.WORDPRESS_AUTH_REFRESH_TOKEN}`
-        } : {}),
-        ...options.headers,
-      },
+      headers,
       signal: controller.signal,
-      next: {
-        revalidate: 60,
-        tags
-      }
+      ...(isDraft
+        ? { cache: 'no-store' as const }
+        : {
+            next: {
+              revalidate: 60,
+              tags,
+            },
+          }),
     });
 
     clearTimeout(timeout);
 
     if (!res.ok) {
-      console.warn(`[WordPress REST API] ${endpoint} returned status: ${res.status}`);
+      console.warn(
+        `[WordPress REST API] HTTP ${res.status} from ${safeEndpointLabel(url)}`
+      );
       return null;
     }
 
     return await res.json() as T;
-  } catch {
+  } catch (err) {
+    if (err instanceof Error) {
+      const reason = err.name === 'AbortError' ? 'Request timed out after 10000ms' : err.message;
+      console.warn(
+        `[WordPress REST API] Error contacting ${safeEndpointLabel(url)}: ${reason}`
+      );
+    }
     return null;
   }
 }
@@ -142,15 +196,17 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return {
     brandName: "Color Vision",
     tagline: "Design That Matters.",
+    logoUrl: "/logo.png",
     email: "info@colorvision.lk",
     phone: "+94 76 142 8445",
+    whatsappUrl: "https://wa.me/94761428445",
     location: "Sri Lanka",
-    footerDescription: "Independent design studio based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.",
+    footerDescription: "Creative design team based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.",
     socialLinks: {
-      instagram: "#",
-      linkedin: "#",
-      behance: "#",
-      dribbble: "#"
+      instagram: "https://instagram.com/colorvision",
+      linkedin: "https://linkedin.com/company/colorvision",
+      behance: "https://behance.net/colorvision",
+      dribbble: "https://dribbble.com/colorvision"
     },
     copyrightText: "© Color Vision. All rights reserved.",
     footerStatement: "Ideas, made clear."
@@ -168,7 +224,7 @@ export const defaultHomepageSections: HomepageSection[] = [
   { id: "home-sec-faq-7", section: "faq", isEnabled: true, data: {} },
 ];
 
-export async function getHomepageSections(): Promise<HomepageSection[]> {
+export async function getHomepageSections(isDraft: boolean = false): Promise<HomepageSection[]> {
   // 1. Try WPGraphQL query for dynamic Gutenberg block sections
   const data = await fetchWP(`
     query HomepageSections {
@@ -176,7 +232,7 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
         homepageSectionsJson
       }
     }
-  `, {}, ['homepage', 'homepage-sections']);
+  `, {}, ['homepage', 'homepage-sections'], isDraft);
 
   if (data?.page?.homepageSectionsJson) {
     try {
@@ -190,7 +246,7 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
   }
 
   // 2. Fallback to custom REST endpoint
-  const restData = await fetchWPRest<HomepageSection[]>('/colorvision/v1/home-sections', {}, ['homepage', 'homepage-sections']);
+  const restData = await fetchWPRest<HomepageSection[]>('/colorvision/v1/home-sections', {}, ['homepage', 'homepage-sections'], isDraft);
   if (Array.isArray(restData) && restData.length > 0) {
     return restData;
   }
@@ -199,7 +255,7 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
   return defaultHomepageSections;
 }
 
-export async function getHero(): Promise<HeroContent> {
+export async function getHero(isDraft: boolean = false): Promise<HeroContent> {
   const data = await fetchWP(`
     query HomepageHero {
       page(id: "home", idType: URI) {
@@ -216,19 +272,19 @@ export async function getHero(): Promise<HeroContent> {
         }
       }
     }
-  `, {}, ['homepage', 'hero']);
+  `, {}, ['homepage', 'hero'], isDraft);
 
   if (data?.page?.homepageFields) {
     const h = data.page.homepageFields;
     const heading = [h.heroHeadingLine1, h.heroHeadingLine2].filter(Boolean).join(" ") || "We transform ideas";
     return {
-      eyebrow: h.heroEyebrow || "INDEPENDENT DESIGN STUDIO · SRI LANKA",
+      eyebrow: h.heroEyebrow || "CREATIVE DESIGN TEAM · SRI LANKA",
       heading,
       headingLine1: h.heroHeadingLine1 || "WE TRANSFORM",
       headingLine2: h.heroHeadingLine2 || "IDEAS INTO",
       headingHighlight: h.heroHeadingHighlight || "EXPERIENCES.",
       highlightedText: h.heroHeadingHighlight || "into meaningful experiences.",
-      description: h.heroDescription || "Color Vision brings strategy, creativity and thoughtful design together to shape distinctive brands, intuitive digital products and meaningful digital experiences.",
+      description: h.heroDescription || "We combine creative thinking, thoughtful design and AI-powered solutions to transform ideas into meaningful digital experiences — helping businesses move forward faster.",
       primaryCtaLabel: h.heroPrimaryCtaLabel || "VIEW OUR WORK →",
       primaryCtaUrl: h.heroPrimaryCtaUrl || "#work",
       secondaryCtaLabel: h.heroSecondaryCtaLabel || "START A PROJECT →",
@@ -237,13 +293,13 @@ export async function getHero(): Promise<HeroContent> {
   }
   
   return {
-    eyebrow: "INDEPENDENT DESIGN STUDIO · SRI LANKA",
+    eyebrow: "CREATIVE DESIGN TEAM · SRI LANKA",
     heading: "We transform ideas",
     headingLine1: "WE TRANSFORM",
     headingLine2: "IDEAS INTO",
     headingHighlight: "EXPERIENCES.",
     highlightedText: "into meaningful experiences.",
-    description: "Color Vision brings strategy, creativity and thoughtful design together to shape distinctive brands, intuitive digital products and meaningful digital experiences.",
+    description: "We combine creative thinking, thoughtful design and AI-powered solutions to transform ideas into meaningful digital experiences — helping businesses move forward faster.",
     primaryCtaLabel: "VIEW OUR WORK →",
     primaryCtaUrl: "#work",
     secondaryCtaLabel: "START A PROJECT →",
@@ -270,7 +326,7 @@ export async function getAbout(): Promise<AboutContent> {
       eyebrow: a.aboutEyebrow || "ABOUT COLOR VISION",
       heading: a.aboutHeading || "We turn ideas\ninto clear,\nexperiences.",
       highlightedHeading: "meaningful",
-      description: a.aboutDescription || "Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
+      description: a.aboutDescription || "Color Vision is a creative design team based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
       secondaryDescription: "We believe good design sits between what a business needs to achieve and what people need to understand. That's why we don't begin with colours, screens, or trends. We begin with the problem.",
       ctaLabel: "LET'S TALK ABOUT YOUR PROJECT",
       ctaUrl: "/contact"
@@ -281,20 +337,11 @@ export async function getAbout(): Promise<AboutContent> {
     eyebrow: "ABOUT COLOR VISION",
     heading: "We turn ideas\ninto clear,\nexperiences.",
     highlightedHeading: "meaningful",
-    description: "Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
+    description: "Color Vision is a creative design team based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
     secondaryDescription: "We believe good design sits between what a business needs to achieve and what people need to understand. That's why we don't begin with colours, screens, or trends. We begin with the problem.",
     ctaLabel: "LET'S TALK ABOUT YOUR PROJECT",
     ctaUrl: "/contact"
   };
-}
-
-export async function getStats(): Promise<Stat[]> {
-  return [
-    { id: "1", number: "15+", label: "AWARDS" },
-    { id: "2", number: "40+", label: "BRANDS" },
-    { id: "3", number: "99%", label: "SUCCESS" },
-    { id: "4", number: "10+", label: "YEARS" }
-  ];
 }
 
 export async function getServices(): Promise<Service[]> {
@@ -353,8 +400,8 @@ export async function getServices(): Promise<Service[]> {
       id: "1",
       serviceNumber: "01",
       name: "Brand Identity",
-      shortDescription: "A clear visual language that makes a brand distinctive, consistent, and easy to recognize.",
-      longDescription: "A clear visual language that makes a brand distinctive, consistent, and easy to recognize.",
+      shortDescription: "AI-assisted research, visual exploration and creative ideation, supported by human-led brand strategy and distinctive identity development.",
+      longDescription: "AI-assisted research, visual exploration and creative ideation, supported by human-led brand strategy and distinctive identity development.",
       category: "Branding",
       slug: "brand-identity"
     },
@@ -362,8 +409,8 @@ export async function getServices(): Promise<Service[]> {
       id: "2",
       serviceNumber: "02",
       name: "UI/UX Design",
-      shortDescription: "Digital experiences shaped around real people, clear interactions, and purposeful journeys.",
-      longDescription: "Digital experiences shaped around real people, clear interactions, and purposeful journeys.",
+      shortDescription: "AI-supported research, workflow optimization, interface exploration and faster design iteration, guided by user needs and design expertise.",
+      longDescription: "AI-supported research, workflow optimization, interface exploration and faster design iteration, guided by user needs and design expertise.",
       category: "Design",
       slug: "ui-ux-design"
     },
@@ -371,8 +418,8 @@ export async function getServices(): Promise<Service[]> {
       id: "3",
       serviceNumber: "03",
       name: "Digital Product Design",
-      shortDescription: "Structured product experiences that turn complex requirements into simple, useful interfaces.",
-      longDescription: "Structured product experiences that turn complex requirements into simple, useful interfaces.",
+      shortDescription: "Intelligent workflows that help simplify complex product requirements, accelerate exploration and improve product design processes.",
+      longDescription: "Intelligent workflows that help simplify complex product requirements, accelerate exploration and improve product design processes.",
       category: "Product",
       slug: "digital-product-design"
     },
@@ -380,8 +427,8 @@ export async function getServices(): Promise<Service[]> {
       id: "4",
       serviceNumber: "04",
       name: "Web Design",
-      shortDescription: "Responsive digital experiences that balance brand character, usability, clarity, and conversion.",
-      longDescription: "Responsive digital experiences that balance brand character, usability, clarity, and conversion.",
+      shortDescription: "Modern design and development workflows that combine creative direction, intelligent tools and efficient production.",
+      longDescription: "Modern design and development workflows that combine creative direction, intelligent tools and efficient production.",
       category: "Web",
       slug: "web-design"
     },
@@ -389,8 +436,8 @@ export async function getServices(): Promise<Service[]> {
       id: "5",
       serviceNumber: "05",
       name: "Design Systems",
-      shortDescription: "Flexible visual foundations that keep digital products consistent, scalable, and easier to evolve.",
-      longDescription: "Flexible visual foundations that keep digital products consistent, scalable, and easier to evolve.",
+      shortDescription: "Structured and reusable design foundations, supported by efficient documentation and workflow improvements.",
+      longDescription: "Structured and reusable design foundations, supported by efficient documentation and workflow improvements.",
       category: "Systems",
       slug: "design-systems"
     },
@@ -398,8 +445,8 @@ export async function getServices(): Promise<Service[]> {
       id: "6",
       serviceNumber: "06",
       name: "Visual Communication",
-      shortDescription: "Purposeful visuals that make ideas easier to understand, remember, and connect with.",
-      longDescription: "Purposeful visuals that make ideas easier to understand, remember, and connect with.",
+      shortDescription: "AI-assisted creative exploration and visual production, guided by human judgement, brand consistency and communication objectives.",
+      longDescription: "AI-assisted creative exploration and visual production, guided by human judgement, brand consistency and communication objectives.",
       category: "Communication",
       slug: "visual-communication"
     }
@@ -510,7 +557,20 @@ export async function getProjects(): Promise<Project[]> {
     });
   }
 
-  // Fallback Data (Preserves established showcase projects)
+  // If WordPress responded successfully with 0 projects, respect the empty CMS state
+  if (data?.projects?.edges && data.projects.edges.length === 0) {
+    return [];
+  }
+
+  // If WordPress connection is configured (mock mode false) or in production, do not resurrect fallback projects
+  if (data !== null || !allowDemoFallback()) {
+    if (data === null && process.env.NEXT_PUBLIC_WORDPRESS_MOCK_MODE === 'false') {
+      console.error('[WordPress CMS] Unable to reach WordPress for projects while mock mode is disabled.');
+    }
+    return [];
+  }
+
+  // Fallback Data (Preserves established showcase projects only when WP is unreachable)
   return [
     {
       id: "elegant-ai",
@@ -662,35 +722,35 @@ export async function getProcessSteps(): Promise<ProcessStep[]> {
       stepNumber: "01",
       stepLabel: "DISCOVER",
       title: "Understand the challenge",
-      description: "We learn about your business, audience, goals and challenges to understand what really matters."
+      description: "We combine client immersion with AI-assisted research to understand your business, audience, goals and challenges faster and more thoroughly."
     },
     {
       id: "2",
       stepNumber: "02",
       stepLabel: "DEFINE",
       title: "Find the right direction",
-      description: "We identify priorities, clarify the problem and establish a focused direction for the project."
+      description: "We synthesize insights, streamline problem framing and establish a focused strategic direction guided by human judgement and business priorities."
     },
     {
       id: "3",
       stepNumber: "03",
       stepLabel: "DESIGN",
       title: "Explore the possibilities",
-      description: "We translate ideas into purposeful visual concepts and intuitive digital experiences."
+      description: "We use intelligent workflows to accelerate visual exploration and concept generation, translating ideas into purposeful designs and intuitive experiences."
     },
     {
       id: "4",
       stepNumber: "04",
       stepLabel: "REFINE",
       title: "Make the details count",
-      description: "We review, test and improve the solution to ensure every detail works as intended."
+      description: "We rigorously review, test and iterate on the design, using efficient feedback workflows to ensure every detail meets our uncompromising quality standards."
     },
     {
       id: "5",
       stepNumber: "05",
       stepLabel: "DELIVER",
       title: "Ready for the real world",
-      description: "We prepare and hand over the final work for implementation and real-world use."
+      description: "We prepare production-ready assets, clear documentation and comprehensive design foundations for seamless real-world implementation."
     }
   ];
 }
@@ -703,7 +763,6 @@ export async function getTestimonials(): Promise<Testimonial[]> {
           node {
             id
             title
-            content
             featuredImage {
               node {
                 sourceUrl
@@ -730,7 +789,6 @@ export async function getTestimonials(): Promise<Testimonial[]> {
       node: {
         id: string;
         title: string;
-        content?: string;
         featuredImage?: { node?: { sourceUrl?: string } };
         testimonialFields?: {
           clientRole?: string;
@@ -744,13 +802,12 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     }, index: number) => {
       const n = edge.node;
       const tf = n.testimonialFields || {};
-      const rawContent = n.content ? n.content.replace(/<[^>]*>?/gm, '').trim() : '';
       return {
         id: n.id || `testimonial-${index + 1}`,
         clientName: n.title,
         clientRole: tf.clientRole || "Client Partner",
         companyName: tf.companyName || "Organization",
-        testimonial: tf.quote || rawContent || "",
+        testimonial: tf.quote || "",
         clientPhoto: n.featuredImage?.node?.sourceUrl || null,
         companyLogo: tf.companyLogo?.sourceUrl || null,
         projectReference: tf.projectReference || undefined,
@@ -887,8 +944,8 @@ export async function getContact(): Promise<ContactContent> {
  */
 export async function getCaseStudyBySlug(slug: string, isDraft: boolean = false): Promise<CaseStudyProject | null> {
   const data = await fetchWP(
-    `query CaseStudyBySlug($slug: ID!) {
-      project(id: $slug, idType: SLUG) {
+    `query CaseStudyBySlug($slug: ID!, $asPreview: Boolean = false) {
+      project(id: $slug, idType: SLUG, asPreview: $asPreview) {
         id
         title
         slug
@@ -929,8 +986,9 @@ export async function getCaseStudyBySlug(slug: string, isDraft: boolean = false)
         }
       }
     }`,
-    { slug },
-    ["project", `project-${slug}`]
+    { slug, asPreview: isDraft },
+    ["project", `project-${slug}`],
+    isDraft
   );
 
   if (data?.project) {
@@ -1027,7 +1085,12 @@ export async function getCaseStudyBySlug(slug: string, isDraft: boolean = false)
     };
   }
 
-  // Graceful local demonstration data adapter
+  // If WordPress responded cleanly, or demo fallback is disallowed, do not resurrect deleted projects
+  if (data !== null || !allowDemoFallback()) {
+    return null;
+  }
+
+  // Graceful local demonstration data adapter (only in mock/offline mode when WP is unreachable)
   if (demoCaseStudies[slug]) {
     return demoCaseStudies[slug];
   }
@@ -1085,6 +1148,12 @@ export async function getAllCaseStudySlugs(): Promise<string[]> {
   `, {}, ['projects']);
 
   const liveSlugs: string[] = wpProjects?.projects?.edges?.map((e: { node: { slug: string } }) => e.node.slug) || [];
+  
+  // If WordPress responded or demo fallback is disallowed, return only live WordPress slugs
+  if (wpProjects?.projects?.edges || !allowDemoFallback()) {
+    return liveSlugs;
+  }
+
   const fallback = await getProjects();
   const allSlugs = new Set([
     ...liveSlugs,
@@ -1092,6 +1161,66 @@ export async function getAllCaseStudySlugs(): Promise<string[]> {
     ...fallback.map((p) => p.slug),
   ]);
   return Array.from(allSlugs);
+}
+
+/**
+ * Filtered slugs for production sitemap generation (Task 4 & Task 5).
+ * Strictly excludes Coming Soon and unpublished projects from public search engine indexes.
+ */
+export async function getPublishedCaseStudySlugs(): Promise<string[]> {
+  const wpProjects = await fetchWP(`
+    query PublishedProjectSlugs {
+      projects(first: 100) {
+        edges {
+          node {
+            slug
+            projectFields {
+              projectStatus
+            }
+          }
+        }
+      }
+    }
+  `, {}, ['projects']);
+
+  if (wpProjects?.projects?.edges) {
+    return wpProjects.projects.edges
+      .filter((e: { node: { slug: string; projectFields?: { projectStatus?: string } } }) => {
+        return e.node.projectFields?.projectStatus !== 'COMING_SOON';
+      })
+      .map((e: { node: { slug: string } }) => e.node.slug);
+  }
+
+  if (!allowDemoFallback()) {
+    return [];
+  }
+
+  // Fallback to published demo projects excluding coming-soon items
+  const fallback = await getProjects();
+  return fallback
+    .filter((p) => p.status !== "COMING_SOON")
+    .map((p) => p.slug);
+}
+
+/**
+ * Testimonial verification helper for pre-launch content integrity (Task 6).
+ * Ensures placeholder demo cards and synthetic reviews are never exposed publicly.
+ */
+export function isVerifiedTestimonial(t: Testimonial): boolean {
+  if (!t.clientName || !t.testimonial) return false;
+  if (t.id && (t.id.startsWith("demo-") || t.id.includes("placeholder"))) return false;
+  if (t.clientName.includes("[Demo Placeholder]")) return false;
+  if (/lorem ipsum/i.test(t.testimonial)) return false;
+  const placeholderTitles = [
+    "Client Partner",
+    "Design Director",
+    "Founder & CEO",
+    "VP of Engineering",
+    "Managing Director",
+    "Head of Product",
+  ];
+  if (placeholderTitles.includes(t.clientName.trim())) return false;
+  return true;
 }
 
 /**
@@ -1106,6 +1235,7 @@ export async function getFAQ(): Promise<FAQData> {
           node {
             id
             title
+            menuOrder
             faqFields {
               question
               answer
@@ -1118,11 +1248,23 @@ export async function getFAQ(): Promise<FAQData> {
   `, {}, ["faq"]);
 
   if (data?.faqs?.edges && data.faqs.edges.length > 0) {
+    type RawFaqNode = {
+      id: string;
+      title: string;
+      menuOrder?: number;
+      faqFields?: { question?: string; answer?: string; displayOrder?: number };
+    };
+    const sortedEdges = [...data.faqs.edges].sort((a: { node: RawFaqNode }, b: { node: RawFaqNode }) => {
+      const orderA = Number(a.node.faqFields?.displayOrder) || a.node.menuOrder || 999;
+      const orderB = Number(b.node.faqFields?.displayOrder) || b.node.menuOrder || 999;
+      return orderA - orderB;
+    });
+
     return {
       eyebrow: "GOOD TO KNOW / FAQ",
       heading: "Frequently Asked Questions",
       description: "Everything you need to know about working with Color Vision, our design process, timelines, deliverables and how we collaborate.",
-      items: data.faqs.edges.map((edge: { node: { id: string; title: string; faqFields?: { question?: string; answer?: string; displayOrder?: number } } }, index: number) => ({
+      items: sortedEdges.map((edge: { node: RawFaqNode }, index: number) => ({
         id: edge.node.id || `faq-${index + 1}`,
         question: edge.node.faqFields?.question || edge.node.title,
         answer: edge.node.faqFields?.answer || ""
@@ -1141,6 +1283,7 @@ export async function getAboutPage(): Promise<AboutPageData> {
   const data = await fetchWP(`
     query AboutPage {
       page(id: "about", idType: URI) {
+        aboutSectionsJson
         aboutFields {
           heroEyebrow
           heroHeading1
@@ -1152,20 +1295,175 @@ export async function getAboutPage(): Promise<AboutPageData> {
           founderName
           founderRole
           founderLocation
-          founderExperienceYears
-          founderFoundedDate
           founderBio
-          founderImage {
+          founderPortrait {
             sourceUrl
             altText
           }
+          founderLinkedin
+          founderBehance
+          founderWhatsapp
+          founderFacebook
+          founderInstagram
+          founderDribbble
+          founderWebsite
+          founderQuoteLine1
+          founderQuoteHighlight
+          founderQuoteLine2
+          founderQuoteSupporting
         }
       }
     }
   `, {}, ["about"]);
 
+  if (data?.page?.aboutSectionsJson) {
+    try {
+      const sections = JSON.parse(data.page.aboutSectionsJson);
+      if (Array.isArray(sections) && sections.length > 0) {
+        const result: AboutPageData = { ...defaultAboutData };
+
+        for (const s of sections) {
+          if (!s || s.isEnabled === false) continue;
+          const attrs = s.attributes || {};
+
+          if (s.slug === 'about-hero') {
+            result.hero = {
+              ...result.hero,
+              eyebrow: attrs.eyebrow || result.hero.eyebrow,
+              headingLine1: attrs.headingLine1 || result.hero.headingLine1,
+              headingLine2: attrs.headingLine2 || result.hero.headingLine2,
+              description: attrs.description || result.hero.description,
+              primaryAction: {
+                label: attrs.primaryCtaLabel || result.hero.primaryAction?.label || "EXPLORE OUR STORY",
+                href: attrs.primaryCtaUrl || result.hero.primaryAction?.href || "#story",
+              },
+              secondaryAction: {
+                label: attrs.secondaryCtaLabel || result.hero.secondaryAction?.label || "MEET THE FOUNDER",
+                href: attrs.secondaryCtaUrl || result.hero.secondaryAction?.href || "#founder",
+              },
+            };
+          } else if (s.slug === 'about-story') {
+            const parsedStoryParagraphs = attrs.paragraphs
+              ? (typeof attrs.paragraphs === 'string'
+                  ? attrs.paragraphs.split(/\n\n+/).map((p: string) => p.trim()).filter(Boolean)
+                  : attrs.paragraphs)
+              : result.story.paragraphs;
+
+            result.story = {
+              ...result.story,
+              eyebrow: attrs.eyebrow || result.story.eyebrow,
+              heading: attrs.heading || result.story.heading,
+              highlightStatement: attrs.highlightStatement || result.story.highlightStatement,
+              paragraphs: parsedStoryParagraphs.length > 0 ? parsedStoryParagraphs : result.story.paragraphs,
+              headingTextBefore: attrs.headingTextBefore,
+              highlightedText: attrs.highlightedText,
+              headingTextAfter: attrs.headingTextAfter,
+              highlightStyle: attrs.highlightStyle,
+              highlightColor: attrs.highlightColor,
+              enableUnderline: attrs.enableUnderline !== false,
+              underlineColor: attrs.underlineColor,
+            };
+          } else if (s.slug === 'about-philosophy') {
+            const parsedPrinciples = attrs.principles
+              ? attrs.principles.split('\n').map((line: string) => line.trim()).filter(Boolean).map((line: string) => {
+                  const parts = line.split('|').map((p: string) => p.trim());
+                  return {
+                    number: parts[0] || '01',
+                    title: parts[1] || '',
+                    description: parts[2] || '',
+                  };
+                })
+              : result.philosophy.principles;
+
+            result.philosophy = {
+              ...result.philosophy,
+              eyebrow: attrs.eyebrow || result.philosophy.eyebrow,
+              heading: attrs.heading || result.philosophy.heading,
+              principles: parsedPrinciples.length > 0 ? parsedPrinciples : result.philosophy.principles,
+              headingTextBefore: attrs.headingTextBefore,
+              highlightedText: attrs.highlightedText,
+              headingTextAfter: attrs.headingTextAfter,
+              highlightStyle: attrs.highlightStyle,
+              highlightColor: attrs.highlightColor,
+              enableUnderline: attrs.enableUnderline !== false,
+              underlineColor: attrs.underlineColor,
+            };
+          } else if (s.slug === 'about-founder') {
+            const parsedBio = typeof attrs.bio === 'string' && attrs.bio.trim()
+              ? attrs.bio
+                  .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
+                  .replace(/<[^>]*>/g, '')
+                  .split(/\n\n+/)
+                  .map((p: string) => p.trim())
+                  .filter(Boolean)
+              : [];
+
+            result.founder = {
+              ...result.founder,
+              eyebrow: attrs.eyebrow || result.founder.eyebrow,
+              headingBefore: attrs.headingBefore || result.founder.headingBefore,
+              headingHighlight: attrs.headingHighlight || result.founder.headingHighlight,
+              name: attrs.name || result.founder.name,
+              role: attrs.role || result.founder.role,
+              location: attrs.location || result.founder.location,
+              bioParagraphs: parsedBio.length > 0 ? parsedBio : result.founder.bioParagraphs,
+              imageSrc: attrs.portraitUrl || result.founder.imageSrc,
+              imageAlt: attrs.portraitAlt || result.founder.imageAlt,
+              linkedinUrl: attrs.linkedinUrl || result.founder.linkedinUrl,
+              behanceUrl: attrs.behanceUrl || result.founder.behanceUrl,
+              whatsappUrl: attrs.whatsappUrl || result.founder.whatsappUrl,
+              facebookUrl: attrs.facebookUrl || result.founder.facebookUrl,
+              instagramUrl: attrs.instagramUrl || result.founder.instagramUrl,
+              dribbbleUrl: attrs.dribbbleUrl || result.founder.dribbbleUrl,
+              websiteUrl: attrs.websiteUrl || result.founder.websiteUrl,
+            };
+          } else if (s.slug === 'about-quote') {
+            result.founderQuote = {
+              quoteLine1: attrs.quoteLine1 || result.founderQuote.quoteLine1,
+              quoteHighlight: attrs.quoteHighlight || result.founderQuote.quoteHighlight,
+              quoteLine2: attrs.quoteLine2 || result.founderQuote.quoteLine2,
+              supportingText: attrs.supportingText || result.founderQuote.supportingText,
+            };
+          } else if (s.slug === 'about-cta') {
+            result.cta = {
+              ...result.cta,
+              eyebrow: attrs.eyebrow || result.cta.eyebrow,
+              heading: attrs.heading || result.cta.heading,
+              description: attrs.description || result.cta.description,
+              primaryAction: {
+                label: attrs.primaryCtaLabel || result.cta.primaryAction.label,
+                href: attrs.primaryCtaUrl || result.cta.primaryAction.href,
+              },
+              secondaryAction: {
+                label: attrs.secondaryCtaLabel || result.cta.secondaryAction.label,
+                href: attrs.secondaryCtaUrl || result.cta.secondaryAction.href,
+              },
+              headingTextBefore: attrs.headingTextBefore,
+              highlightedText: attrs.highlightedText,
+              headingTextAfter: attrs.headingTextAfter,
+              highlightStyle: attrs.highlightStyle,
+              highlightColor: attrs.highlightColor,
+              enableUnderline: attrs.enableUnderline !== false,
+              underlineColor: attrs.underlineColor,
+            };
+          }
+        }
+
+        return result;
+      }
+    } catch (e) {
+      console.warn("Failed to parse aboutSectionsJson:", e);
+    }
+  }
+
   if (data?.page?.aboutFields) {
     const f = data.page.aboutFields;
+    const parsedStoryParagraphs = f.storyParagraphs
+      ? (typeof f.storyParagraphs === 'string'
+          ? f.storyParagraphs.split(/\n\n+/).map((p: string) => p.trim()).filter(Boolean)
+          : f.storyParagraphs)
+      : defaultAboutData.story.paragraphs;
+
     return {
       ...defaultAboutData,
       hero: {
@@ -1179,18 +1477,38 @@ export async function getAboutPage(): Promise<AboutPageData> {
         ...defaultAboutData.story,
         heading: f.storyHeading || defaultAboutData.story.heading,
         highlightStatement: f.storyHighlight || defaultAboutData.story.highlightStatement,
-        paragraphs: f.storyParagraphs || defaultAboutData.story.paragraphs,
+        paragraphs: parsedStoryParagraphs.length > 0 ? parsedStoryParagraphs : defaultAboutData.story.paragraphs,
       },
       founder: {
         ...defaultAboutData.founder,
         name: f.founderName || defaultAboutData.founder.name,
         role: f.founderRole || defaultAboutData.founder.role,
         location: f.founderLocation || defaultAboutData.founder.location,
-        experienceYears: f.founderExperienceYears || defaultAboutData.founder.experienceYears,
-        foundedDate: f.founderFoundedDate || defaultAboutData.founder.foundedDate,
-        bioParagraphs: f.founderBio || defaultAboutData.founder.bioParagraphs,
-        imageSrc: f.founderImage?.sourceUrl || defaultAboutData.founder.imageSrc,
-        imageAlt: f.founderImage?.altText || defaultAboutData.founder.imageAlt,
+        bioParagraphs: f.founderBio
+          ? (typeof f.founderBio === 'string'
+              ? f.founderBio
+                  .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
+                  .replace(/<[^>]*>/g, '')
+                  .split(/\n\n+/)
+                  .map((p: string) => p.trim())
+                  .filter(Boolean)
+              : defaultAboutData.founder.bioParagraphs)
+          : defaultAboutData.founder.bioParagraphs,
+        imageSrc: f.founderPortrait?.sourceUrl || defaultAboutData.founder.imageSrc,
+        imageAlt: f.founderPortrait?.altText || defaultAboutData.founder.imageAlt,
+        linkedinUrl: f.founderLinkedin || defaultAboutData.founder.linkedinUrl,
+        behanceUrl: f.founderBehance || defaultAboutData.founder.behanceUrl,
+        whatsappUrl: f.founderWhatsapp || defaultAboutData.founder.whatsappUrl,
+        facebookUrl: f.founderFacebook || defaultAboutData.founder.facebookUrl,
+        instagramUrl: f.founderInstagram || defaultAboutData.founder.instagramUrl,
+        dribbbleUrl: f.founderDribbble || defaultAboutData.founder.dribbbleUrl,
+        websiteUrl: f.founderWebsite || defaultAboutData.founder.websiteUrl,
+      },
+      founderQuote: {
+        quoteLine1: f.founderQuoteLine1 || defaultAboutData.founderQuote.quoteLine1,
+        quoteHighlight: f.founderQuoteHighlight || defaultAboutData.founderQuote.quoteHighlight,
+        quoteLine2: f.founderQuoteLine2 || defaultAboutData.founderQuote.quoteLine2,
+        supportingText: f.founderQuoteSupporting || defaultAboutData.founderQuote.supportingText,
       }
     };
   }
@@ -1200,31 +1518,158 @@ export async function getAboutPage(): Promise<AboutPageData> {
 
 /**
  * Dedicated Contact Page content getter.
+ * Fetches dynamic Gutenberg sections or ACF fields from WordPress with resilient fallbacks.
  */
 export async function getContactPage(): Promise<ContactPageData> {
   const data = await fetchWP(`
     query ContactPage {
       page(id: "contact", idType: URI) {
+        contactSectionsJson
         contactFields {
           heroEyebrow
           heroHeading1
           heroHeading2
           heroDescription
           email
+          secondaryEmail
           phone
+          whatsappNumber
+          whatsappUrl
           location
+          businessHours
+          linkedinUrl
+          behanceUrl
+          facebookUrl
+          instagramUrl
+          dribbbleUrl
+          websiteUrl
           formHeading
           formDescription
+          formSubmitLabel
+          formSuccessMessage
+          formErrorMessage
+          formRecipientEmail
+          workflowHeading
+          workflowResponseTime
+          seoTitle
+          metaDescription
         }
       }
     }
   `, {}, ["contact"]);
+
+  if (data?.page?.contactSectionsJson) {
+    try {
+      const sections = JSON.parse(data.page.contactSectionsJson);
+      if (Array.isArray(sections) && sections.length > 0) {
+        const result: ContactPageData = { ...defaultContactData };
+
+        for (const s of sections) {
+          if (!s || s.isEnabled === false) continue;
+          const attrs = s.attributes || {};
+
+          if (s.slug === 'contact-hero') {
+            result.hero = {
+              ...result.hero,
+              eyebrow: attrs.eyebrow || result.hero.eyebrow,
+              headingLine1: attrs.headingLine1 || result.hero.headingLine1,
+              headingLine2: attrs.headingLine2 || result.hero.headingLine2,
+              description: attrs.description || result.hero.description,
+              headingTextBefore: attrs.headingTextBefore,
+              highlightedText: attrs.highlightedText,
+              headingTextAfter: attrs.headingTextAfter,
+              highlightStyle: attrs.highlightStyle,
+              highlightColor: attrs.highlightColor,
+              enableUnderline: attrs.enableUnderline !== false,
+              underlineColor: attrs.underlineColor,
+            };
+          } else if (s.slug === 'contact-channels') {
+            result.info = {
+              ...result.info,
+              heading: attrs.heading || result.info.heading,
+              email: attrs.primaryEmail || result.info.email,
+              secondaryEmail: attrs.secondaryEmail,
+              phone: attrs.phone || result.info.phone,
+              whatsappNumber: attrs.whatsappNumber,
+              whatsappUrl: attrs.whatsappUrl || result.info.whatsappUrl,
+              location: attrs.location || result.info.location,
+              businessHours: attrs.businessHours,
+              linkedinUrl: attrs.linkedinUrl,
+              behanceUrl: attrs.behanceUrl,
+              facebookUrl: attrs.facebookUrl,
+              instagramUrl: attrs.instagramUrl,
+              dribbbleUrl: attrs.dribbbleUrl,
+              websiteUrl: attrs.websiteUrl,
+            };
+          } else if (s.slug === 'contact-form') {
+            const parsedServices = attrs.serviceOptions
+              ? (typeof attrs.serviceOptions === 'string'
+                  ? attrs.serviceOptions.split('\n').map((l: string) => l.trim()).filter(Boolean)
+                  : attrs.serviceOptions)
+              : result.form.serviceOptions;
+
+            const parsedBudgets = attrs.budgetOptions
+              ? (typeof attrs.budgetOptions === 'string'
+                  ? attrs.budgetOptions.split('\n').map((l: string) => l.trim()).filter(Boolean)
+                  : attrs.budgetOptions)
+              : result.form.budgetOptions;
+
+            result.form = {
+              ...result.form,
+              heading: attrs.heading || result.form.heading,
+              description: attrs.description || result.form.description,
+              serviceOptions: parsedServices.length > 0 ? parsedServices : result.form.serviceOptions,
+              budgetOptions: parsedBudgets.length > 0 ? parsedBudgets : result.form.budgetOptions,
+              nameLabel: attrs.nameLabel,
+              emailLabel: attrs.emailLabel,
+              companyLabel: attrs.companyLabel,
+              serviceLabel: attrs.serviceLabel,
+              budgetLabel: attrs.budgetLabel,
+              detailsLabel: attrs.detailsLabel,
+              submitButtonLabel: attrs.submitButtonLabel,
+              successMessage: attrs.successMessage,
+              errorMessage: attrs.errorMessage,
+              recipientEmail: attrs.recipientEmail,
+            };
+          } else if (s.slug === 'contact-workflow') {
+            const parsedSteps = attrs.steps
+              ? attrs.steps.split('\n').map((l: string) => l.trim()).filter(Boolean).map((line: string) => {
+                  const parts = line.split('|').map((p: string) => p.trim());
+                  return {
+                    number: parts[0] || '01',
+                    title: parts[1] || '',
+                    description: parts[2] || '',
+                  };
+                })
+              : result.whatHappensNext.steps;
+
+            result.whatHappensNext = {
+              ...result.whatHappensNext,
+              heading: attrs.heading || result.whatHappensNext.heading,
+              expectedResponseTime: attrs.expectedResponseTime,
+              steps: parsedSteps.length > 0 ? parsedSteps : result.whatHappensNext.steps,
+            };
+          }
+        }
+
+        if (data.page.contactFields) {
+          result.seoTitle = data.page.contactFields.seoTitle || result.seoTitle;
+          result.metaDescription = data.page.contactFields.metaDescription || result.metaDescription;
+        }
+
+        return result;
+      }
+    } catch (e) {
+      console.warn("Failed to parse contactSectionsJson:", e);
+    }
+  }
 
   if (data?.page?.contactFields) {
     const f = data.page.contactFields;
     return {
       ...defaultContactData,
       hero: {
+        ...defaultContactData.hero,
         eyebrow: f.heroEyebrow || defaultContactData.hero.eyebrow,
         headingLine1: f.heroHeading1 || defaultContactData.hero.headingLine1,
         headingLine2: f.heroHeading2 || defaultContactData.hero.headingLine2,
@@ -1233,14 +1678,35 @@ export async function getContactPage(): Promise<ContactPageData> {
       info: {
         ...defaultContactData.info,
         email: f.email || defaultContactData.info.email,
+        secondaryEmail: f.secondaryEmail,
         phone: f.phone || defaultContactData.info.phone,
+        whatsappNumber: f.whatsappNumber,
+        whatsappUrl: f.whatsappUrl || defaultContactData.info.whatsappUrl,
         location: f.location || defaultContactData.info.location,
+        businessHours: f.businessHours,
+        linkedinUrl: f.linkedinUrl,
+        behanceUrl: f.behanceUrl,
+        facebookUrl: f.facebookUrl,
+        instagramUrl: f.instagramUrl,
+        dribbbleUrl: f.dribbbleUrl,
+        websiteUrl: f.websiteUrl,
       },
       form: {
         ...defaultContactData.form,
         heading: f.formHeading || defaultContactData.form.heading,
         description: f.formDescription || defaultContactData.form.description,
-      }
+        submitButtonLabel: f.formSubmitLabel,
+        successMessage: f.formSuccessMessage,
+        errorMessage: f.formErrorMessage,
+        recipientEmail: f.formRecipientEmail,
+      },
+      whatHappensNext: {
+        ...defaultContactData.whatHappensNext,
+        heading: f.workflowHeading || defaultContactData.whatHappensNext.heading,
+        expectedResponseTime: f.workflowResponseTime,
+      },
+      seoTitle: f.seoTitle,
+      metaDescription: f.metaDescription,
     };
   }
 
@@ -1250,12 +1716,163 @@ export async function getContactPage(): Promise<ContactPageData> {
 /**
  * Legal page content getter (Privacy Policy / Terms & Conditions).
  */
-export async function getLegalPage(slug: "privacy-policy" | "terms-and-conditions"): Promise<LegalPageData | null> {
-  if (slug === "privacy-policy") {
-    return privacyPolicyData;
+export async function getLegalPage(slug: "privacy-policy" | "terms-and-conditions"): Promise<LegalPageData> {
+  const fallback = slug === "privacy-policy" ? privacyPolicyData : termsAndConditionsData;
+
+  const data = await fetchWP(`
+    query LegalPageBySlug($slug: ID!) {
+      page(id: $slug, idType: URI) {
+        id
+        title
+        content
+        date
+        modified
+      }
+    }
+  `, { slug }, [slug, "legal"]);
+
+  if (data?.page) {
+    const p = data.page;
+    return {
+      ...fallback,
+      title: p.title || fallback.title,
+      lastUpdated: p.modified
+        ? new Date(p.modified).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : fallback.lastUpdated,
+    };
   }
-  if (slug === "terms-and-conditions") {
-    return termsAndConditionsData;
+
+  return fallback;
+}
+
+/**
+ * Service Pillar page getter with robust WPGraphQL retrieval and static fallback.
+ */
+export async function getServicePillarPage(slug: string): Promise<ServicePillarData | null> {
+  const fallback = getServicePillarBySlug(slug);
+  if (!fallback) {
+    return null;
   }
-  return null;
+
+  try {
+    const data = await fetchWP(`
+      query ServicePillarBySlug($slug: ID!) {
+        service(id: $slug, idType: SLUG) {
+          id
+          title
+          slug
+          serviceFields {
+            serviceNumber
+            shortDescription
+            longDescription
+          }
+          servicePillarFields {
+            badge
+            h1
+            h1highlight
+            h1sub
+            metatitle
+            metadescription
+            introparagraph
+            supportingparagraph
+            differentiationheading
+            differentiationbody
+          }
+          serviceSectionsJson
+        }
+      }
+    `, { slug }, [slug, "services", "service-pillar"]);
+
+    if (data?.service) {
+      const s = data.service;
+      const spf = s.servicePillarFields || {};
+      
+      const merged: ServicePillarData = {
+        ...fallback,
+        title: s.title || fallback.title,
+        badge: spf.badge || fallback.badge,
+        h1: spf.h1 || fallback.h1,
+        h1Highlight: spf.h1highlight || spf.h1Highlight || fallback.h1Highlight,
+        h1Sub: spf.h1sub || spf.h1Sub || fallback.h1Sub,
+        metaTitle: spf.metatitle || spf.metaTitle || fallback.metaTitle,
+        metaDescription: spf.metadescription || spf.metaDescription || fallback.metaDescription,
+        introParagraph: spf.introparagraph || spf.introParagraph || fallback.introParagraph,
+        supportingParagraph: spf.supportingparagraph || spf.supportingParagraph || fallback.supportingParagraph,
+        differentiationHeading: spf.differentiationheading || spf.differentiationHeading || fallback.differentiationHeading,
+        differentiationBody: spf.differentiationbody || spf.differentiationBody || fallback.differentiationBody,
+      };
+
+      if (s.serviceSectionsJson) {
+        try {
+          const sections = JSON.parse(s.serviceSectionsJson);
+          if (Array.isArray(sections)) {
+            for (const sec of sections) {
+              if (sec.slug === 'capabilities' && Array.isArray(sec.attrs?.capabilities)) {
+                merged.capabilities = sec.attrs.capabilities;
+              } else if (sec.slug === 'faqs' && Array.isArray(sec.attrs?.faqs)) {
+                merged.faqs = sec.attrs.faqs;
+              }
+            }
+          }
+        } catch {
+          // Keep fallback sections if JSON parsing fails
+        }
+      }
+
+      return merged;
+    }
+  } catch (err) {
+    console.warn(`[getServicePillarPage] WordPress fetch error for ${slug}, using local fallback:`, err);
+  }
+
+  return fallback;
+}
+
+/**
+ * Services Overview Hub content getter.
+ */
+export async function getServicesHubPage(): Promise<ServicesHubData> {
+  try {
+    const data = await fetchWP(`
+      query ServicesHubPage {
+        page(id: "services", idType: URI) {
+          title
+          servicesHubFields {
+            badge
+            h1
+            h1Highlight
+            intro
+            supporting
+            metaTitle
+            metaDescription
+          }
+        }
+      }
+    `, {}, ["services-hub", "services"]);
+
+    if (data?.page?.servicesHubFields) {
+      const shf = data.page.servicesHubFields;
+      return {
+        ...defaultServicesHubData,
+        badge: shf.badge || defaultServicesHubData.badge,
+        h1: shf.h1 || defaultServicesHubData.h1,
+        h1Highlight: shf.h1Highlight || defaultServicesHubData.h1Highlight,
+        intro: shf.intro || defaultServicesHubData.intro,
+        supporting: shf.supporting || defaultServicesHubData.supporting,
+        metaTitle: shf.metaTitle || defaultServicesHubData.metaTitle,
+        metaDescription: shf.metaDescription || defaultServicesHubData.metaDescription,
+      };
+    }
+  } catch (err) {
+    console.warn("[getServicesHubPage] WordPress fetch error, using local fallback:", err);
+  }
+
+  return defaultServicesHubData;
+}
+
+/**
+ * Returns all valid service pillar slugs for static generation.
+ */
+export async function getAllServiceSlugs(): Promise<string[]> {
+  return getAllServicePillarSlugs();
 }

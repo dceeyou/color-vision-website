@@ -24,14 +24,24 @@
 .DS_Store
 *.pem
 
-# debug
+# debug & logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
-# env files (can opt-in for committing if needed)
+# env files (allow safe .env.example template only)
 .env*
+!.env.example
+
+# local scratch, db dumps & backups
+/scratch/
+*.sql
+*.sql.gz
+*.sqlite
+*.bak
+/wordpress/theme/color-vision-cms/backups/
 
 # vercel
 .vercel

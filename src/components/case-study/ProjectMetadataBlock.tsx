@@ -49,6 +49,21 @@ export default function ProjectMetadataBlock({ data }: { data: ProjectMetadataBl
               </span>
             ))}
           </div>
+          {data.tools && data.tools.length > 0 && (
+            <p className="mt-2 text-[11px] font-mono text-[#8E9098]">
+              Tools: {data.tools.join(", ")}
+            </p>
+          )}
+          {data.liveUrl && /^https?:\/\//i.test(data.liveUrl) && (
+            <a
+              href={data.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#FF5108] hover:text-[#F4F2ED] transition-colors"
+            >
+              Visit Live Project ↗
+            </a>
+          )}
         </div>
       </div>
     </div>

@@ -3,13 +3,36 @@
 import { useRef, useState, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ProcessStep } from "@/lib/wordpress/types";
+import { ProcessStep, HighlightStyleOption } from "@/lib/wordpress/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface ProcessProps {
+  eyebrow?: string;
+  heading?: string;
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
+  description?: string;
   steps?: ProcessStep[];
 }
 
-export default function Process({ steps: propSteps }: ProcessProps) {
+export default function Process({
+  eyebrow: propEyebrow,
+  heading: propHeading,
+  headingTextBefore,
+  highlightedText,
+  headingTextAfter,
+  highlightStyle,
+  highlightColor,
+  enableUnderline,
+  underlineColor,
+  description: propDescription,
+  steps: propSteps,
+}: ProcessProps) {
   const containerRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
@@ -24,7 +47,7 @@ export default function Process({ steps: propSteps }: ProcessProps) {
       stepLabel: "DISCOVER",
       title: "Understand the challenge",
       description:
-        "We learn about your business, audience, goals and challenges to understand what really matters.",
+        "We combine client immersion with AI-assisted research to understand your business, audience, goals and challenges faster and more thoroughly.",
     },
     {
       id: "2",
@@ -32,7 +55,7 @@ export default function Process({ steps: propSteps }: ProcessProps) {
       stepLabel: "DEFINE",
       title: "Find the right direction",
       description:
-        "We identify priorities, clarify the problem and establish a focused direction for the project.",
+        "We synthesize insights, streamline problem framing and establish a focused strategic direction guided by human judgement and business priorities.",
     },
     {
       id: "3",
@@ -40,7 +63,7 @@ export default function Process({ steps: propSteps }: ProcessProps) {
       stepLabel: "DESIGN",
       title: "Explore the possibilities",
       description:
-        "We translate ideas into purposeful visual concepts and intuitive digital experiences.",
+        "We use intelligent workflows to accelerate visual exploration and concept generation, translating ideas into purposeful designs and intuitive experiences.",
     },
     {
       id: "4",
@@ -48,7 +71,7 @@ export default function Process({ steps: propSteps }: ProcessProps) {
       stepLabel: "REFINE",
       title: "Make the details count",
       description:
-        "We review, test and improve the solution to ensure every detail works as intended.",
+        "We rigorously review, test and iterate on the design, using efficient feedback workflows to ensure every detail meets our uncompromising quality standards.",
     },
     {
       id: "5",
@@ -56,11 +79,16 @@ export default function Process({ steps: propSteps }: ProcessProps) {
       stepLabel: "DELIVER",
       title: "Ready for the real world",
       description:
-        "We prepare and hand over the final work for implementation and real-world use.",
+        "We prepare production-ready assets, clear documentation and comprehensive design foundations for seamless real-world implementation.",
     },
   ];
 
-  const steps = propSteps && propSteps.length >= 5 ? propSteps : defaultSteps;
+  const steps = propSteps && propSteps.length > 0 ? propSteps : defaultSteps;
+
+  const eyebrowText = propEyebrow || "OUR APPROACH / HOW WE WORK";
+  const descText =
+    propDescription ||
+    "From understanding the challenge to delivering the final experience, we combine strategic human thinking with intelligent tools to accelerate exploration, streamline iterations and ensure meaningful outcomes.";
 
   // GSAP scroll reveal for the section header
   useEffect(() => {
@@ -123,54 +151,65 @@ export default function Process({ steps: propSteps }: ProcessProps) {
                 aria-hidden="true"
               />
               <p className="uppercase tracking-[0.24em] text-[11px] sm:text-[12px] md:text-[13px] font-[600] text-[#8E9098]">
-                OUR APPROACH / HOW WE WORK
+                {eyebrowText}
               </p>
             </div>
 
             {/* Main Editorial Heading */}
-            <h2 className="text-[34px] sm:text-[44px] md:text-[50px] lg:text-[56px] font-[800] leading-[1.06] tracking-[-0.035em] text-[#F4F2ED]">
-              A thoughtful process. <br className="hidden sm:inline" />
-              <span className="text-[#FF5108]">Meaningful outcomes.</span>
-            </h2>
+            <HighlightedHeading
+              as="h2"
+              textBefore={headingTextBefore}
+              highlightedText={highlightedText}
+              textAfter={headingTextAfter}
+              heading={propHeading || "A thoughtful process.\nMeaningful outcomes."}
+              styleOption={highlightStyle || "text-color-underline"}
+              highlightColor={highlightColor || "#FF5108"}
+              enableUnderline={enableUnderline !== false}
+              underlineColor={underlineColor || "#FF5108"}
+              className="text-[34px] sm:text-[44px] md:text-[50px] lg:text-[56px] font-[800] leading-[1.06] tracking-[-0.035em] text-[#F4F2ED]"
+            />
           </div>
 
           {/* Supporting Description */}
           <div className="max-w-[460px] pb-1">
             <p className="text-[#8E9098] text-[15px] sm:text-[16px] md:text-[17px] leading-[1.7] font-[400]">
-              From understanding the challenge to delivering the final experience, every step has a
-              purpose. Our process keeps creativity focused, decisions intentional and outcomes
-              meaningful.
+              {descText}
             </p>
           </div>
         </div>
 
         {/* =========================================================================
-            2. INTERACTIVE HORIZONTAL STEP SELECTOR
-            All 5 numbers remain visible simultaneously in a horizontal sequence.
-            Clicking any step displays its title and description immediately to the
-            RIGHT of the active number.
+            2. DESKTOP INTERACTIVE HORIZONTAL STEP SELECTOR (>= 1024px)
+            Hover or focus expands the active panel smoothly while collapsing others,
+            revealing text bottom-to-top from clipped overflow containers.
             ========================================================================= */}
         <div
-          className="flex flex-col md:flex-row items-stretch w-full border-y border-white/[0.12] transition-all"
+          className="hidden lg:flex flex-row items-stretch w-full border-y border-white/[0.12] h-[255px] xl:h-[275px] overflow-hidden"
           role="region"
-          aria-label="Interactive process stages selector"
+          aria-label="Desktop interactive process stages selector"
         >
           {steps.map((step, i) => {
             const isActive = i === activeStep;
 
             return (
               <div
-                key={step.id}
+                key={step.id || `process-step-${i}`}
+                onMouseEnter={() => setActiveStep(i)}
+                onFocus={() => setActiveStep(i)}
                 onClick={() => setActiveStep(i)}
-                className={`flex flex-row items-center border-b last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 border-white/[0.12] transition-all duration-500 ease-out cursor-pointer group ${
+                style={{
+                  flexGrow: isActive ? 4.6 : 1,
+                  flexShrink: 1,
+                  flexBasis: "0%",
+                }}
+                className={`flex flex-row items-center min-w-[122px] xl:min-w-[136px] h-full overflow-hidden border-r last:border-r-0 border-white/[0.12] cursor-pointer group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF5108] motion-safe:transition-[flex-grow,background-color] motion-safe:duration-[720ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   isActive
-                    ? "flex-1 min-w-0 bg-white/[0.02]"
-                    : "flex-none md:w-[105px] lg:w-[130px] xl:w-[145px] hover:bg-white/[0.01]"
+                    ? "bg-white/[0.02]"
+                    : "hover:bg-white/[0.01]"
                 }`}
                 role="button"
                 tabIndex={0}
                 aria-pressed={isActive}
-                aria-label={`Select stage ${step.stepNumber}: ${step.title}`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
@@ -179,11 +218,11 @@ export default function Process({ steps: propSteps }: ProcessProps) {
                 }}
               >
                 {/* Step Number & Label Block */}
-                <div className="flex flex-col items-start p-4 sm:p-5 lg:p-5 shrink-0">
+                <div className="flex flex-col items-start justify-center p-5 xl:p-6 shrink-0">
                   {/* Indicator Line & Step Label */}
-                  <div className="flex items-center gap-2 mb-2 sm:mb-3 max-w-full overflow-hidden">
+                  <div className="flex items-center gap-2 mb-3 max-w-full overflow-hidden">
                     <span
-                      className={`h-[1.5px] transition-all duration-400 shrink-0 ${
+                      className={`h-[1.5px] shrink-0 motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                         isActive
                           ? "w-6 bg-[#FF5108] shadow-[0_0_8px_rgba(255,81,8,0.7)]"
                           : "w-2.5 bg-white/20 group-hover:bg-white/40"
@@ -191,10 +230,10 @@ export default function Process({ steps: propSteps }: ProcessProps) {
                       aria-hidden="true"
                     />
                     <span
-                      className={`text-[10px] sm:text-[11px] lg:text-[12px] font-[600] uppercase tracking-[0.18em] transition-colors duration-400 truncate ${
+                      className={`text-[11px] xl:text-[12px] font-[600] uppercase tracking-[0.18em] truncate motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
                         isActive
-                          ? "text-[#FF5108]"
-                          : "text-[#484A50] group-hover:text-[#777982]"
+                          ? "text-[#FF5108] translate-y-0"
+                          : "text-[#8E9098] translate-y-0.5 group-hover:text-[#A6A8AE]"
                       }`}
                     >
                       {step.stepLabel}
@@ -203,33 +242,174 @@ export default function Process({ steps: propSteps }: ProcessProps) {
 
                   {/* Oversized Step Number */}
                   <span
-                    className={`font-sans text-[48px] sm:text-[60px] md:text-[68px] lg:text-[84px] xl:text-[96px] font-[700] leading-none tracking-[-0.04em] transition-all duration-400 select-none ${
+                    className={`font-sans text-[72px] xl:text-[96px] font-[700] leading-none tracking-[-0.04em] select-none motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
                       isActive
-                        ? "text-[#F4F2ED] scale-100"
-                        : "text-[#484A50] group-hover:text-[#666870]"
+                        ? "text-[#F4F2ED] translate-y-0"
+                        : "text-[#70737E] translate-y-1 group-hover:text-[#8E9098]"
                     }`}
                   >
                     {step.stepNumber}
                   </span>
                 </div>
 
-                {/* Description Block immediately to the RIGHT of the active number */}
+                {/* Expanded Description Panel (fixed inner width prevents text reflow mid-transition) */}
                 <div
-                  className={`overflow-hidden transition-all duration-500 ease-out flex-1 min-w-0 py-4 sm:py-5 lg:py-6 ${
-                    isActive
-                      ? "opacity-100 pl-2 pr-4 sm:pr-6 lg:pr-8"
-                      : "max-w-0 opacity-0 pointer-events-none p-0"
+                  className="flex-1 min-w-0 h-full flex items-center overflow-hidden"
+                  aria-hidden={!isActive}
+                >
+                  <div className="w-[340px] xl:w-[450px] shrink-0 pl-2 pr-6 xl:pr-8">
+                    {/* Stage Eyebrow Reveal */}
+                    <div className="overflow-hidden mb-1">
+                      <span
+                        className={`font-mono text-[11px] font-[600] text-[#FF5108] uppercase tracking-widest block motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                          isActive
+                            ? "translate-y-0 opacity-100 motion-safe:duration-[440ms] motion-safe:delay-[110ms]"
+                            : "translate-y-6 opacity-0 motion-safe:duration-[260ms] motion-safe:delay-0"
+                        }`}
+                      >
+                        STAGE {step.stepNumber || String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    {/* Stage Title Reveal */}
+                    <div className="overflow-hidden mb-1.5">
+                      <h3
+                        className={`text-[22px] xl:text-[25px] font-[700] text-[#F4F2ED] tracking-[-0.025em] leading-[1.25] motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                          isActive
+                            ? "translate-y-0 opacity-100 motion-safe:duration-[480ms] motion-safe:delay-[190ms]"
+                            : "translate-y-6 opacity-0 motion-safe:duration-[260ms] motion-safe:delay-0"
+                        }`}
+                      >
+                        {step.title}
+                      </h3>
+                    </div>
+
+                    {/* Stage Description Reveal */}
+                    <div className="overflow-hidden">
+                      <p
+                        className={`text-[14px] xl:text-[15px] text-[#92939B] leading-[1.65] font-[400] motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                          isActive
+                            ? "translate-y-0 opacity-100 motion-safe:duration-[520ms] motion-safe:delay-[270ms]"
+                            : "translate-y-6 opacity-0 motion-safe:duration-[260ms] motion-safe:delay-0"
+                        }`}
+                      >
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* =========================================================================
+            3. MOBILE & TABLET ACCORDION LAYOUT (< 1024px)
+            On mobile (<640px) and tablet (768px - 1023px), steps stack vertically
+            to prevent horizontal text clipping. Each step smoothly expands on tap.
+            ========================================================================= */}
+        <div
+          className="lg:hidden flex flex-col w-full border-y border-white/[0.12]"
+          role="region"
+          aria-label="Mobile and tablet process stages selector"
+        >
+          {steps.map((step, i) => {
+            const isActive = i === activeStep;
+
+            return (
+              <div
+                key={step.id || `process-step-mobile-${i}`}
+                onClick={() => setActiveStep(i)}
+                className={`border-b last:border-b-0 border-white/[0.12] motion-safe:transition-colors motion-safe:duration-300 motion-reduce:transition-none cursor-pointer ${
+                  isActive ? "bg-white/[0.03]" : "hover:bg-white/[0.01]"
+                }`}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isActive}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveStep(i);
+                  }
+                }}
+              >
+                {/* Accordion Trigger Header */}
+                <div className="flex items-center justify-between p-4 sm:p-5">
+                  <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+                    {/* Step Number */}
+                    <span
+                      className={`font-sans text-[36px] sm:text-[48px] font-[700] leading-none tracking-[-0.03em] motion-safe:transition-colors motion-safe:duration-300 motion-reduce:transition-none ${
+                        isActive ? "text-[#FF5108]" : "text-[#70737E]"
+                      }`}
+                    >
+                      {step.stepNumber}
+                    </span>
+
+                    {/* Step Label & Title */}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span
+                          className={`h-[1px] motion-safe:transition-all motion-safe:duration-300 motion-reduce:transition-none ${
+                            isActive ? "w-4 bg-[#FF5108]" : "w-2 bg-white/20"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={`text-[10px] sm:text-[11px] font-[600] uppercase tracking-[0.18em] ${
+                            isActive ? "text-[#FF5108]" : "text-[#8E9098]"
+                          }`}
+                        >
+                          {step.stepLabel}
+                        </span>
+                      </div>
+                      <h3
+                        className={`text-[16px] sm:text-[18px] font-[600] truncate tracking-[-0.02em] ${
+                          isActive ? "text-[#F4F2ED]" : "text-[#8E9098]"
+                        }`}
+                      >
+                        {step.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  {/* Expand / Active Indicator Chevron */}
+                  <div
+                    className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center border motion-safe:transition-all motion-safe:duration-300 motion-reduce:transition-none ${
+                      isActive
+                        ? "border-[#FF5108] bg-[#FF5108]/10 text-[#FF5108] rotate-90"
+                        : "border-white/10 text-white/40 rotate-0"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Accordion Content Panel with Bottom-to-Top Clipped Reveal */}
+                <div
+                  className={`overflow-hidden motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none px-4 sm:px-5 ${
+                    isActive ? "max-h-[300px] pb-5 pt-1 opacity-100" : "max-h-0 pb-0 pt-0 opacity-0"
                   }`}
                   aria-hidden={!isActive}
                 >
-                  <div className="w-full min-w-0">
-                    <span className="font-mono text-[10px] sm:text-[11px] font-[600] text-[#FF5108] uppercase tracking-widest block mb-1">
-                      STAGE 0{i + 1}
-                    </span>
-                    <h3 className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[25px] font-[700] text-[#F4F2ED] tracking-[-0.025em] mb-1.5 leading-[1.25]">
-                      {step.title}
-                    </h3>
-                    <p className="text-[12.5px] sm:text-[13.5px] md:text-[14px] lg:text-[14.5px] text-[#92939B] leading-[1.65] font-[400] max-w-[520px]">
+                  <div className="pl-[52px] sm:pl-[72px] border-l border-[#FF5108]/30 overflow-hidden">
+                    <p
+                      className={`text-[14px] sm:text-[15px] text-[#92939B] leading-[1.7] font-[400] max-w-[620px] motion-safe:transition-[transform,opacity] motion-safe:duration-[450ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                        isActive ? "translate-y-0 opacity-100 motion-safe:delay-75" : "translate-y-4 opacity-0"
+                      }`}
+                    >
                       {step.description}
                     </p>
                   </div>

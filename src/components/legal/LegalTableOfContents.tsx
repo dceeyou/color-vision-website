@@ -43,9 +43,10 @@ export default function LegalTableOfContents({ sections }: LegalTableOfContentsP
       if (target) {
         const navbarOffset = 96;
         const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navbarOffset;
+        const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({
           top: targetPosition,
-          behavior: "smooth",
+          behavior: isReduced ? "auto" : "smooth",
         });
         setActiveId(id);
         // Update hash without jumping
@@ -117,7 +118,7 @@ export default function LegalTableOfContents({ sections }: LegalTableOfContentsP
                       : "text-[#8E9098] hover:text-[#F4F2ED] hover:bg-white/[0.03]"
                   }`}
                 >
-                  <span className="font-mono text-[11px] shrink-0 opacity-70">
+                  <span className="font-mono text-[11px] shrink-0 text-[#8E9098]">
                     {s.sectionNumber}
                   </span>
                   <span className="truncate">{s.title}</span>
@@ -160,7 +161,7 @@ export default function LegalTableOfContents({ sections }: LegalTableOfContentsP
                       className={`font-mono text-[11px] shrink-0 transition-colors duration-200 ${
                         isActive
                           ? "text-[#FF5108]"
-                          : "text-[#555760] group-hover:text-[#8E9098]"
+                          : "text-[#8E9098] group-hover:text-[#B2B4BC]"
                       }`}
                     >
                       {s.sectionNumber}

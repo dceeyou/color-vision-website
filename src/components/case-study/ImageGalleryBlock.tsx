@@ -38,14 +38,21 @@ export default function ImageGalleryBlock({ data }: { data: ImageGalleryBlockDat
             className="group relative rounded-2xl overflow-hidden border border-white/[0.12] bg-[#11141A] shadow-[0_8px_30px_rgba(0,0,0,0.5)] flex flex-col justify-between"
           >
             <div className="relative w-full aspect-[16/10] overflow-hidden">
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {img?.src ? (
+                <Image
+                  src={img.src}
+                  alt={img.alt || ""}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-white/[0.03] text-white/40 text-xs font-mono">
+                  Gallery Image
+                </div>
+              )}
             </div>
-            {img.caption && (
+            {img?.caption && (
               <div className="p-4 bg-[#0C0E14] border-t border-white/[0.06] text-[12px] text-[#8E9098] font-mono">
                 {img.caption}
               </div>
@@ -53,6 +60,12 @@ export default function ImageGalleryBlock({ data }: { data: ImageGalleryBlockDat
           </div>
         ))}
       </div>
+
+      {data.caption && (
+        <p className="mt-4 text-[12px] text-[#8E9098] font-mono text-center">
+          {data.caption}
+        </p>
+      )}
     </div>
   );
 }

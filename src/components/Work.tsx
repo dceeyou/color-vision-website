@@ -2,17 +2,49 @@
 
 import { useEffect, useRef, useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Lock } from "lucide-react";
-import { Project } from "@/lib/wordpress/types";
+import { Project, HighlightStyleOption } from "@/lib/wordpress/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface ExtendedProject extends Project {
   number: string;
   filterCategories: string[];
 }
 
-export default function Work({ projects: propProjects }: { projects?: Project[] }) {
+interface WorkProps {
+  eyebrow?: string;
+  heading?: string;
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
+  description?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  projects?: Project[];
+}
+
+export default function Work({
+  eyebrow,
+  heading,
+  headingTextBefore,
+  highlightedText,
+  headingTextAfter,
+  highlightStyle,
+  highlightColor,
+  enableUnderline,
+  underlineColor,
+  description,
+  ctaLabel,
+  ctaUrl,
+  projects: propProjects,
+}: WorkProps) {
   const containerRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -22,7 +54,7 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   // Exact 6 projects defined per Color Vision creative specifications
-  const defaultProjects: ExtendedProject[] = [
+  const defaultProjects = useMemo<ExtendedProject[]>(() => [
     {
       id: "elegant-ai",
       number: "01",
@@ -145,45 +177,70 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
       featuredProject: false,
       status: "COMING_SOON",
     },
-  ];
+  ], []);
 
-  // Merge with passed props if available and ensure mapping consistency
-  const allProjects = useMemo(() => {
-    if (propProjects && propProjects.length >= 6) {
-      return defaultProjects.map((dp, idx) => {
-        const matchingProp = propProjects[idx];
+  // Dynamic CMS projects binding: honor empty array cleanly when CMS is active (never resurrect deleted projects)
+  const allProjects = useMemo<ExtendedProject[]>(() => {
+    if (Array.isArray(propProjects)) {
+      return propProjects.map((p, idx) => {
+        const rawCats = Array.isArray(p.category) ? p.category : [p.category].filter(Boolean);
+        const filterCats = ["ALL", ...rawCats.map((c) => c.trim().toUpperCase())];
         return {
-          ...dp,
-          ...(matchingProp || {}),
-          number: `0${idx + 1}`,
-          filterCategories: dp.filterCategories,
-          status:
-            matchingProp?.status !== undefined ? matchingProp.status : dp.status,
+          ...p,
+          number: String(idx + 1).padStart(2, "0"),
+          filterCategories: filterCats,
         };
       });
     }
     return defaultProjects;
-  }, [propProjects]);
+  }, [propProjects, defaultProjects]);
 
-  // Categories list per specification
-  const filterOptions = [
-    { label: "ALL", count: allProjects.length },
-    { label: "BRANDING", count: allProjects.filter((p) => p.filterCategories.includes("BRANDING")).length },
-    { label: "UI/UX", count: allProjects.filter((p) => p.filterCategories.includes("UI/UX")).length },
-    { label: "DIGITAL", count: allProjects.filter((p) => p.filterCategories.includes("DIGITAL")).length },
-    { label: "GRAPHIC DESIGN", count: allProjects.filter((p) => p.filterCategories.includes("GRAPHIC DESIGN")).length },
-  ];
+  // Dynamically compute category filter tabs (skip verbose compound labels like "UI/UX / PRODUCT DESIGN")
+  const filterOptions = useMemo(() => {
+    const catCounts: Record<string, number> = { ALL: allProjects.length };
+    allProjects.forEach((p) => {
+      const cats = Array.isArray(p.category) ? p.category : [p.category].filter(Boolean);
+      cats.forEach((cat) => {
+        const upper = cat.trim().toUpperCase();
+        if (upper && !upper.includes(" / ")) {
+          catCounts[upper] = (catCounts[upper] || 0) + 1;
+        }
+      });
+    });
+
+    const standardOrder = ["ALL", "BRANDING", "UI/UX", "DIGITAL", "GRAPHIC DESIGN"];
+    const orderedKeys: string[] = ["ALL"];
+    standardOrder.forEach((key) => {
+      if (key !== "ALL" && catCounts[key] !== undefined) {
+        orderedKeys.push(key);
+      }
+    });
+    Object.keys(catCounts).forEach((key) => {
+      if (!orderedKeys.includes(key)) {
+        orderedKeys.push(key);
+      }
+    });
+
+    return orderedKeys.map((label) => ({
+      label,
+      count: catCounts[label] || 0,
+    }));
+  }, [allProjects]);
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "ALL") return allProjects;
-    return allProjects.filter((p) => p.filterCategories.includes(activeFilter));
+    return allProjects.filter((p) => {
+      const cats = Array.isArray(p.category) ? p.category : [p.category].filter(Boolean);
+      return cats.some((c) => c.trim().toUpperCase() === activeFilter);
+    });
   }, [activeFilter, allProjects]);
 
   // GSAP ScrollTrigger animation
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isReduced) return;
+    const scopeEl = containerRef.current;
+    if (isReduced || !scopeEl) return;
 
     const ctx = gsap.context(() => {
       // Intro header reveal
@@ -241,29 +298,32 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
           }
         );
       }
-    }, containerRef);
+    }, scopeEl);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      ScrollTrigger.refresh();
+    };
   }, [filteredProjects]);
 
-  // Smooth scroll to contact for project enquiry
-  const handleScrollToContact = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
-    e.preventDefault();
-    const target = document.getElementById("contact");
-    if (target) {
-      const headerOffset = 80;
-      const elementPosition = target.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  };
-
   // Helper render for custom vector exhibition visuals
-  const renderProjectVisual = (projectId: string, title: string) => {
-    switch (projectId) {
+  const renderProjectVisual = (projectId: string, title: string, featuredImage?: string | null) => {
+    if (featuredImage) {
+      return (
+        <div className="w-full h-full relative overflow-hidden bg-[#0A0C10] group-hover:scale-105 transition-transform duration-700 ease-out">
+          <Image
+            src={featuredImage}
+            alt={`${title} — Color Vision Design Case Study`}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 50vw"
+          />
+        </div>
+      );
+    }
+
+    const key = projectId ? projectId.replace(/-\d+$/, "") : "";
+    switch (key) {
       case "elegant-ai":
         return (
           <div className="w-full h-full bg-[#0A0C10] relative overflow-hidden flex items-center justify-center p-8 group-hover:bg-[#0D1017] transition-colors duration-500">
@@ -483,15 +543,17 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
 
       default:
         return (
-          <div className="w-full h-full bg-[#0A0C10] flex items-center justify-center p-8">
-            <span className="text-[#8E9098] font-mono text-xs uppercase tracking-widest">{title}</span>
+          <div className="w-full h-full bg-[#0A0C10] relative overflow-hidden flex flex-col items-center justify-center p-8 group-hover:bg-[#0D1017] transition-colors duration-500">
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:36px_36px]" />
+            <div className="w-12 h-12 rounded-full border border-[#FF5108]/30 bg-[#FF5108]/5 flex items-center justify-center text-[#FF5108] mb-3 relative z-10">
+              <span className="font-mono text-xs font-bold">{title.charAt(0)}</span>
+            </div>
+            <span className="text-[#F4F2ED] font-[700] text-sm uppercase tracking-wider relative z-10 text-center">{title}</span>
+            <span className="text-[#8E9098] font-mono text-[10px] uppercase tracking-widest mt-1 relative z-10">STUDIO ARCHIVE</span>
           </div>
         );
     }
   };
-
-  // Helper to determine if a project allows navigation to a dedicated case study
-  const isProjectNavigable = (p: ExtendedProject): boolean => p.status !== "COMING_SOON";
 
   // Reusable visual thumbnail renderer supporting Coming Soon treatment
   const renderCardThumbnail = (
@@ -515,7 +577,7 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
               : "scale-100"
           }`}
         >
-          {renderProjectVisual(p.id, p.title)}
+          {renderProjectVisual(p.id, p.title, p.featuredImage)}
         </div>
 
         {/* Centred Coming Soon Lock & Label Overlay */}
@@ -582,6 +644,7 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
 
   // Standard Two-Column Card Component (Used for Projects 02, 03, 05, 06 or filtered cards)
   const renderTwoColumnCard = (p: ExtendedProject) => {
+    if (!p) return null;
     const isHovered = hoveredId === p.id;
     const isComingSoon = p.status === "COMING_SOON";
 
@@ -660,21 +723,20 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
     }
 
     return (
-      <div
+      <article
         key={p.id}
-        role="article"
-        aria-disabled="true"
         onMouseEnter={() => setHoveredId(p.id)}
         onMouseLeave={() => setHoveredId(null)}
         className={baseClassName}
       >
         {cardContent}
-      </div>
+      </article>
     );
   };
 
   // Project 01 Featured Full-Width Card
   const renderFeaturedProject01 = (p: ExtendedProject) => {
+    if (!p) return null;
     const isHovered = hoveredId === p.id;
     const isComingSoon = p.status === "COMING_SOON";
 
@@ -691,9 +753,11 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
               >
                 {p.number}
               </span>
-              <span className="text-[#FF5108] text-[11px] font-[600] uppercase tracking-[0.2em] px-2.5 py-1 rounded bg-[#FF5108]/10 border border-[#FF5108]/20">
-                FEATURED WORK
-              </span>
+              {p.featuredProject && !isComingSoon && (
+                <span className="text-[#FF5108] text-[11px] font-[600] uppercase tracking-[0.2em] px-2.5 py-1 rounded bg-[#FF5108]/10 border border-[#FF5108]/20">
+                  FEATURED WORK
+                </span>
+              )}
             </div>
 
             <p className="text-[#FF5108] uppercase text-[12px] font-[600] tracking-[0.18em] mb-2">
@@ -782,21 +846,20 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
     }
 
     return (
-      <div
+      <article
         key={p.id}
-        role="article"
-        aria-disabled="true"
         onMouseEnter={() => setHoveredId(p.id)}
         onMouseLeave={() => setHoveredId(null)}
         className={baseClassName}
       >
         {cardContent}
-      </div>
+      </article>
     );
   };
 
   // Project 04 Large Horizontal Feature Card
   const renderHorizontalFeature04 = (p: ExtendedProject) => {
+    if (!p) return null;
     const isHovered = hoveredId === p.id;
     const isComingSoon = p.status === "COMING_SOON";
 
@@ -889,16 +952,14 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
     }
 
     return (
-      <div
+      <article
         key={p.id}
-        role="article"
-        aria-disabled="true"
         onMouseEnter={() => setHoveredId(p.id)}
         onMouseLeave={() => setHoveredId(null)}
         className={baseClassName}
       >
         {cardContent}
-      </div>
+      </article>
     );
   };
 
@@ -906,9 +967,9 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
     <section
       id="work"
       ref={containerRef}
-      className="relative w-full bg-transparent py-24 md:py-32 lg:py-40 border-b border-white/[0.06]"
+      className="relative w-full bg-transparent py-24 md:py-32 lg:py-40 border-b border-white/[0.06] scroll-mt-24"
     >
-      <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-0">
+      <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8">
         {/* Section Introduction */}
         <div
           ref={headerRef}
@@ -919,26 +980,32 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
             <div className="flex items-center gap-2.5 mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] inline-block shadow-[0_0_8px_rgba(255,81,8,0.6)]" />
               <p className="uppercase tracking-[0.22em] text-[12px] md:text-[13px] font-[600] text-[#8E9098]">
-                SELECTED WORK
+                {eyebrow || "SELECTED WORK"}
               </p>
-              <span className="text-[#737680] font-mono text-[11px] tracking-widest ml-1">
-                (06 PROJECTS)
+              <span className="text-[#8E9098] font-mono text-[11px] tracking-widest ml-1">
+                ({String(allProjects.length).padStart(2, "0")} PROJECTS)
               </span>
             </div>
 
-            <h2 className="text-[44px] sm:text-[56px] md:text-[68px] lg:text-[76px] xl:text-[84px] font-[800] leading-[1.0] tracking-[-0.03em] select-none">
-              <span className="text-[#F4F2ED] block">Work with a</span>
-              <span className="text-[#FF5108] block">purpose.</span>
-            </h2>
+            <HighlightedHeading
+              as="h2"
+              textBefore={headingTextBefore}
+              highlightedText={highlightedText}
+              textAfter={headingTextAfter}
+              heading={heading || "Work with a\npurpose."}
+              styleOption={highlightStyle || "text-color-underline"}
+              highlightColor={highlightColor || "#FF5108"}
+              enableUnderline={enableUnderline !== false}
+              underlineColor={underlineColor || "#FF5108"}
+              className="text-[44px] sm:text-[56px] md:text-[68px] lg:text-[76px] xl:text-[84px] font-[800] leading-[1.0] tracking-[-0.03em] select-none text-[#F4F2ED]"
+            />
           </div>
 
           {/* Right Column: Supporting Description */}
           <div className="lg:w-5/12 flex justify-start lg:justify-end pb-2">
             <p className="text-[#8E9098] text-[15px] sm:text-[16px] md:text-[17px] leading-[1.75] font-[400] max-w-[480px]">
-              Every project starts with a different challenge. Some need a stronger identity.
-              Some need a simpler digital experience. Others need a completely new way to
-              communicate. Here are a few examples of how thoughtful design turns challenges into
-              meaningful outcomes.
+              {description ||
+                "Every project starts with a different challenge. Some need a stronger identity. Some need a simpler digital experience. Others need a completely new way to communicate. Here are a few examples of how thoughtful design turns challenges into meaningful outcomes."}
             </p>
           </div>
         </div>
@@ -961,8 +1028,8 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
               >
                 <span>{f.label}</span>
                 <span
-                  className={`text-[10px] opacity-75 font-mono ${
-                    isActive ? "text-[#08090D]" : "text-[#8E9098]"
+                  className={`text-[10px] font-mono ${
+                    isActive ? "text-[#08090D]/80" : "text-[#8E9098]"
                   }`}
                 >
                   ({f.count})
@@ -974,43 +1041,61 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
 
         {/* Editorial Portfolio Showcase: The Curated Index */}
         <div ref={contentRef} className="space-y-12 md:space-y-16">
-          {activeFilter === "ALL" ? (
+          {allProjects.length === 0 ? (
+            <div className="text-center py-16 border border-white/[0.06] rounded-xl">
+              <p className="text-[#8E9098] font-mono text-sm">
+                No published portfolio projects are available right now.
+              </p>
+            </div>
+          ) : activeFilter === "ALL" ? (
             <>
               {/* Row 1: Project 01 (Large featured project spanning full content width) */}
-              {renderFeaturedProject01(allProjects[0])}
+              {allProjects[0] && renderFeaturedProject01(allProjects[0])}
 
               {/* Row 2: Projects 02 & 03 (Two-column composition) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-                {renderTwoColumnCard(allProjects[1])}
-                {renderTwoColumnCard(allProjects[2])}
-              </div>
+              {(allProjects[1] || allProjects[2]) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                  {allProjects[1] && renderTwoColumnCard(allProjects[1])}
+                  {allProjects[2] && renderTwoColumnCard(allProjects[2])}
+                </div>
+              )}
 
               {/* Row 3: Project 04 (Large horizontal feature spanning content width) */}
-              {renderHorizontalFeature04(allProjects[3])}
+              {allProjects[3] && renderHorizontalFeature04(allProjects[3])}
 
               {/* Row 4: Projects 05 & 06 (Two-column composition) */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-                {renderTwoColumnCard(allProjects[4])}
-                {renderTwoColumnCard(allProjects[5])}
-              </div>
+              {(allProjects[4] || allProjects[5]) && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                  {allProjects[4] && renderTwoColumnCard(allProjects[4])}
+                  {allProjects[5] && renderTwoColumnCard(allProjects[5])}
+                </div>
+              )}
+
+              {/* Additional projects beyond 6 render in balanced 2-column grid */}
+              {allProjects.length > 6 && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+                  {allProjects.slice(6).map((p) => renderTwoColumnCard(p))}
+                </div>
+              )}
             </>
           ) : (
             /* Filtered State: Dynamic Editorial Grid */
             <div className="space-y-12 md:space-y-16">
-              {/* If Elegant AI is in filtered list, feature it */}
-              {filteredProjects.find((p) => p.id === "elegant-ai") &&
-                renderFeaturedProject01(filteredProjects.find((p) => p.id === "elegant-ai")!)}
-
-              {/* If Goodly is in filtered list, render wide horizontal feature */}
-              {filteredProjects.find((p) => p.id === "goodly") &&
-                renderHorizontalFeature04(filteredProjects.find((p) => p.id === "goodly")!)}
-
-              {/* Render all two-column cards together in a balanced 2-column grid */}
-              {filteredProjects.filter((p) => p.id !== "elegant-ai" && p.id !== "goodly").length > 0 && (
+              {filteredProjects.length === 0 ? (
+                <div className="text-center py-16 border border-white/[0.06] rounded-xl">
+                  <p className="text-[#8E9098] font-mono text-sm">No projects found in this category.</p>
+                </div>
+              ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-                  {filteredProjects
-                    .filter((p) => p.id !== "elegant-ai" && p.id !== "goodly")
-                    .map((p) => renderTwoColumnCard(p))}
+                  {filteredProjects.map((p, idx) =>
+                    idx === 0 ? (
+                      <div key={p.id} className="lg:col-span-2">
+                        {renderFeaturedProject01(p)}
+                      </div>
+                    ) : (
+                      renderTwoColumnCard(p)
+                    )
+                  )}
                 </div>
               )}
             </div>
@@ -1035,10 +1120,10 @@ export default function Work({ projects: propProjects }: { projects?: Project[] 
           </div>
 
           <Link
-            href="/contact"
+            href={ctaUrl || "/contact"}
             className="group inline-flex items-center gap-3 px-7 py-4 rounded-full bg-[#FF5108] text-[#08090D] font-[700] text-[13px] uppercase tracking-[0.16em] transition-all duration-300 hover:bg-[#F4F2ED] hover:shadow-[0_0_24px_rgba(255,81,8,0.4)] shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
           >
-            <span>START A PROJECT</span>
+            <span>{ctaLabel || "START A PROJECT"}</span>
             <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
         </div>

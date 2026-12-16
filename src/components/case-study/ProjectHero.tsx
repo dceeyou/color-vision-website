@@ -36,7 +36,7 @@ export default function ProjectHero({ project }: ProjectHeroProps) {
 
           {/* Project Year & Status */}
           <div className="flex items-center gap-3">
-            <span className="text-[12px] font-mono text-[#737680]">{project.year}</span>
+            <span className="text-[12px] font-mono text-[#8E9098]">{project.year}</span>
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108]" />
             <span className="text-[11px] font-mono uppercase tracking-wider text-[#8E9098]">
               {project.projectType}
@@ -72,13 +72,14 @@ export default function ProjectHero({ project }: ProjectHeroProps) {
         {/* Hero Media Display (if provided) */}
         {hasHeroMedia && (
           <div className="mt-12 sm:mt-16 md:mt-20 relative w-full rounded-2xl overflow-hidden border border-white/[0.12] bg-[#11141A] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-            {project.heroImage && (
+            {project.heroImage?.src && (
               <div className="relative w-full aspect-[16/9] sm:aspect-[21/9]">
                 <Image
                   src={project.heroImage.src}
                   alt={project.heroImage.alt || project.title}
                   fill
                   priority
+                  sizes="(max-width: 1280px) 100vw, 1280px"
                   className="object-cover"
                 />
               </div>

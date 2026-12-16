@@ -44,16 +44,23 @@ export default function TwoColumnContentBlock({ data }: { data: TwoColumnContent
         <div className={`lg:col-span-7 ${isTextRight ? "lg:order-1" : "lg:order-2"}`}>
           <div className="relative w-full rounded-2xl overflow-hidden border border-white/[0.12] bg-[#11141A] shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
             <div className="relative w-full aspect-[16/10]">
-              <Image
-                src={data.media.src}
-                alt={data.media.alt || data.heading}
-                fill
-                className="object-cover"
-              />
+              {data.media?.src ? (
+                <Image
+                  src={data.media.src}
+                  alt={data.media.alt || data.heading}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-white/[0.03] text-white/40 text-xs font-mono">
+                  {data.heading || "Visual Preview"}
+                </div>
+              )}
             </div>
-            {data.caption && (
+            {(data.caption || data.media?.caption) && (
               <div className="px-5 py-3 bg-[#0C0E14] border-t border-white/[0.06] text-[11.5px] text-[#8E9098] font-mono">
-                {data.caption}
+                {data.caption || data.media?.caption}
               </div>
             )}
           </div>

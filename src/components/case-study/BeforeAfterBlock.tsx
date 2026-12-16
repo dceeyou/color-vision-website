@@ -1,13 +1,24 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
 import { BeforeAfterBlockData } from "@/lib/types/caseStudy";
 
 export default function BeforeAfterBlock({ data }: { data: BeforeAfterBlockData }) {
   const [sliderPos, setSliderPos] = useState<number>(50);
+  const [containerWidth, setContainerWidth] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateWidth = () => setContainerWidth(el.clientWidth);
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const handleMove = useCallback((clientX: number) => {
     if (!containerRef.current) return;
@@ -21,17 +32,45 @@ export default function BeforeAfterBlock({ data }: { data: BeforeAfterBlockData 
     handleMove(e.touches[0].clientX);
   };
 
-  const handlePointerDown = () => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     isDraggingRef.current = true;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     isDraggingRef.current = false;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic events
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
     if (!isDraggingRef.current) return;
     handleMove(e.clientX);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setSliderPos((prev) => Math.max(0, prev - 5));
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setSliderPos((prev) => Math.min(100, prev + 5));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setSliderPos(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setSliderPos(100);
+    }
   };
 
   return (
@@ -61,20 +100,36 @@ export default function BeforeAfterBlock({ data }: { data: BeforeAfterBlockData 
       {/* Interactive Slider Container */}
       <div
         ref={containerRef}
+        role="slider"
+        tabIndex={0}
+        aria-label={data.heading ? `${data.heading} before and after comparison` : "Before and after image comparison slider"}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(sliderPos)}
+        onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerMove={handlePointerMove}
         onTouchMove={handleTouchMove}
-        className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-white/[0.12] bg-[#11141A] select-none cursor-ew-resize shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
+        style={{ touchAction: "none" }}
+        className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden border border-white/[0.12] bg-[#11141A] select-none cursor-ew-resize shadow-[0_12px_40px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
       >
         {/* Layer 2: AFTER Image (Bottom layer) */}
         <div className="absolute inset-0 w-full h-full">
-          <Image
-            src={data.afterImage.src}
-            alt={data.afterImage.alt}
-            fill
-            className="object-cover"
-          />
+          {data.afterImage?.src ? (
+            <Image
+              src={data.afterImage.src}
+              alt={data.afterImage.alt || ""}
+              fill
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-white/[0.03] text-white/40 text-xs font-mono">
+              After Image
+            </div>
+          )}
           {data.afterLabel && (
             <span className="absolute bottom-5 right-5 z-10 px-3 py-1 rounded bg-[#08090D]/80 backdrop-blur-md border border-white/10 font-mono text-[11px] font-[700] tracking-wider text-[#FF5108]">
               {data.afterLabel}
@@ -87,13 +142,20 @@ export default function BeforeAfterBlock({ data }: { data: BeforeAfterBlockData 
           className="absolute inset-0 w-full h-full overflow-hidden"
           style={{ width: `${sliderPos}%` }}
         >
-          <div className="relative w-full h-full" style={{ width: containerRef.current ? `${containerRef.current.clientWidth}px` : "100%" }}>
-            <Image
-              src={data.beforeImage.src}
-              alt={data.beforeImage.alt}
-              fill
-              className="object-cover"
-            />
+          <div className="relative w-full h-full" style={{ width: containerWidth ? `${containerWidth}px` : "100%" }}>
+            {data.beforeImage?.src ? (
+              <Image
+                src={data.beforeImage.src}
+                alt={data.beforeImage.alt || ""}
+                fill
+                sizes="(max-width: 1280px) 100vw, 1280px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-white/[0.03] text-white/40 text-xs font-mono">
+                Before Image
+              </div>
+            )}
             {data.beforeLabel && (
               <span className="absolute bottom-5 left-5 z-10 px-3 py-1 rounded bg-[#08090D]/80 backdrop-blur-md border border-white/10 font-mono text-[11px] font-[700] tracking-wider text-[#F4F2ED]">
                 {data.beforeLabel}

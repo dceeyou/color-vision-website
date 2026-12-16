@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AboutPhilosophyData } from "@/lib/about/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface StudioPhilosophyProps {
   data: AboutPhilosophyData;
@@ -60,9 +61,18 @@ export default function StudioPhilosophy({ data }: StudioPhilosophyProps) {
             </p>
           </div>
 
-          <h2 className="text-[32px] sm:text-[44px] md:text-[54px] font-[800] leading-[1.1] tracking-[-0.03em] text-[#F4F2ED]">
-            {data.heading}
-          </h2>
+          <HighlightedHeading
+            as="h2"
+            textBefore={data.headingTextBefore}
+            highlightedText={data.highlightedText}
+            textAfter={data.headingTextAfter}
+            heading={data.heading}
+            styleOption={data.highlightStyle || "text-color-underline"}
+            highlightColor={data.highlightColor || "#FF5108"}
+            enableUnderline={data.enableUnderline !== false}
+            underlineColor={data.underlineColor || "#FF5108"}
+            className="text-[32px] sm:text-[44px] md:text-[54px] font-[800] leading-[1.1] tracking-[-0.03em] text-[#F4F2ED]"
+          />
         </div>
 
         {/* 4 Structured Editorial Principles */}

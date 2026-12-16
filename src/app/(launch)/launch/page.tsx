@@ -3,16 +3,9 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { Inter_Tight } from "next/font/google";
 import LaunchCursor from "@/components/launch/LaunchCursor";
 import LiquidBackgroundWebGL from "@/components/launch/LiquidBackgroundWebGL";
 import LaunchCountdown from "@/components/launch/LaunchCountdown";
-
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
 
 export default function LaunchPage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,7 +38,7 @@ export default function LaunchPage() {
   }, []);
 
   return (
-    <div ref={containerRef} className={`min-h-screen flex flex-col items-center justify-center bg-[#050608] text-foreground p-6 md:p-8 lg:p-12 relative overflow-hidden selection:bg-accent selection:text-black ${interTight.className}`}>
+    <div ref={containerRef} className="min-h-screen flex flex-col items-center justify-center bg-[#050608] text-foreground p-6 md:p-8 lg:p-12 relative overflow-hidden selection:bg-accent selection:text-black">
       
       {/* Background System */}
       <div className="reveal-grid absolute inset-0 z-0 pointer-events-none">
@@ -58,7 +51,7 @@ export default function LaunchPage() {
       <header className="absolute top-0 left-0 w-full z-10">
         <div className="reveal-logo absolute left-6 top-6 md:left-12 md:top-8">
           <div className="w-32 h-10 relative">
-             <Image src="/logo.png" alt="Color Vision" fill className="object-contain object-left" />
+             <Image src="/logo.png" alt="Color Vision" fill sizes="(max-width: 640px) 144px, 176px" className="object-contain object-left" />
           </div>
         </div>
       </header>
@@ -73,23 +66,25 @@ export default function LaunchPage() {
           </p>
           
           <div className="flex flex-col items-center space-y-[-5px] md:space-y-[-10px] perspective-1000 mt-4 leading-none">
-            <div className="overflow-hidden pb-2 pt-2">
-              <h1 className="reveal-headline-line text-5xl md:text-7xl lg:text-8xl font-[800] tracking-tight uppercase text-white">
-                The View Is
-              </h1>
-            </div>
-            <div className="overflow-hidden pb-2 pt-2">
-              <h1 className="reveal-headline-line text-5xl md:text-7xl lg:text-8xl font-[800] tracking-tight text-accent uppercase">
-                Changing.
-              </h1>
-            </div>
+            <h1 className="flex flex-col items-center text-5xl md:text-7xl lg:text-8xl font-[800] tracking-tight uppercase">
+              <span className="overflow-hidden pb-2 pt-2 block">
+                <span className="reveal-headline-line block text-white">
+                  The View Is
+                </span>
+              </span>
+              <span className="overflow-hidden pb-2 pt-2 block">
+                <span className="reveal-headline-line block text-accent">
+                  Changing.
+                </span>
+              </span>
+            </h1>
           </div>
           
           <p className="reveal-desc font-[400] text-[15px] md:text-[18px] leading-[1.6] md:leading-[1.7] text-[rgba(255,255,255,0.65)] max-w-[600px] mx-auto mt-8">
             We&apos;re busy turning ideas into pixels, pixels into experiences, and experiences into something you&apos;ll actually want to look at.
           </p>
 
-          <p className="reveal-playful font-[500] text-[13px] md:text-[15px] text-[rgba(255,255,255,0.4)] tracking-wide max-w-[600px] mx-auto mt-4">
+          <p className="reveal-playful font-[500] text-[13px] md:text-[15px] text-[#8E9098] tracking-wide max-w-[600px] mx-auto mt-4">
             Just give us a little time. We&apos;re probably changing the color again.
           </p>
         </div>
@@ -102,7 +97,7 @@ export default function LaunchPage() {
         <div className="reveal-contact flex flex-col items-center gap-3 mt-16 text-[13px] md:text-[15px] font-[500] text-[rgba(255,255,255,0.65)]">
           <a href="mailto:info@colorvision.lk" className="hover:text-accent transition-colors">info@colorvision.lk</a>
           <a href="https://wa.me/94761428445" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors flex items-center gap-2">
-            +94 76 142 8445 <span className="text-[rgba(255,255,255,0.4)]">&middot; WhatsApp</span>
+            +94 76 142 8445 <span className="text-[#8E9098]">&middot; WhatsApp</span>
           </a>
         </div>
 

@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { AboutCTAData } from "@/lib/about/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface AboutCTAProps {
   data: AboutCTAData;
@@ -66,9 +67,18 @@ export default function AboutCTA({ data }: AboutCTAProps) {
           </div>
 
           {/* Heading */}
-          <h2 className="text-[36px] sm:text-[52px] md:text-[64px] font-[800] leading-[1.05] tracking-[-0.035em] text-[#F4F2ED] max-w-[850px] mx-auto">
-            {data.heading}
-          </h2>
+          <HighlightedHeading
+            as="h2"
+            textBefore={data.headingTextBefore}
+            highlightedText={data.highlightedText}
+            textAfter={data.headingTextAfter}
+            heading={data.heading}
+            styleOption={data.highlightStyle || "text-color-underline"}
+            highlightColor={data.highlightColor || "#FF5108"}
+            enableUnderline={data.enableUnderline !== false}
+            underlineColor={data.underlineColor || "#FF5108"}
+            className="text-[36px] sm:text-[52px] md:text-[64px] font-[800] leading-[1.05] tracking-[-0.035em] text-[#F4F2ED] max-w-[850px] mx-auto"
+          />
 
           {/* Description */}
           <p className="text-[#B2B4BC] text-[16px] sm:text-[18px] md:text-[20px] leading-[1.65] font-[400] max-w-[620px] mx-auto">

@@ -7,19 +7,29 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { Menu, X } from "lucide-react";
 
-export default function Navigation() {
+import { SiteSettings } from "@/lib/wordpress/types";
+
+interface NavigationProps {
+  settings?: SiteSettings;
+}
+
+export default function Navigation({ settings }: NavigationProps) {
   const pathname = usePathname();
-  const isHomePage = pathname === "/" || pathname === "";
+
+  const logoSrc = settings?.logoUrl || "/logo.png";
+  const brandName = settings?.brandName || "Color Vision";
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const menuItemsRef = useRef<(HTMLAnchorElement | null)[]>([]);
+  const wasMenuOpenRef = useRef(false);
 
   const links = [
     { label: "Work", href: "/#work", id: "work" },
-    { label: "Services", href: "/#services", id: "services" },
+    { label: "Services", href: "/services", id: "services" },
     { label: "About", href: "/about", id: "about" },
     { label: "Process", href: "/#process", id: "process" },
     { label: "Contact", href: "/contact", id: "contact" },
@@ -27,12 +37,15 @@ export default function Navigation() {
 
   // Helper for smooth anchor scrolling with header offset
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href === "/about" || href === "/contact") {
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const scrollBehavior = isReduced ? "auto" : "smooth";
+
+    if (href === "/about" || href === "/contact" || href === "/services") {
       if (pathname === href) {
         e.preventDefault();
         window.scrollTo({
           top: 0,
-          behavior: "smooth",
+          behavior: scrollBehavior,
         });
       }
       if (menuOpen) {
@@ -52,7 +65,7 @@ export default function Navigation() {
 
         window.scrollTo({
           top: offsetPosition,
-          behavior: "smooth",
+          behavior: scrollBehavior,
         });
         setActiveSection(targetId);
       }
@@ -103,11 +116,33 @@ export default function Navigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Keyboard accessibility: ESC key closes mobile menu
+  // Keyboard accessibility: ESC closes mobile menu and Tab wraps inside drawer + toggle
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && menuOpen) {
+      if (!menuOpen) return;
+
+      if (e.key === "Escape") {
         setMenuOpen(false);
+        return;
+      }
+
+      if (e.key === "Tab") {
+        const focusable = [
+          menuToggleRef.current,
+          ...menuItemsRef.current.filter((item): item is HTMLAnchorElement => Boolean(item)),
+        ].filter((el): el is HTMLButtonElement | HTMLAnchorElement => Boolean(el));
+
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -129,13 +164,22 @@ export default function Navigation() {
         );
       }
       document.body.style.overflow = "hidden";
+      const focusTimer = window.setTimeout(() => {
+        menuItemsRef.current[0]?.focus();
+      }, 60);
+      wasMenuOpenRef.current = true;
+      return () => window.clearTimeout(focusTimer);
+    }
+
+    if (isReduced) {
+      gsap.set(menuRef.current, { y: "-100%", opacity: 0 });
     } else {
-      if (isReduced) {
-        gsap.set(menuRef.current, { y: "-100%", opacity: 0 });
-      } else {
-        gsap.to(menuRef.current, { y: "-100%", opacity: 0, duration: 0.35, ease: "power3.inOut" });
-      }
-      document.body.style.overflow = "";
+      gsap.to(menuRef.current, { y: "-100%", opacity: 0, duration: 0.35, ease: "power3.inOut" });
+    }
+    document.body.style.overflow = "";
+    if (wasMenuOpenRef.current) {
+      wasMenuOpenRef.current = false;
+      menuToggleRef.current?.focus();
     }
   }, [menuOpen]);
 
@@ -144,11 +188,11 @@ export default function Navigation() {
       <header
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b ${
           scrolled
-            ? "bg-[#08090D]/90 backdrop-blur-md border-white/[0.08] py-4 shadow-xl shadow-black/50"
-            : "bg-[#08090D]/40 backdrop-blur-sm border-white/[0.04] py-6 md:py-7"
+            ? "bg-[#08090D]/90 backdrop-blur-md border-white/[0.08] py-3 md:py-3.5 shadow-xl shadow-black/50"
+            : "bg-[#08090D]/40 backdrop-blur-sm border-white/[0.04] py-4 md:py-5"
         }`}
       >
-        <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-0 flex justify-between items-center">
+        <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8 flex justify-between items-center">
           {/* Logo aligned with grid */}
           <Link
             href="/"
@@ -156,11 +200,11 @@ export default function Navigation() {
           >
             <div className="transition-opacity duration-200 group-hover:opacity-85">
               <Image
-                src="/logo.png"
-                alt="Color Vision"
-                width={160}
-                height={63}
-                className="h-8 md:h-9 w-auto object-contain"
+                src={logoSrc}
+                alt={brandName ? `${brandName} — Creative Design Studio Logo` : "Color Vision — Creative Design Studio Logo"}
+                width={300}
+                height={97}
+                className="h-10 sm:h-11 md:h-12 w-auto object-contain"
                 priority
               />
             </div>
@@ -177,6 +221,8 @@ export default function Navigation() {
                   ? link.id === "about"
                   : pathname === "/contact"
                   ? link.id === "contact"
+                  : pathname.startsWith("/services")
+                  ? link.id === "services"
                   : activeSection === link.id;
               return (
                 <Link
@@ -201,10 +247,12 @@ export default function Navigation() {
 
           {/* Mobile Menu Button */}
           <button
+            ref={menuToggleRef}
             type="button"
             className="md:hidden z-50 p-2 text-[#F4F2ED] hover:text-[#FF5108] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           >
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -214,10 +262,15 @@ export default function Navigation() {
 
       {/* Mobile Full-Screen Navigation Drawer */}
       <div
+        id="mobile-navigation"
         ref={menuRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile Navigation"
         className="fixed inset-0 bg-[#08090D] z-40 flex flex-col justify-center items-center -translate-y-full opacity-0 pointer-events-none data-[open=true]:pointer-events-auto"
         data-open={menuOpen}
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
         <div className="absolute inset-0 bg-[#FF5108]/[0.04] blur-[120px] rounded-full scale-125 pointer-events-none" />
         <nav className="flex flex-col gap-6 text-center relative z-10">
@@ -227,11 +280,14 @@ export default function Navigation() {
                 ? link.id === "about"
                 : pathname === "/contact"
                 ? link.id === "contact"
+                : pathname.startsWith("/services")
+                ? link.id === "services"
                 : activeSection === link.id;
             return (
               <Link
                 key={link.label}
                 href={link.href}
+                tabIndex={menuOpen ? 0 : -1}
                 ref={(el) => {
                   menuItemsRef.current[i] = el;
                 }}

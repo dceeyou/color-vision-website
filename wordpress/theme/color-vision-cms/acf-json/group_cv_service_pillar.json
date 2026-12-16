@@ -1,0 +1,96 @@
+{
+  "key": "group_cv_service_pillar",
+  "title": "Service Pillar Specification & SEO",
+  "fields": [
+    {
+      "key": "field_cv_sp_badge",
+      "label": "Section Badge (e.g. CORE SPECIALIZATION · 01)",
+      "name": "badge",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_h1",
+      "label": "Primary Heading H1",
+      "name": "h1",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_h1_highlight",
+      "label": "H1 Highlight Text",
+      "name": "h1Highlight",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_h1_sub",
+      "label": "Hero Subtitle & Introduction",
+      "name": "h1Sub",
+      "type": "textarea",
+      "rows": 3,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_meta_title",
+      "label": "SEO Meta Title",
+      "name": "metaTitle",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_meta_desc",
+      "label": "SEO Meta Description",
+      "name": "metaDescription",
+      "type": "textarea",
+      "rows": 3,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_intro",
+      "label": "Main Introduction Paragraph",
+      "name": "introParagraph",
+      "type": "textarea",
+      "rows": 4,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_supporting",
+      "label": "Supporting Introduction Paragraph",
+      "name": "supportingParagraph",
+      "type": "textarea",
+      "rows": 4,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_diff_heading",
+      "label": "Differentiation Section Heading",
+      "name": "differentiationHeading",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_diff_body",
+      "label": "Differentiation Body Description",
+      "name": "differentiationBody",
+      "type": "textarea",
+      "rows": 4,
+      "show_in_graphql": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "services"
+      }
+    ]
+  ],
+  "menu_order": 5,
+  "position": "normal",
+  "style": "default",
+  "active": true,
+  "show_in_graphql": 1,
+  "graphql_field_name": "servicePillarFields"
+}

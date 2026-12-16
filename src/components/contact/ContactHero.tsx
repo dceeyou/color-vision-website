@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ContactHeroData } from "@/lib/contact/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface ContactHeroProps {
   data: ContactHeroData;
@@ -32,12 +33,17 @@ export default function ContactHero({ data }: ContactHeroProps) {
         </div>
 
         {/* Main Headline */}
-        <h1 className="text-[40px] sm:text-[56px] md:text-[68px] lg:text-[76px] font-[800] tracking-[-0.035em] leading-[1.05] text-[#F4F2ED] max-w-4xl mx-auto">
-          <span>{data.headingLine1} </span>
-          <span className="block sm:inline font-editorial italic font-[400] text-[#FF5108]">
-            {data.headingLine2}
-          </span>
-        </h1>
+        <HighlightedHeading
+          as="h1"
+          textBefore={data.headingTextBefore || data.headingLine1}
+          highlightedText={data.highlightedText || data.headingLine2}
+          textAfter={data.headingTextAfter}
+          styleOption={data.highlightStyle || "italic-emphasis"}
+          highlightColor={data.highlightColor || "#FF5108"}
+          enableUnderline={data.enableUnderline}
+          underlineColor={data.underlineColor || "#FF5108"}
+          className="text-[40px] sm:text-[56px] md:text-[68px] lg:text-[76px] font-[800] tracking-[-0.035em] leading-[1.05] text-[#F4F2ED] max-w-4xl mx-auto"
+        />
 
         {/* Supporting Description */}
         <p className="mt-6 sm:mt-8 text-[#92939B] text-[16px] sm:text-[17.5px] md:text-[18px] leading-[1.7] font-[400] max-w-2xl mx-auto">

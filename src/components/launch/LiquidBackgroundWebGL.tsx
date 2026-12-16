@@ -214,23 +214,48 @@ export default function LiquidBackgroundWebGL() {
     };
     window.addEventListener("mousemove", handleMouseMove);
     
-    const render = () => {
-      // Smooth interpolation for mouse
+    const renderFrame = () => {
       mouseX += (targetMouseX - mouseX) * 0.05;
       mouseY += (targetMouseY - mouseY) * 0.05;
-      
+
       gl.uniform1f(uTime, (Date.now() - startTime) * 0.001);
       gl.uniform2f(uMouse, mouseX, mouseY);
-      
+
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      animationFrameId = requestAnimationFrame(render);
     };
-    render();
-    
+
+    const loop = () => {
+      if (document.visibilityState === "visible" && !isReduced) {
+        renderFrame();
+        animationFrameId = requestAnimationFrame(loop);
+      } else {
+        animationFrameId = 0;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible" && !isReduced && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(loop);
+      } else if (document.visibilityState !== "visible" && animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    };
+
+    renderFrame();
+    if (!isReduced) {
+      animationFrameId = requestAnimationFrame(loop);
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+    }
+
     return () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      gl.deleteBuffer(positionBuffer);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
       gl.deleteProgram(program);
     };
   }, []);

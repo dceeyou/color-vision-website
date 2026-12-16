@@ -57,3 +57,68 @@ add_action('acf/init', function () {
         }
     }
 });
+
+// -----------------------------------------------------------------------------
+// 4. CUSTOM ACF LOCATION RULE: PAGE SLUG (`page_slug`)
+// -----------------------------------------------------------------------------
+// Allows ACF field groups to target pages by slug rather than brittle post IDs
+// or nonexistent templates. Perfectly robust across database migrations.
+add_filter('acf/location/rule_types', function ($choices) {
+    if (!isset($choices['Page'])) {
+        $choices['Page'] = [];
+    }
+    $choices['Page']['page_slug'] = 'Page Slug';
+    return $choices;
+});
+
+add_filter('acf/location/rule_values/page_slug', function ($choices) {
+    $pages = get_pages(['post_status' => 'publish,draft,private']);
+    if ($pages) {
+        foreach ($pages as $p) {
+            $choices[$p->post_name] = $p->post_title . ' (' . $p->post_name . ')';
+        }
+    }
+    return $choices;
+});
+
+add_filter('acf/location/rule_match/page_slug', function ($match, $rule, $options) {
+    $post_id = !empty($options['post_id']) ? (int) $options['post_id'] : 0;
+    if (!$post_id && isset($_GET['post'])) {
+        $post_id = (int) $_GET['post'];
+    }
+    if (!$post_id && isset($GLOBALS['post']->ID)) {
+        $post_id = (int) $GLOBALS['post']->ID;
+    }
+    if ($post_id) {
+        $post = get_post($post_id);
+        if ($post && $post->post_type === 'page') {
+            if ($rule['operator'] === '==') {
+                return ($post->post_name === $rule['value']);
+            } elseif ($rule['operator'] === '!=') {
+                return ($post->post_name !== $rule['value']);
+            }
+        }
+    }
+    return false;
+}, 10, 3);
+
+// Support legacy string slug in standard 'page' rule as well
+add_filter('acf/location/rule_match/page', function ($match, $rule, $options) {
+    if (!is_numeric($rule['value'])) {
+        $post_id = !empty($options['post_id']) ? (int) $options['post_id'] : 0;
+        if (!$post_id && isset($_GET['post'])) {
+            $post_id = (int) $_GET['post'];
+        }
+        if (!$post_id && isset($GLOBALS['post']->ID)) {
+            $post_id = (int) $GLOBALS['post']->ID;
+        }
+        if ($post_id) {
+            $post = get_post($post_id);
+            if ($post && $post->post_type === 'page') {
+                return ($rule['operator'] === '==') ? ($post->post_name === $rule['value']) : ($post->post_name !== $rule['value']);
+            }
+        }
+    }
+    return $match;
+}, 10, 3);
+

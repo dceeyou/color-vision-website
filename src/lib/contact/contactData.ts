@@ -6,20 +6,21 @@ export const contactData: ContactPageData = {
     headingLine1: "Have an idea?",
     headingLine2: "Let's make it matter.",
     description:
-      "Tell us about your project, the challenge you're facing or the experience you want to create. Let's start with a conversation and explore what's possible.",
+      "Tell us about your project, the challenge you're facing or the experience you want to create. We combine creative design expertise with intelligent workflows to deliver meaningful results faster. Let's start with a conversation and explore what's possible.",
   },
   form: {
     heading: "Tell us about your project.",
     description:
       "Share a few details about what you're working on. The more we understand your goals, the better we can understand how to help.",
     serviceOptions: [
-      "Brand Identity Design",
-      "UI/UX Design",
-      "Digital Product Design",
-      "Web Design",
-      "Design Systems",
-      "Visual Communication",
-      "Something Else",
+      "UI/UX & Digital Product Design",
+      "Brand Identity & Visual Communication",
+      "Web UI & Mobile App Design",
+      "SaaS & Digital Platform Design",
+      "Logo Design & Brand Guidelines",
+      "Product Packaging Design",
+      "Full Brand & Product Package",
+      "Other Inquiries",
     ],
     budgetOptions: [
       "< $5,000",

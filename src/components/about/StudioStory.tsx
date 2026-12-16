@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AboutStoryData } from "@/lib/about/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface StudioStoryProps {
   data: AboutStoryData;
@@ -61,9 +62,18 @@ export default function StudioStory({ data }: StudioStoryProps) {
             </p>
           </div>
 
-          <h2 className="text-[32px] sm:text-[44px] md:text-[54px] font-[800] leading-[1.1] tracking-[-0.03em] text-[#F4F2ED]">
-            {data.heading}
-          </h2>
+          <HighlightedHeading
+            as="h2"
+            textBefore={data.headingTextBefore}
+            highlightedText={data.highlightedText}
+            textAfter={data.headingTextAfter}
+            heading={data.heading}
+            styleOption={data.highlightStyle || "text-color-underline"}
+            highlightColor={data.highlightColor || "#FF5108"}
+            enableUnderline={data.enableUnderline !== false}
+            underlineColor={data.underlineColor || "#FF5108"}
+            className="text-[32px] sm:text-[44px] md:text-[54px] font-[800] leading-[1.1] tracking-[-0.03em] text-[#F4F2ED]"
+          />
         </div>
 
         {/* Editorial Two-Column Grid */}
@@ -78,7 +88,7 @@ export default function StudioStory({ data }: StudioStoryProps) {
 
             <div className="pt-4 pl-6 sm:pl-8 flex items-center gap-4 text-[12px] font-mono tracking-wider text-[#8E9098] uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108]" />
-              <span>Independent Studio · Established 2020</span>
+              <span>Creative Design Team · Established 2020</span>
             </div>
           </div>
 

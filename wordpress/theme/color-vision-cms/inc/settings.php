@@ -16,11 +16,13 @@ if (!defined('ABSPATH')) {
 add_action('admin_init', function () {
     register_setting('color_vision_settings_group', 'cv_brand_name', ['default' => 'Color Vision']);
     register_setting('color_vision_settings_group', 'cv_tagline', ['default' => 'Design That Matters.']);
+    register_setting('color_vision_settings_group', 'cv_logo_url', ['default' => '/logo.png']);
     register_setting('color_vision_settings_group', 'cv_email', ['default' => 'info@colorvision.lk']);
     register_setting('color_vision_settings_group', 'cv_phone', ['default' => '+94 76 142 8445']);
+    register_setting('color_vision_settings_group', 'cv_whatsapp_url', ['default' => 'https://wa.me/94761428445']);
     register_setting('color_vision_settings_group', 'cv_location', ['default' => 'Colombo, Sri Lanka']);
     register_setting('color_vision_settings_group', 'cv_footer_description', [
-        'default' => 'Independent design studio based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.'
+        'default' => 'Creative design team based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.'
     ]);
     register_setting('color_vision_settings_group', 'cv_footer_statement', ['default' => 'Ideas, made clear.']);
     register_setting('color_vision_settings_group', 'cv_copyright_text', ['default' => '© Color Vision. All rights reserved.']);
@@ -67,6 +69,10 @@ function color_vision_render_settings_page() {
                     <th scope="row"><label for="cv_tagline">Tagline</label></th>
                     <td><input type="text" id="cv_tagline" name="cv_tagline" value="<?php echo esc_attr(get_option('cv_tagline', 'Design That Matters.')); ?>" class="regular-text" /></td>
                 </tr>
+                <tr>
+                    <th scope="row"><label for="cv_logo_url">Custom Logo URL</label></th>
+                    <td><input type="text" id="cv_logo_url" name="cv_logo_url" value="<?php echo esc_attr(get_option('cv_logo_url', '/logo.png')); ?>" class="regular-text" placeholder="/logo.png or https://..." /></td>
+                </tr>
             </table>
 
             <h2 style="font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 8px; margin-top: 32px;">Contact Information</h2>
@@ -76,8 +82,12 @@ function color_vision_render_settings_page() {
                     <td><input type="email" id="cv_email" name="cv_email" value="<?php echo esc_attr(get_option('cv_email', 'info@colorvision.lk')); ?>" class="regular-text" /></td>
                 </tr>
                 <tr>
-                    <th scope="row"><label for="cv_phone">Phone / WhatsApp</label></th>
+                    <th scope="row"><label for="cv_phone">Phone Number</label></th>
                     <td><input type="text" id="cv_phone" name="cv_phone" value="<?php echo esc_attr(get_option('cv_phone', '+94 76 142 8445')); ?>" class="regular-text" /></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="cv_whatsapp_url">WhatsApp Direct URL</label></th>
+                    <td><input type="url" id="cv_whatsapp_url" name="cv_whatsapp_url" value="<?php echo esc_attr(get_option('cv_whatsapp_url', 'https://wa.me/94761428445')); ?>" class="regular-text" /></td>
                 </tr>
                 <tr>
                     <th scope="row"><label for="cv_location">Studio Location</label></th>
@@ -138,10 +148,12 @@ function color_vision_get_site_settings_rest() {
     return [
         'brandName'         => get_option('cv_brand_name', 'Color Vision'),
         'tagline'           => get_option('cv_tagline', 'Design That Matters.'),
+        'logoUrl'           => get_option('cv_logo_url', '/logo.png'),
         'email'             => get_option('cv_email', 'info@colorvision.lk'),
         'phone'             => get_option('cv_phone', '+94 76 142 8445'),
+        'whatsappUrl'       => get_option('cv_whatsapp_url', 'https://wa.me/94761428445'),
         'location'          => get_option('cv_location', 'Colombo, Sri Lanka'),
-        'footerDescription' => get_option('cv_footer_description', 'Independent design studio based in Sri Lanka...'),
+        'footerDescription' => get_option('cv_footer_description', 'Creative design team based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.'),
         'footerStatement'   => get_option('cv_footer_statement', 'Ideas, made clear.'),
         'copyrightText'     => get_option('cv_copyright_text', '© Color Vision. All rights reserved.'),
         'socialLinks'       => [

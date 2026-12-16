@@ -14,21 +14,21 @@ export default function WhatHappensNext({ data }: WhatHappensNextProps) {
         <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF5108] font-[700]">
           OUR WORKFLOW
         </span>
-        <h3 className="text-[22px] sm:text-[24px] font-[800] tracking-[-0.025em] text-[#F4F2ED] mt-1.5">
+        <h2 className="text-[22px] sm:text-[24px] font-[800] tracking-[-0.025em] text-[#F4F2ED] mt-1.5">
           {data.heading}
-        </h3>
+        </h2>
       </div>
 
       <div className="space-y-6">
-        {data.steps.map((step, idx) => (
+        {data.steps.map((step) => (
           <div key={step.number} className="flex items-start gap-4">
             <span className="font-mono text-[13px] text-[#FF5108] font-[700] px-2.5 py-1 rounded bg-[#FF5108]/10 border border-[#FF5108]/20 shrink-0 mt-0.5">
               {step.number}
             </span>
             <div>
-              <h4 className="text-[16px] font-[700] text-[#F4F2ED] tracking-[-0.01em]">
+              <h3 className="text-[16px] font-[700] text-[#F4F2ED] tracking-[-0.01em]">
                 {step.title}
-              </h4>
+              </h3>
               <p className="text-[14px] text-[#92939B] leading-relaxed mt-1">
                 {step.description}
               </p>
@@ -37,8 +37,8 @@ export default function WhatHappensNext({ data }: WhatHappensNextProps) {
         ))}
       </div>
 
-      <div className="mt-8 pt-5 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-[#737680]">
-        <span>Transparent Communication</span>
+      <div className="mt-8 pt-5 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono text-[#8E9098]">
+        <span>{data.expectedResponseTime ? `Response: ${data.expectedResponseTime}` : "Transparent Communication"}</span>
         <span>Thoughtful Partnerships</span>
       </div>
     </div>

@@ -7,7 +7,7 @@
       "label": "Hero Eyebrow",
       "name": "hero_eyebrow",
       "type": "text",
-      "default_value": "INDEPENDENT DESIGN STUDIO \u00b7 SRI LANKA",
+      "default_value": "CREATIVE DESIGN TEAM \u00b7 SRI LANKA",
       "show_in_graphql": 1
     },
     {
@@ -40,7 +40,7 @@
       "name": "hero_description",
       "type": "textarea",
       "rows": 3,
-      "default_value": "Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.",
+      "default_value": "We combine creative thinking, thoughtful design and AI-powered solutions to transform ideas into meaningful digital experiences — helping businesses move forward faster.",
       "show_in_graphql": 1
     },
     {
@@ -106,7 +106,7 @@
       "name": "about_description",
       "type": "textarea",
       "rows": 4,
-      "default_value": "Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
+      "default_value": "Color Vision is a creative design team based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
       "show_in_graphql": 1
     },
     {
@@ -123,7 +123,7 @@
       "name": "seo_description",
       "type": "textarea",
       "rows": 2,
-      "default_value": "Independent design studio based in Sri Lanka helping ambitious businesses turn ideas into clear brands, digital products and meaningful experiences.",
+      "default_value": "Creative design team based in Sri Lanka helping ambitious businesses turn ideas into clear brands, digital products and meaningful experiences.",
       "show_in_graphql": 1
     }
   ],

@@ -12,12 +12,13 @@
   var InspectorControls = blockEditor.InspectorControls || wp.editor.InspectorControls;
 
   var cardStyle = {
-    padding: '20px',
-    background: '#111218',
-    color: '#F4F2ED',
+    padding: '24px',
+    background: '#FFFFFF',
+    color: '#20242B',
     borderRadius: '12px',
-    border: '1px solid rgba(255, 81, 8, 0.3)',
-    marginBottom: '16px',
+    border: '1px solid #E5E7EB',
+    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08)',
+    marginBottom: '20px',
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   };
 
@@ -25,7 +26,7 @@
     display: 'inline-block',
     fontSize: '11px',
     fontWeight: '700',
-    letterSpacing: '0.15em',
+    letterSpacing: '0.12em',
     textTransform: 'uppercase',
     color: '#FF5108',
     marginBottom: '10px'
@@ -35,7 +36,7 @@
   function createCard(title, badge, children) {
     return el('div', { style: cardStyle },
       el('div', { style: badgeStyle }, badge || 'COLOR VISION CASE STUDY BLOCK'),
-      el('h4', { style: { margin: '0 0 16px 0', fontSize: '16px', color: '#F4F2ED' } }, title),
+      el('h4', { style: { margin: '0 0 16px 0', fontSize: '16px', color: '#20242B', fontWeight: '700' } }, title),
       children
     );
   }

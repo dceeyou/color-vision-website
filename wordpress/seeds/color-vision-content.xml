@@ -27,17 +27,17 @@
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<guid isPermaLink="false">https://cms.colorvision.lk/?page_id=10</guid>
 		<description></description>
-		<content:encoded><![CDATA[<!-- wp:colorvision/home-hero {"isEnabled":true,"eyebrow":"INDEPENDENT DESIGN STUDIO · SRI LANKA","headingLine1":"WE TRANSFORM","headingLine2":"IDEAS INTO","headingHighlight":"EXPERIENCES.","description":"Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.","primaryCtaLabel":"VIEW OUR WORK →","primaryCtaUrl":"#work","secondaryCtaLabel":"START A PROJECT →","secondaryCtaUrl":"/contact"} /-->
+		<content:encoded><![CDATA[<!-- wp:colorvision/home-hero {"isEnabled":true,"eyebrow":"CREATIVE DESIGN TEAM · SRI LANKA","headingLine1":"WE TRANSFORM","headingLine2":"IDEAS INTO","headingHighlight":"EXPERIENCES.","description":"Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.","primaryCtaLabel":"VIEW OUR WORK →","primaryCtaUrl":"#work","secondaryCtaLabel":"START A PROJECT →","secondaryCtaUrl":"/contact"} /-->
 
 <!-- wp:colorvision/home-marquee {"isEnabled":true,"text":"BRAND IDENTITY · UI/UX DESIGN · DIGITAL PRODUCTS · DESIGN SYSTEMS · CREATIVE DIRECTION"} /-->
 
-<!-- wp:colorvision/home-services {"isEnabled":true,"eyebrow":"WHAT WE DO","heading":"Capabilities built for clarity and impact","description":"We help businesses articulate what they stand for and design digital products people love to use."} /-->
+<!-- wp:colorvision/home-services {"isEnabled":true,"eyebrow":"WHAT WE DO","heading":"Capabilities built for clarity and impact","description":"We bring brands and digital experiences to life through thoughtful product design and distinctive visual identities. Every solution is shaped around your goals, your audience and the value you want to create.","ctaLabel":"EXPLORE ALL SERVICES","ctaUrl":"/services"} /-->
 
 <!-- wp:colorvision/home-work {"isEnabled":true,"eyebrow":"SELECTED WORK","heading":"Purposeful design across brands & products"} /-->
 
 <!-- wp:colorvision/home-process {"isEnabled":true,"eyebrow":"OUR PROCESS","heading":"A disciplined path from problem to product","description":"We follow a focused, five-stage methodology engineered for clarity, momentum and craft."} /-->
 
-<!-- wp:colorvision/home-about {"isEnabled":true,"eyebrow":"ABOUT COLOR VISION","heading":"We turn ideas into clear, meaningful experiences.","description":"Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.","secondaryDescription":"We believe good design sits between what a business needs to achieve and what people need to understand. That's why we don't begin with colours, screens, or trends. We begin with the problem.","ctaLabel":"LET'S TALK ABOUT YOUR PROJECT","ctaUrl":"/contact"} /-->
+<!-- wp:colorvision/home-about {"isEnabled":true,"eyebrow":"ABOUT COLOR VISION","heading":"We turn ideas into clear, meaningful experiences.","description":"Color Vision is a creative design team based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.","secondaryDescription":"We believe good design sits between what a business needs to achieve and what people need to understand. That's why we don't begin with colours, screens, or trends. We begin with the problem.","ctaLabel":"LET'S TALK ABOUT YOUR PROJECT","ctaUrl":"/contact"} /-->
 
 <!-- wp:colorvision/home-testimonials {"isEnabled":true,"eyebrow":"CLIENT PERSPECTIVES","heading":"What clients say about collaborating with Color Vision"} /-->
 
@@ -48,7 +48,7 @@
 		<wp:post_name>home</wp:post_name>
 		<wp:status>publish</wp:status>
 		<wp:post_type>page</wp:post_type>
-		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[INDEPENDENT DESIGN STUDIO · SRI LANKA]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[CREATIVE DESIGN TEAM · SRI LANKA]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>hero_heading_line1</wp:meta_key><wp:meta_value><![CDATA[WE TRANSFORM]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>hero_heading_line2</wp:meta_key><wp:meta_value><![CDATA[IDEAS INTO]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>hero_heading_highlight</wp:meta_key><wp:meta_value><![CDATA[EXPERIENCES.]]></wp:meta_value></wp:postmeta>
@@ -60,9 +60,9 @@
 		<wp:postmeta><wp:meta_key>marquee_text</wp:meta_key><wp:meta_value><![CDATA[BRAND IDENTITY · UI/UX DESIGN · DIGITAL PRODUCTS · DESIGN SYSTEMS · CREATIVE DIRECTION]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>about_eyebrow</wp:meta_key><wp:meta_value><![CDATA[ABOUT COLOR VISION]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>about_heading</wp:meta_key><wp:meta_value><![CDATA[We turn ideas into clear, meaningful experiences.]]></wp:meta_value></wp:postmeta>
-		<wp:postmeta><wp:meta_key>about_description</wp:meta_key><wp:meta_value><![CDATA[Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>about_description</wp:meta_key><wp:meta_value><![CDATA[Color Vision is a creative design team based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>seo_title</wp:meta_key><wp:meta_value><![CDATA[Color Vision — Design That Matters.]]></wp:meta_value></wp:postmeta>
-		<wp:postmeta><wp:meta_key>seo_description</wp:meta_key><wp:meta_value><![CDATA[Independent design studio based in Sri Lanka helping ambitious businesses turn ideas into clear brands, digital products and meaningful experiences.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>seo_description</wp:meta_key><wp:meta_value><![CDATA[Creative design team based in Sri Lanka helping ambitious businesses turn ideas into clear brands, digital products and meaningful experiences.]]></wp:meta_value></wp:postmeta>
 	</item>
 
 	<item>
@@ -76,10 +76,10 @@
 		<wp:post_name>about</wp:post_name>
 		<wp:status>publish</wp:status>
 		<wp:post_type>page</wp:post_type>
-		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[ABOUT COLOR VISION]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_eyebrow</wp:meta_key><wp:meta_value><![CDATA[ABOUT COLOR VISION / CREATIVE DESIGN TEAM]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>hero_heading_1</wp:meta_key><wp:meta_value><![CDATA[Design That Begins]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>hero_heading_2</wp:meta_key><wp:meta_value><![CDATA[With What Matters]]></wp:meta_value></wp:postmeta>
-		<wp:postmeta><wp:meta_key>hero_description</wp:meta_key><wp:meta_value><![CDATA[Color Vision is an independent creative design studio founded by Dilshan Udawatta. We turn ideas into clear brands, digital products, and meaningful experiences through thoughtful design and deliberate execution.]]></wp:meta_value></wp:postmeta>
+		<wp:postmeta><wp:meta_key>hero_description</wp:meta_key><wp:meta_value><![CDATA[Color Vision brings together creative thinking, professional design expertise and intelligent workflows to create meaningful digital experiences and distinctive brand identities.]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>founder_name</wp:meta_key><wp:meta_value><![CDATA[Dilshan Udawatta]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>founder_role</wp:meta_key><wp:meta_value><![CDATA[Founder & Creative Director]]></wp:meta_value></wp:postmeta>
 		<wp:postmeta><wp:meta_key>founder_location</wp:meta_key><wp:meta_value><![CDATA[Colombo, Sri Lanka]]></wp:meta_value></wp:postmeta>

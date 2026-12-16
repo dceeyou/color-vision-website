@@ -14,10 +14,10 @@ export default async function MainLayout({
   return (
     <>
       <GlobalProgress />
-      <Navigation />
+      <Navigation settings={settings} />
       {children}
       <Footer settings={settings} />
-      <FloatingActions phone={settings?.phone} />
+      <FloatingActions phone={settings?.phone} whatsappUrl={settings?.whatsappUrl} />
     </>
   );
 }

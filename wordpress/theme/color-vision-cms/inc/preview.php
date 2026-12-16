@@ -16,7 +16,10 @@ add_filter('preview_post_link', function ($preview_link, $post) {
     }
 
     $frontend_url = defined('COLOR_VISION_FRONTEND_URL') ? COLOR_VISION_FRONTEND_URL : 'http://localhost:3000';
-    $secret = defined('COLOR_VISION_PREVIEW_SECRET') ? COLOR_VISION_PREVIEW_SECRET : 'cv_preview_secret_change_in_production';
+    $secret = defined('COLOR_VISION_PREVIEW_SECRET') ? COLOR_VISION_PREVIEW_SECRET : '';
+    if ($secret === '') {
+        return $preview_link;
+    }
     $post_type = get_post_type($post);
     $slug = $post->post_name ?: sanitize_title($post->post_title);
 
@@ -24,6 +27,8 @@ add_filter('preview_post_link', function ($preview_link, $post) {
     $type = 'page';
     if ($post_type === 'projects') {
         $type = 'work';
+    } elseif ($post_type === 'services') {
+        $type = 'services';
     }
 
     return add_query_arg([

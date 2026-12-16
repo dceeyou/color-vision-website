@@ -20,13 +20,8 @@ export const privacyPolicyData: LegalPageData = {
       title: "Introduction",
       content: [
         "This Privacy Policy outlines the practices of Color Vision (\"we,\" \"us,\" or \"our\") regarding the collection, processing, use, and protection of personal data provided through our website (colorvision.lk) or via direct studio correspondence.",
-        "Color Vision is an independent creative and digital design studio based in Colombo, Sri Lanka, providing brand identity design, UI/UX design, digital product design, web development, design systems, and visual communication services.",
+        "Color Vision is a professional creative design team based in Colombo, Sri Lanka, providing brand identity design, UI/UX design, digital product design, web development, design systems, and visual communication services.",
       ],
-      callout: {
-        type: "confirmation",
-        title: "Studio Entity Disclosure",
-        text: "Color Vision operates as an independent design studio headquartered in Colombo, Sri Lanka. If your formal business operates under a registered entity name or official company number, that confirmed registration detail should be verified here prior to regulatory filing.",
-      },
     },
     {
       id: "information-we-collect",

@@ -1,13 +1,13 @@
 {
   "key": "group_cv_contact_page",
-  "title": "Contact Page Channels & Introduction",
+  "title": "Contact Page Channels & Settings",
   "fields": [
     {
       "key": "field_cv_contact_hero_eyebrow",
       "label": "Hero Eyebrow",
       "name": "hero_eyebrow",
       "type": "text",
-      "default_value": "LET'S CREATE TOGETHER",
+      "default_value": "START A CONVERSATION / CONTACT",
       "show_in_graphql": 1
     },
     {
@@ -15,7 +15,7 @@
       "label": "Hero Heading Line 1",
       "name": "hero_heading1",
       "type": "text",
-      "default_value": "Have a project in mind?",
+      "default_value": "Have an idea?",
       "show_in_graphql": 1
     },
     {
@@ -32,22 +32,37 @@
       "name": "hero_description",
       "type": "textarea",
       "rows": 3,
-      "default_value": "Tell us what you're working on and what you're trying to solve. We'll bring strategy and purposeful design together to turn your idea into an experience people can understand, use, and remember.",
+      "default_value": "Tell us about your project, the challenge you're facing or the experience you want to create. Let's start with a conversation and explore what's possible.",
       "show_in_graphql": 1
     },
     {
       "key": "field_cv_contact_email",
-      "label": "Studio Contact Email",
+      "label": "Primary Contact Email",
       "name": "email",
-      "type": "text",
+      "type": "email",
       "default_value": "info@colorvision.lk",
       "required": 1,
       "show_in_graphql": 1
     },
     {
+      "key": "field_cv_contact_secondary_email",
+      "label": "Secondary Contact Email (Optional)",
+      "name": "secondary_email",
+      "type": "email",
+      "show_in_graphql": 1
+    },
+    {
       "key": "field_cv_contact_phone",
-      "label": "Phone / Mobile",
+      "label": "Primary Phone Number",
       "name": "phone",
+      "type": "text",
+      "default_value": "+94 76 142 8445",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_whatsapp_num",
+      "label": "WhatsApp Number",
+      "name": "whatsapp_number",
       "type": "text",
       "default_value": "+94 76 142 8445",
       "show_in_graphql": 1
@@ -69,11 +84,65 @@
       "show_in_graphql": 1
     },
     {
+      "key": "field_cv_contact_business_hours",
+      "label": "Business Hours (Optional)",
+      "name": "business_hours",
+      "type": "text",
+      "default_value": "Mon – Fri: 9:00 AM – 6:00 PM (GMT+5:30)",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_soc_linkedin",
+      "label": "LinkedIn Profile URL",
+      "name": "linkedin_url",
+      "type": "url",
+      "default_value": "https://linkedin.com/company/colorvision",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_soc_behance",
+      "label": "Behance Portfolio URL",
+      "name": "behance_url",
+      "type": "url",
+      "default_value": "https://behance.net/colorvision",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_soc_facebook",
+      "label": "Facebook Page URL",
+      "name": "facebook_url",
+      "type": "url",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_soc_instagram",
+      "label": "Instagram Profile URL",
+      "name": "instagram_url",
+      "type": "url",
+      "default_value": "https://instagram.com/colorvision",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_soc_dribbble",
+      "label": "Dribbble Profile URL",
+      "name": "dribbble_url",
+      "type": "url",
+      "default_value": "https://dribbble.com/colorvision",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_soc_website",
+      "label": "Other Website URL",
+      "name": "website_url",
+      "type": "url",
+      "show_in_graphql": 1
+    },
+    {
       "key": "field_cv_contact_form_heading",
       "label": "Inquiry Form Heading",
       "name": "form_heading",
       "type": "text",
-      "default_value": "Start a Project",
+      "default_value": "Tell us about your project.",
       "show_in_graphql": 1
     },
     {
@@ -82,23 +151,88 @@
       "name": "form_description",
       "type": "textarea",
       "rows": 2,
-      "default_value": "Share your project goals, timelines, and requirements. We review every inquiry carefully and respond within 24-48 business hours.",
+      "default_value": "Share a few details about what you're working on. The more we understand your goals, the better we can understand how to help.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_form_submit_label",
+      "label": "Submit Button Label",
+      "name": "form_submit_label",
+      "type": "text",
+      "default_value": "Send Project Inquiry",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_form_success_msg",
+      "label": "Form Success Message",
+      "name": "form_success_message",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Thank you. Your inquiry has been received. We will review your project and get back to you soon.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_form_error_msg",
+      "label": "Form Error Message",
+      "name": "form_error_message",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Something went wrong while sending your inquiry. Please reach out to us directly via email or WhatsApp.",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_form_recipient_email",
+      "label": "Form Notification Recipient Email (Optional Override)",
+      "name": "form_recipient_email",
+      "type": "email",
+      "placeholder": "info@colorvision.lk",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_workflow_heading",
+      "label": "What Happens Next Heading",
+      "name": "workflow_heading",
+      "type": "text",
+      "default_value": "What happens next?",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_workflow_resp_time",
+      "label": "Expected Response Time",
+      "name": "workflow_response_time",
+      "type": "text",
+      "default_value": "Within 24–48 business hours",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_seo_title",
+      "label": "SEO Page Title",
+      "name": "seo_title",
+      "type": "text",
+      "default_value": "Contact Color Vision | Start a Project",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_contact_meta_desc",
+      "label": "SEO Meta Description",
+      "name": "meta_description",
+      "type": "textarea",
+      "rows": 2,
+      "default_value": "Have a project in mind? Contact Color Vision to discuss brand identity, UI/UX design, digital product design and creative design services.",
       "show_in_graphql": 1
     }
   ],
   "location": [
     [
       {
-        "param": "page",
+        "param": "post_type",
+        "operator": "==",
+        "value": "page"
+      },
+      {
+        "param": "page_slug",
         "operator": "==",
         "value": "contact"
-      }
-    ],
-    [
-      {
-        "param": "page_template",
-        "operator": "==",
-        "value": "page-contact.php"
       }
     ]
   ],

@@ -1,0 +1,1017 @@
+/**
+ * Color Vision WordPress Administration — Light Theme Design System
+ *
+ * Implements a unified, modern, accessible light design system for WordPress CMS.
+ *
+ * Design Tokens:
+ * - Background: #F5F6F8
+ * - Surface: #FFFFFF
+ * - Primary text: #20242B
+ * - Secondary text: #737B87
+ * - Muted text: #9299A3
+ * - Border: #E5E7EB
+ * - Primary brand accent: #FF5108
+ * - Accent background: #FFF0E9
+ * - Success: #16A34A
+ * - Warning: #D97706
+ * - Error: #DC2626
+ *
+ * Scoped strictly to WordPress administration screens. Never affects public frontend.
+ */
+
+:root {
+  --cv-admin-bg: #F5F6F8;
+  --cv-admin-surface: #FFFFFF;
+  --cv-admin-text-primary: #20242B;
+  --cv-admin-text-secondary: #737B87;
+  --cv-admin-text-muted: #9299A3;
+  --cv-admin-border: #E5E7EB;
+  --cv-admin-border-focus: #FF5108;
+  --cv-admin-accent: #FF5108;
+  --cv-admin-accent-hover: #E04403;
+  --cv-admin-accent-bg: #FFF0E9;
+  --cv-admin-accent-bg-hover: #FFE2D4;
+  --cv-admin-success: #16A34A;
+  --cv-admin-success-bg: #ECFDF5;
+  --cv-admin-warning: #D97706;
+  --cv-admin-warning-bg: #FFFBEB;
+  --cv-admin-error: #DC2626;
+  --cv-admin-error-bg: #FEF2F2;
+  --cv-admin-radius-sm: 4px;
+  --cv-admin-radius: 8px;
+  --cv-admin-radius-lg: 12px;
+  --cv-admin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --cv-admin-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
+  --cv-admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --cv-admin-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+/* =============================================================================
+   1. GLOBAL ADMIN RESET & BASE SURFACES
+   ============================================================================= */
+body.wp-admin {
+  background: var(--cv-admin-bg) !important;
+  color: var(--cv-admin-text-primary) !important;
+  font-family: var(--cv-admin-font) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+#wpwrap {
+  background: var(--cv-admin-bg) !important;
+}
+
+#wpbody-content {
+  padding-bottom: 40px !important;
+}
+
+/* =============================================================================
+   2. TOP ADMIN BAR
+   ============================================================================= */
+#wpadminbar {
+  background: var(--cv-admin-surface) !important;
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+  color: var(--cv-admin-text-primary) !important;
+  z-index: 99999 !important;
+}
+
+#wpadminbar .ab-item,
+#wpadminbar a.ab-item,
+#wpadminbar > #wp-toolbar span.ab-label {
+  color: var(--cv-admin-text-secondary) !important;
+  font-weight: 500 !important;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+#wpadminbar .ab-icon::before,
+#wpadminbar .dashicons::before {
+  color: var(--cv-admin-text-secondary) !important;
+}
+
+#wpadminbar .quicklinks .menupop ul li a,
+#wpadminbar .quicklinks .menupop ul li a strong,
+#wpadminbar .quicklinks .menupop.hover ul li a {
+  color: var(--cv-admin-text-primary) !important;
+}
+
+#wpadminbar .quicklinks .menupop ul {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: var(--cv-admin-radius-sm) !important;
+  box-shadow: var(--cv-admin-shadow-md) !important;
+}
+
+#wpadminbar li:hover > .ab-item,
+#wpadminbar li a.ab-item:focus,
+#wpadminbar li.hover > .ab-item {
+  background: var(--cv-admin-accent-bg) !important;
+  color: var(--cv-admin-accent) !important;
+}
+
+#wpadminbar li:hover > .ab-item .ab-icon::before,
+#wpadminbar li:hover > .ab-item .dashicons::before {
+  color: var(--cv-admin-accent) !important;
+}
+
+#wpadminbar #wp-admin-bar-site-name > .ab-item::before {
+  color: var(--cv-admin-accent) !important;
+}
+
+/* =============================================================================
+   3. ADMIN NAVIGATION SIDEBAR (LIGHT THEME)
+   ============================================================================= */
+#adminmenuback,
+#adminmenuwrap,
+#adminmenu {
+  background: var(--cv-admin-surface) !important;
+  border-right: 1px solid var(--cv-admin-border) !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+}
+
+#adminmenu li.menu-top {
+  border: none !important;
+  transition: all 0.15s ease-in-out;
+}
+
+#adminmenu a.menu-top {
+  color: var(--cv-admin-text-secondary) !important;
+  font-weight: 500 !important;
+  font-size: 13.5px !important;
+  padding: 8px 16px !important;
+  border-left: 3px solid transparent !important;
+  transition: all 0.15s ease;
+}
+
+#adminmenu a.menu-top .wp-menu-image::before {
+  color: var(--cv-admin-text-muted) !important;
+  transition: color 0.15s ease;
+}
+
+#adminmenu li.menu-top:hover,
+#adminmenu li.opensub > a.menu-top,
+#adminmenu li > a.menu-top:focus {
+  background: var(--cv-admin-accent-bg) !important;
+  color: var(--cv-admin-accent) !important;
+}
+
+#adminmenu li.menu-top:hover .wp-menu-image::before,
+#adminmenu li.opensub > a.menu-top .wp-menu-image::before,
+#adminmenu li > a.menu-top:focus .wp-menu-image::before {
+  color: var(--cv-admin-accent) !important;
+}
+
+/* Active Menu Item with Signature Orange Indicator */
+#adminmenu li.current > a.menu-top,
+#adminmenu li.wp-has-current-submenu > a.menu-top {
+  background: var(--cv-admin-accent-bg) !important;
+  color: var(--cv-admin-accent) !important;
+  border-left: 3px solid var(--cv-admin-accent) !important;
+  font-weight: 600 !important;
+}
+
+#adminmenu li.current > a.menu-top .wp-menu-image::before,
+#adminmenu li.wp-has-current-submenu > a.menu-top .wp-menu-image::before {
+  color: var(--cv-admin-accent) !important;
+}
+
+/* Group Separators with Section Headings */
+#adminmenu li.wp-menu-separator {
+  height: auto !important;
+  margin: 12px 0 6px 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+#adminmenu li.wp-menu-separator::before {
+  display: block;
+  padding: 8px 16px 4px 16px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cv-admin-text-muted);
+}
+
+#adminmenu li.wp-menu-separator.separator-content::before {
+  content: "CONTENT";
+}
+
+#adminmenu li.wp-menu-separator.separator-config::before {
+  content: "CONFIGURATION";
+}
+
+#adminmenu li.wp-menu-separator.separator-admin::before {
+  content: "ADMINISTRATION";
+}
+
+/* Collapsed Sidebar Adjustments */
+body.folded #adminmenu li.wp-menu-separator::before,
+body.auto-fold #adminmenu li.wp-menu-separator::before,
+.folded #adminmenu li.wp-menu-separator::before,
+.auto-fold #adminmenu li.wp-menu-separator::before {
+  display: none !important;
+}
+body.folded #adminmenu li.wp-menu-separator,
+body.auto-fold #adminmenu li.wp-menu-separator {
+  height: 1px !important;
+  margin: 8px 0 !important;
+  background: var(--cv-admin-border) !important;
+}
+
+@media screen and (max-width: 960px) {
+  #adminmenu li.wp-menu-separator::before {
+    display: none !important;
+  }
+  #adminmenu li.wp-menu-separator {
+    height: 1px !important;
+    margin: 8px 0 !important;
+    background: var(--cv-admin-border) !important;
+  }
+}
+
+/* Submenu Cards */
+#adminmenu .wp-submenu {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: var(--cv-admin-radius-sm) !important;
+  box-shadow: var(--cv-admin-shadow-md) !important;
+  padding: 6px 0 !important;
+}
+
+#adminmenu .wp-submenu a {
+  color: var(--cv-admin-text-secondary) !important;
+  font-size: 13px !important;
+  padding: 6px 16px !important;
+  font-weight: 400 !important;
+  transition: all 0.15s ease;
+}
+
+#adminmenu .wp-submenu a:hover,
+#adminmenu .wp-submenu a:focus {
+  background: var(--cv-admin-accent-bg) !important;
+  color: var(--cv-admin-accent) !important;
+}
+
+#adminmenu .wp-submenu li.current a {
+  color: var(--cv-admin-accent) !important;
+  font-weight: 600 !important;
+}
+
+#adminmenu .wp-submenu-head {
+  color: var(--cv-admin-text-primary) !important;
+  font-weight: 600 !important;
+  padding: 8px 16px !important;
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  margin-bottom: 4px !important;
+}
+
+/* Collapse Button */
+#collapse-button {
+  color: var(--cv-admin-text-secondary) !important;
+  border: none !important;
+  background: transparent !important;
+  transition: color 0.15s ease;
+}
+
+#collapse-button:hover,
+#collapse-button:focus {
+  color: var(--cv-admin-accent) !important;
+}
+
+/* =============================================================================
+   4. CONTENT HEADINGS, WRAPS & NOTICES
+   ============================================================================= */
+.wrap > h1,
+.wrap > h1.wp-heading-inline {
+  color: var(--cv-admin-text-primary) !important;
+  font-weight: 700 !important;
+  font-size: 24px !important;
+  letter-spacing: -0.02em !important;
+  margin-bottom: 16px !important;
+}
+
+.notice,
+div.updated,
+div.error {
+  border-radius: var(--cv-admin-radius) !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+  border-left-width: 4px !important;
+  padding: 12px 16px !important;
+  background: var(--cv-admin-surface) !important;
+}
+
+.notice-success,
+div.updated {
+  border-left-color: var(--cv-admin-success) !important;
+}
+
+.notice-warning {
+  border-left-color: var(--cv-admin-warning) !important;
+}
+
+.notice-error,
+div.error {
+  border-left-color: var(--cv-admin-error) !important;
+}
+
+/* =============================================================================
+   5. BUTTONS & CONTROLS
+   ============================================================================= */
+.button,
+.button-secondary {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  color: var(--cv-admin-text-primary) !important;
+  border-radius: 6px !important;
+  padding: 6px 14px !important;
+  font-weight: 500 !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+  transition: all 0.15s ease;
+}
+
+.button:hover,
+.button-secondary:hover,
+.button:focus,
+.button-secondary:focus {
+  background: #F9FAFB !important;
+  border-color: #D1D5DB !important;
+  color: var(--cv-admin-text-primary) !important;
+}
+
+.button-primary,
+.button.button-primary,
+.wrap .page-title-action {
+  background: var(--cv-admin-accent) !important;
+  border-color: var(--cv-admin-accent) !important;
+  color: #FFFFFF !important;
+  border-radius: 6px !important;
+  padding: 6px 14px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px 0 rgba(255, 81, 8, 0.25) !important;
+  text-shadow: none !important;
+  transition: all 0.15s ease;
+}
+
+.button-primary:hover,
+.button.button-primary:hover,
+.wrap .page-title-action:hover,
+.button-primary:focus,
+.button.button-primary:focus {
+  background: var(--cv-admin-accent-hover) !important;
+  border-color: var(--cv-admin-accent-hover) !important;
+  color: #FFFFFF !important;
+}
+
+/* =============================================================================
+   6. FORM INPUTS & TEXTAREAS
+   ============================================================================= */
+input[type="text"],
+input[type="search"],
+input[type="tel"],
+input[type="time"],
+input[type="url"],
+input[type="week"],
+input[type="password"],
+input[type="color"],
+input[type="date"],
+input[type="datetime"],
+input[type="datetime-local"],
+input[type="email"],
+input[type="month"],
+input[type="number"],
+select,
+textarea {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: 6px !important;
+  color: var(--cv-admin-text-primary) !important;
+  padding: 7px 12px !important;
+  font-size: 13.5px !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--cv-admin-accent) !important;
+  box-shadow: 0 0 0 3px rgba(255, 81, 8, 0.12) !important;
+  outline: none !important;
+}
+
+/* =============================================================================
+   7. LIST TABLES & DATA GRIDS
+   ============================================================================= */
+.wp-list-table {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: var(--cv-admin-radius) !important;
+  box-shadow: var(--cv-admin-shadow) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  overflow: hidden !important;
+}
+
+.wp-list-table thead th,
+.wp-list-table tfoot th {
+  background: #FAFBFB !important;
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  color: var(--cv-admin-text-secondary) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  padding: 12px 14px !important;
+}
+
+.wp-list-table tbody tr {
+  background: var(--cv-admin-surface) !important;
+  transition: background 0.15s ease;
+}
+
+.wp-list-table tbody tr:hover {
+  background: #FAFBFB !important;
+}
+
+.wp-list-table tbody td,
+.wp-list-table tbody th {
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  padding: 12px 14px !important;
+  vertical-align: middle !important;
+}
+
+.wp-list-table tbody tr:last-child td,
+.wp-list-table tbody tr:last-child th {
+  border-bottom: none !important;
+}
+
+.row-actions {
+  color: var(--cv-admin-text-muted) !important;
+  font-size: 12px !important;
+  margin-top: 4px !important;
+}
+
+.row-actions a {
+  color: var(--cv-admin-text-secondary) !important;
+  text-decoration: none !important;
+}
+
+.row-actions a:hover {
+  color: var(--cv-admin-accent) !important;
+}
+
+.row-actions .trash a {
+  color: var(--cv-admin-error) !important;
+}
+
+/* Post Status Tabs (All, Published, Trash) */
+.subsubsub {
+  color: var(--cv-admin-text-muted) !important;
+  margin-bottom: 14px !important;
+}
+
+.subsubsub a {
+  color: var(--cv-admin-text-secondary) !important;
+  font-size: 13px !important;
+  padding: 4px 8px !important;
+  border-radius: 4px !important;
+  transition: all 0.15s ease;
+}
+
+.subsubsub a:hover {
+  color: var(--cv-admin-accent) !important;
+  background: var(--cv-admin-accent-bg) !important;
+}
+
+.subsubsub a.current {
+  color: var(--cv-admin-accent) !important;
+  font-weight: 600 !important;
+  background: var(--cv-admin-accent-bg) !important;
+}
+
+/* Tablenav Filters */
+.tablenav {
+  margin: 10px 0 !important;
+}
+
+/* =============================================================================
+   8. METABOXES & ACF FREE CONTAINERS
+   ============================================================================= */
+.postbox {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: var(--cv-admin-radius) !important;
+  box-shadow: var(--cv-admin-shadow) !important;
+}
+
+.postbox-header {
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  padding: 12px 16px !important;
+}
+
+.postbox-header h2 {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--cv-admin-text-primary) !important;
+}
+
+.acf-fields > .acf-field {
+  border-top-color: var(--cv-admin-border) !important;
+  padding: 16px !important;
+}
+
+.acf-label label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--cv-admin-text-primary) !important;
+}
+
+.acf-label .description {
+  color: var(--cv-admin-text-secondary) !important;
+  font-size: 12px !important;
+  margin-top: 3px !important;
+}
+
+/* =============================================================================
+   9. GUTENBERG EDITOR LAYOUT POSITIONING (SIDEBAR OVERLAP RESOLUTION)
+   ============================================================================= */
+/* Desktop: when Fullscreen mode is disabled, skeleton begins cleanly after sidebar */
+@media screen and (min-width: 961px) {
+  body:not(.is-fullscreen-mode) .interface-interface-skeleton {
+    top: 32px !important;
+    left: 160px !important;
+    width: calc(100vw - 160px) !important;
+    max-width: calc(100vw - 160px) !important;
+    height: calc(100vh - 32px) !important;
+  }
+
+  body.folded:not(.is-fullscreen-mode) .interface-interface-skeleton {
+    left: 36px !important;
+    width: calc(100vw - 36px) !important;
+    max-width: calc(100vw - 36px) !important;
+  }
+}
+
+/* Tablet (783px - 960px): Sidebar auto-folds to 36px */
+@media screen and (max-width: 960px) and (min-width: 783px) {
+  body:not(.is-fullscreen-mode) .interface-interface-skeleton,
+  body.auto-fold:not(.is-fullscreen-mode) .interface-interface-skeleton {
+    top: 32px !important;
+    left: 36px !important;
+    width: calc(100vw - 36px) !important;
+    max-width: calc(100vw - 36px) !important;
+    height: calc(100vh - 32px) !important;
+  }
+}
+
+/* Mobile (<= 782px): Admin bar is 46px tall; sidebar is offscreen */
+@media screen and (max-width: 782px) {
+  body:not(.is-fullscreen-mode) .interface-interface-skeleton {
+    top: 46px !important;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: calc(100vh - 46px) !important;
+  }
+
+  #wpadminbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    z-index: 99999 !important;
+  }
+}
+
+/* Z-Index Hierarchy for Crisp Layering */
+#adminmenuback,
+#adminmenuwrap {
+  z-index: 9990 !important;
+}
+
+.interface-interface-skeleton {
+  z-index: 20 !important;
+  background: var(--cv-admin-bg) !important;
+}
+
+.editor-header.edit-post-header {
+  background: var(--cv-admin-surface) !important;
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+  z-index: 30 !important;
+}
+
+.interface-interface-skeleton__sidebar {
+  background: var(--cv-admin-surface) !important;
+  border-left: 1px solid var(--cv-admin-border) !important;
+}
+
+/* Gutenberg Primary Action & Inserter Buttons with Color Vision Orange */
+.editor-header .is-primary,
+.edit-post-header .is-primary,
+.components-button.is-primary,
+.block-editor-block-inserter__toggle.is-primary {
+  background: var(--cv-admin-accent) !important;
+  border-color: var(--cv-admin-accent) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 2px rgba(255, 81, 8, 0.25) !important;
+  transition: all 0.15s ease !important;
+}
+
+.editor-header .is-primary:hover,
+.edit-post-header .is-primary:hover,
+.components-button.is-primary:hover,
+.block-editor-block-inserter__toggle.is-primary:hover,
+.editor-header .is-primary:focus,
+.edit-post-header .is-primary:focus,
+.components-button.is-primary:focus {
+  background: var(--cv-admin-accent-hover) !important;
+  border-color: var(--cv-admin-accent-hover) !important;
+  color: #FFFFFF !important;
+}
+
+/* =============================================================================
+   10. GUTENBERG LIGHT THEME CANVAS & BLOCK INSERTER
+   ============================================================================= */
+.edit-post-visual-editor {
+  background: var(--cv-admin-bg) !important;
+}
+
+.editor-styles-wrapper {
+  background: var(--cv-admin-bg) !important;
+  font-family: var(--cv-admin-font) !important;
+}
+
+/* Custom Block Light Container Theme in Gutenberg */
+.cv-block-card {
+  background: var(--cv-admin-surface) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: var(--cv-admin-radius-lg) !important;
+  box-shadow: var(--cv-admin-shadow) !important;
+  padding: 24px !important;
+  margin-bottom: 24px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cv-block-card:hover {
+  border-color: #D1D5DB !important;
+  box-shadow: var(--cv-admin-shadow-md) !important;
+}
+
+/* Selected block focus outline */
+.is-selected .cv-block-card,
+.cv-block-card.is-selected {
+  border-color: var(--cv-admin-accent) !important;
+  box-shadow: 0 0 0 1px var(--cv-admin-accent), var(--cv-admin-shadow-md) !important;
+}
+
+/* =============================================================================
+   11. COLOR VISION STUDIO CMS DASHBOARD WIDGET
+   ============================================================================= */
+/* Full width studio dashboard layout */
+#dashboard-widgets-wrap #dashboard-widgets .postbox-container {
+  width: 100% !important;
+}
+
+#dashboard-widgets #color_vision_studio_overview {
+  border-radius: var(--cv-admin-radius-lg) !important;
+  border: 1px solid var(--cv-admin-border) !important;
+  box-shadow: var(--cv-admin-shadow) !important;
+  margin-bottom: 24px !important;
+  background: var(--cv-admin-surface) !important;
+}
+
+#dashboard-widgets #color_vision_studio_overview .postbox-header {
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  padding: 16px 24px !important;
+  background: #FAFBFB !important;
+}
+
+#dashboard-widgets #color_vision_studio_overview .postbox-header h2 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--cv-admin-text-primary) !important;
+}
+
+.cv-dashboard-container {
+  padding: 8px 4px;
+  font-family: var(--cv-admin-font);
+}
+
+.cv-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--cv-admin-surface);
+  border: 1px solid var(--cv-admin-border);
+  border-radius: var(--cv-admin-radius);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--cv-admin-shadow);
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cv-dashboard-eyebrow {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--cv-admin-accent);
+  margin-bottom: 4px;
+}
+
+.cv-dashboard-title {
+  margin: 0 0 6px 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cv-admin-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.cv-dashboard-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--cv-admin-text-secondary);
+  max-width: 650px;
+  line-height: 1.5;
+}
+
+.cv-dashboard-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cv-btn-secondary {
+  background: var(--cv-admin-accent-bg);
+  color: var(--cv-admin-accent);
+  border: 1px solid rgba(255, 81, 8, 0.2);
+}
+
+.cv-btn-secondary:hover {
+  background: var(--cv-admin-accent-bg-hover);
+  color: var(--cv-admin-accent);
+}
+
+.cv-dashboard-section {
+  margin-bottom: 28px;
+}
+
+.cv-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cv-admin-text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 14px 2px;
+}
+
+/* Quick Action Launchpad Grid */
+.cv-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.cv-quick-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--cv-admin-surface);
+  border: 1px solid var(--cv-admin-border);
+  border-radius: var(--cv-admin-radius);
+  padding: 18px;
+  text-decoration: none;
+  box-shadow: var(--cv-admin-shadow-sm);
+  transition: all 0.2s ease-in-out;
+}
+
+.cv-quick-card:hover {
+  border-color: var(--cv-admin-accent);
+  box-shadow: var(--cv-admin-shadow-md);
+  transform: translateY(-2px);
+}
+
+.cv-card-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+  color: var(--cv-admin-accent);
+  margin-bottom: 12px;
+}
+
+.cv-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cv-admin-text-primary);
+  margin-bottom: 4px;
+}
+
+.cv-card-desc {
+  font-size: 12px;
+  color: var(--cv-admin-text-secondary);
+}
+
+/* Live Stats Grid */
+.cv-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.cv-stat-box {
+  background: var(--cv-admin-surface);
+  border: 1px solid var(--cv-admin-border);
+  border-radius: var(--cv-admin-radius);
+  padding: 16px;
+  box-shadow: var(--cv-admin-shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-stat-number {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--cv-admin-accent);
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.cv-stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cv-admin-text-primary);
+}
+
+.cv-stat-sub {
+  font-size: 11px;
+  color: var(--cv-admin-text-muted);
+  margin-top: 2px;
+}
+
+/* Recently Modified Table */
+.cv-recent-table-wrap {
+  background: var(--cv-admin-surface);
+  border: 1px solid var(--cv-admin-border);
+  border-radius: var(--cv-admin-radius);
+  box-shadow: var(--cv-admin-shadow-sm);
+  overflow: hidden;
+}
+
+.cv-recent-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cv-recent-table th {
+  background: #FAFBFB;
+  border-bottom: 1px solid var(--cv-admin-border);
+  padding: 10px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cv-admin-text-secondary);
+  text-align: left;
+}
+
+.cv-recent-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cv-admin-border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.cv-recent-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cv-recent-table tr:hover td {
+  background: #FAFBFB;
+}
+
+.cv-item-link {
+  color: var(--cv-admin-text-primary);
+  text-decoration: none;
+}
+
+.cv-item-link:hover {
+  color: var(--cv-admin-accent);
+}
+
+.cv-type-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  background: #F3F4F6;
+  color: var(--cv-admin-text-secondary);
+}
+
+.cv-status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cv-badge-published {
+  background: var(--cv-admin-success-bg);
+  color: var(--cv-admin-success);
+}
+
+.cv-badge-draft {
+  background: var(--cv-admin-warning-bg);
+  color: var(--cv-admin-warning);
+}
+
+.cv-table-btn {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--cv-admin-accent);
+  background: var(--cv-admin-accent-bg);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.cv-table-btn:hover {
+  background: var(--cv-admin-accent-bg-hover);
+  color: var(--cv-admin-accent);
+}
+
+/* =============================================================================
+   15. META BOXES DRAWER & CASE-STUDY BUILDER STABILIZATION
+   ============================================================================= */
+.edit-post-meta-boxes-area {
+  background: #FFFFFF !important;
+  border-top: 2px solid var(--cv-admin-border) !important;
+}
+
+.edit-post-meta-boxes-area button.components-button {
+  font-weight: 700 !important;
+  color: var(--cv-admin-text-primary) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.04em !important;
+}
+
+.edit-post-meta-boxes-area button.components-button:hover {
+  color: var(--cv-admin-accent) !important;
+}
+
+.edit-post-meta-boxes-area .postbox,
+.postbox.acf-postbox {
+  border: 1px solid var(--cv-admin-border) !important;
+  border-radius: var(--cv-admin-radius) !important;
+  background: var(--cv-admin-surface) !important;
+  box-shadow: var(--cv-admin-shadow-sm) !important;
+  margin-bottom: 24px !important;
+  overflow: hidden !important;
+}
+
+.edit-post-meta-boxes-area .postbox > .postbox-header,
+.postbox.acf-postbox > .postbox-header,
+.edit-post-meta-boxes-area .postbox > h2,
+.postbox.acf-postbox > h2.hndle {
+  background: #F9FAFB !important;
+  border-bottom: 1px solid var(--cv-admin-border) !important;
+  padding: 14px 20px !important;
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--cv-admin-text-primary) !important;
+}
+
+.postbox.acf-postbox .acf-field {
+  padding: 16px 20px !important;
+  border-color: #F3F4F6 !important;
+}
+
+.postbox.acf-postbox .acf-label label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--cv-admin-text-secondary) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  margin-bottom: 6px !important;
+}
+

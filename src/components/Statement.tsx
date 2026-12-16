@@ -5,6 +5,7 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AboutContent } from "@/lib/wordpress/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 export default function Statement({ about }: { about?: AboutContent }) {
   const containerRef = useRef<HTMLElement>(null);
@@ -13,13 +14,21 @@ export default function Statement({ about }: { about?: AboutContent }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const visualRef = useRef<HTMLDivElement>(null);
 
-  // Exact studio copy per Color Vision design specifications
-  const studioParagraphs = [
-    "Color Vision is an independent design studio based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
-    "We believe good design sits between what a business needs to achieve and what people need to understand. That's why we don't begin with colours, screens, or trends. We begin with the problem.",
-    "From a new business finding its identity to an established team improving a complex digital product, we bring strategic thinking and hands-on design together to create work that is clear, distinctive, and useful.",
-    "Our work is designed to work in the real world — across screens, teams, markets, and cultures.",
+  // Dynamic CMS paragraphs with approved fallback
+  const dynamicParagraphs = [
+    ...(about?.description ? about.description.split(/\n\n+/).map((p) => p.trim()).filter(Boolean) : []),
+    ...(about?.secondaryDescription ? about.secondaryDescription.split(/\n\n+/).map((p) => p.trim()).filter(Boolean) : []),
   ];
+
+  const studioParagraphs =
+    dynamicParagraphs.length > 0
+      ? dynamicParagraphs
+      : [
+          "Color Vision is a creative design team based in Sri Lanka, working across brand identity, UI/UX design, digital products, websites, design systems, and visual communication.",
+          "We believe great design comes from the right balance of human insight, creative thinking and technology. We embrace AI-powered tools and modern workflows to accelerate exploration, improve efficiency and help our clients turn ideas into meaningful outcomes.",
+          "From a new business finding its identity to an established team improving a complex digital product, we combine design expertise with intelligent solutions to reduce unnecessary complexity and give businesses more time to focus on what matters.",
+          "Our work is designed to work in the real world — across screens, teams, markets, and cultures.",
+        ];
 
   // GSAP ScrollTrigger animation
   useEffect(() => {
@@ -105,21 +114,6 @@ export default function Statement({ about }: { about?: AboutContent }) {
     return () => ctx.revert();
   }, []);
 
-  // Smooth scroll to contact for project enquiry
-  const handleScrollToContact = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const target = document.getElementById("contact");
-    if (target) {
-      const headerOffset = 80;
-      const elementPosition = target.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  };
-
   return (
     <section
       id="about"
@@ -133,8 +127,8 @@ export default function Statement({ about }: { about?: AboutContent }) {
           <p className="uppercase tracking-[0.22em] text-[12px] md:text-[13px] font-[600] text-[#8E9098]">
             {about?.eyebrow || "ABOUT COLOR VISION"}
           </p>
-          <span className="text-[#737680] font-mono text-[11px] tracking-widest ml-1">
-            (THE STUDIO)
+          <span className="text-[#8E9098] font-mono text-[11px] tracking-widest ml-1">
+            (CREATIVE TEAM)
           </span>
         </div>
 
@@ -143,24 +137,23 @@ export default function Statement({ about }: { about?: AboutContent }) {
           {/* Left Column: Expressive Headline & Geometric Symbol Detail */}
           <div className="lg:col-span-6 xl:col-span-7 flex flex-col justify-between">
             <div ref={headingRef}>
-              <h2 className="text-[38px] sm:text-[48px] md:text-[56px] lg:text-[64px] xl:text-[72px] font-[800] leading-[1.08] tracking-[-0.03em] select-none">
-                <span className="about-heading-line block text-[#F4F2ED]">
-                  We turn ideas
-                </span>
-                <span className="about-heading-line block text-[#F4F2ED]">
-                  into clear,
-                </span>
-                <span className="about-heading-line relative inline-block text-[#FF5108]">
-                  meaningful
-                  <div
-                    ref={accentLineRef}
-                    className="absolute -bottom-1 sm:-bottom-2 left-0 w-full h-[2px] sm:h-[3px] bg-[#FF5108] origin-left shadow-[0_0_8px_rgba(255,81,8,0.6)]"
-                  />
-                </span>
-                <span className="about-heading-line block text-[#F4F2ED]">
-                  experiences.
-                </span>
-              </h2>
+              <HighlightedHeading
+                as="h2"
+                textBefore={about?.headingTextBefore !== undefined ? about.headingTextBefore : "We turn ideas\ninto clear,"}
+                highlightedText={about?.highlightedText !== undefined ? about.highlightedText : "meaningful"}
+                textAfter={about?.headingTextAfter !== undefined ? about.headingTextAfter : "\nexperiences."}
+                heading={about?.heading}
+                styleOption={about?.highlightStyle || "text-color-underline"}
+                highlightColor={about?.highlightColor || "#FF5108"}
+                enableUnderline={about?.enableUnderline !== false}
+                underlineColor={about?.underlineColor || "#FF5108"}
+                underlineRef={accentLineRef}
+                className="text-[38px] sm:text-[48px] md:text-[56px] lg:text-[64px] xl:text-[72px] font-[800] leading-[1.08] tracking-[-0.03em] select-none text-[#F4F2ED]"
+                beforeClassName="about-heading-line"
+                highlightClassName="about-heading-line"
+                afterClassName="about-heading-line"
+                underlineClassName="origin-left"
+              />
             </div>
 
             {/* Subtle Abstract Geometric Visual Element */}
@@ -208,7 +201,7 @@ export default function Statement({ about }: { about?: AboutContent }) {
 
               {/* Minimal Brand Seal Indicator */}
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/[0.06] bg-white/[0.02]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] animate-pulse motion-reduce:animate-none" />
                 <span className="text-[#8E9098] font-mono text-[10px] tracking-widest uppercase">
                   ACTIVE STUDIO
                 </span>
@@ -241,7 +234,7 @@ export default function Statement({ about }: { about?: AboutContent }) {
                   COLOMBO, SRI LANKA
                 </span>
                 <span className="text-[11px] font-mono text-[#8E9098] px-3 py-1 rounded bg-white/[0.03] border border-white/[0.06]">
-                  INDEPENDENT STUDIO
+                  CREATIVE DESIGN TEAM
                 </span>
                 <span className="text-[11px] font-mono text-[#8E9098] px-3 py-1 rounded bg-white/[0.03] border border-white/[0.06]">
                   GLOBAL REACH
@@ -250,7 +243,7 @@ export default function Statement({ about }: { about?: AboutContent }) {
 
               {/* Direct Action Link */}
               <Link
-                href="/contact"
+                href={about?.ctaUrl && about.ctaUrl !== "#contact" ? about.ctaUrl : "/contact"}
                 className="group inline-flex items-center gap-4 text-[#F4F2ED] hover:text-[#FF5108] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
               >
                 <span className="text-[13px] md:text-[14px] font-[700] uppercase tracking-[0.16em]">

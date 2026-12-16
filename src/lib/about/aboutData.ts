@@ -2,11 +2,11 @@ import { AboutPageData } from "./types";
 
 export const aboutData: AboutPageData = {
   hero: {
-    eyebrow: "ABOUT COLOR VISION / INDEPENDENT DESIGN STUDIO",
+    eyebrow: "ABOUT COLOR VISION / CREATIVE DESIGN TEAM",
     headingLine1: "Design with purpose.",
     headingLine2: "Create with intention.",
     description:
-      "We're an independent design studio helping businesses turn ideas into clear brands, intuitive digital products and meaningful digital experiences.",
+      "Color Vision brings together creative thinking, professional design expertise and intelligent workflows to create meaningful digital experiences and distinctive brand identities.",
     primaryAction: {
       label: "EXPLORE OUR STORY",
       href: "#story",
@@ -19,14 +19,14 @@ export const aboutData: AboutPageData = {
 
   story: {
     eyebrow: "OUR STORY",
-    heading: "A studio built around thoughtful design.",
+    heading: "A creative team built around thoughtful design.",
     highlightStatement:
-      "Successful design begins with understanding. Every business has a distinct challenge, every audience has genuine needs, and every project deserves a considered approach.",
+      "At Color Vision, we believe great design comes from the right balance of human insight, creative thinking and technology. We embrace AI-powered tools and modern workflows to accelerate exploration, improve efficiency and help our clients turn ideas into meaningful outcomes.",
     paragraphs: [
       "Color Vision was founded in May 2020 with a simple ambition: to help businesses communicate their ideas through thoughtful, purposeful design.",
-      "What began as a creative ambition has developed into an independent design studio focused on brand identity, UI/UX and digital product design.",
-      "We believe successful design begins with understanding. Every business has a different challenge, every audience has different needs, and every project deserves a considered approach.",
-      "Our work brings together strategy, creativity and practical design thinking to create experiences that are not only visually distinctive but meaningful and useful in the real world.",
+      "What began as a creative ambition has developed into a dedicated creative design team focused on brand identity, UI/UX and digital product design.",
+      "We believe successful design begins with understanding. By combining design expertise with intelligent solutions, we reduce unnecessary complexity and give businesses more time to focus on what matters.",
+      "Our work brings together strategy, creativity and AI-powered workflows to create experiences that are not only visually distinctive but meaningful and useful in the real world.",
     ],
   },
 
@@ -36,48 +36,50 @@ export const aboutData: AboutPageData = {
     principles: [
       {
         number: "01",
-        title: "PURPOSE BEFORE PIXELS",
+        title: "HUMAN CREATIVITY",
         description:
-          "Understand the problem before deciding what the solution should look like.",
+          "Our work is driven by creative thinking, design expertise, strategic decisions and an understanding of real business challenges.",
       },
       {
         number: "02",
-        title: "CLARITY OVER COMPLEXITY",
+        title: "AI-POWERED EFFICIENCY",
         description:
-          "Make ideas, interfaces and experiences easier to understand and use.",
+          "We use AI tools and intelligent workflows to accelerate research, exploration, ideation, production and repetitive tasks.",
       },
       {
         number: "03",
-        title: "PEOPLE AT THE CENTRE",
+        title: "MEANINGFUL RESULTS",
         description:
-          "Create meaningful experiences around the needs of real people.",
+          "We focus on delivering purposeful design solutions, efficient project workflows, better digital experiences and valuable client outcomes.",
       },
       {
         number: "04",
         title: "DETAILS MAKE THE DIFFERENCE",
         description:
-          "Thoughtful decisions at every level create stronger design outcomes.",
+          "AI supports our expertise, but human judgement, creative direction and uncompromising quality standards guide every decision.",
       },
     ],
   },
 
   founder: {
-    eyebrow: "THE PERSON BEHIND COLOR VISION",
+    eyebrow: "ABOUT THE FOUNDER",
+    headingBefore: "Designing meaningful experiences, with a",
+    headingHighlight: "bigger purpose.",
     name: "Dilshan Udawatta",
-    role: "Founder & Lead Designer",
-    location: "Colombo, Sri Lanka",
-    experienceYears: "8+ Years",
-    foundedDate: "May 2020",
-    signatureText: "Dilshan Udawatta",
-    imageAlt: "Dilshan Udawatta — Founder and Lead Designer of Color Vision.",
-    imageSrc: "/founder/dilshan-udawatta.webp",
+    role: "FOUNDER & CREATIVE LEAD · COLOR VISION",
+    imageAlt: "Dilshan Udawatta — Founder and Creative Lead of Color Vision.",
+    imageSrc: "/founder/dilshan-udawatta-framed.jpg",
     bioParagraphs: [
-      "I'm Dilshan Udawatta, founder of Color Vision and a designer with over eight years of experience across graphic design, brand identity and digital product design.",
-      "My journey began in graphic design, where I developed an appreciation for visual communication and brand storytelling. Over time, my interest in understanding people, solving problems and creating meaningful digital experiences led me into UI/UX and product design.",
-      "I founded Color Vision in May 2020 with a simple ambition: to help businesses turn their ideas into clear, distinctive and purposeful design experiences.",
-      "Today, I bring together strategic thinking and hands-on design to create brand identities, intuitive interfaces and digital experiences that balance business objectives with people's needs.",
-      "For me, good design isn't simply about making something look impressive. It's about understanding the problem, finding the right direction and making every design decision count.",
+      "I'm Dilshan Udawatta, the founder of Color Vision. I bring over eight years of experience in graphic design, brand identity and digital product design, with a passion for turning ideas into clear, purposeful and impactful design experiences.",
+      "Today, I lead a collaborative creative design team that combines strategic thinking, professional design expertise and intelligent workflows to create brands and digital experiences that make a real difference for businesses and people.",
     ],
+    expertiseHighlights: [
+      { number: "01", label: "BRAND & VISUAL IDENTITY" },
+      { number: "02", label: "UI/UX & PRODUCT DESIGN" },
+      { number: "03", label: "CREATIVE TEAM LEADERSHIP" },
+    ],
+    linkedinUrl: "https://linkedin.com/in/dceeyou",
+    websiteUrl: "https://www.dilshanudawatta.com",
   },
 
   founderQuote: {
@@ -96,37 +98,37 @@ export const aboutData: AboutPageData = {
         number: "01",
         title: "Brand Identity",
         description:
-          "Building distinctive and consistent visual identities that reflect your vision and resonate with your audience.",
+          "AI-assisted research, visual exploration and creative ideation, supported by human-led brand strategy and distinctive identity development.",
       },
       {
         number: "02",
         title: "UI/UX Design",
         description:
-          "Creating intuitive and user-focused digital experiences that solve real user needs effortlessly.",
+          "AI-supported research, workflow optimization, interface exploration and faster design iteration, guided by user needs and design expertise.",
       },
       {
         number: "03",
         title: "Digital Product Design",
         description:
-          "Turning complex requirements into simple, useful interfaces built for daily productivity and clarity.",
+          "Intelligent workflows that help simplify complex product requirements, accelerate exploration and improve product design processes.",
       },
       {
         number: "04",
         title: "Web Design",
         description:
-          "Creating purposeful, responsive digital experiences optimized for performance, aesthetics and conversion.",
+          "Modern design and development workflows that combine creative direction, intelligent tools and efficient production.",
       },
       {
         number: "05",
         title: "Design Systems",
         description:
-          "Building flexible foundations and tokenized component architectures for consistent digital products.",
+          "Structured and reusable design foundations, supported by efficient documentation and workflow improvements.",
       },
       {
         number: "06",
         title: "Visual Communication",
         description:
-          "Making ideas easier to understand, remember and connect with across all brand touchpoints.",
+          "AI-assisted creative exploration and visual production, guided by human judgement, brand consistency and communication objectives.",
       },
     ],
   },

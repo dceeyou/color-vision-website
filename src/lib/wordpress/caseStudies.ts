@@ -219,16 +219,16 @@ export const demoCaseStudies: Record<string, CaseStudyProject> = {
     ],
 
     nextProject: {
-      slug: "goodly",
-      title: "Goodly",
-      category: "Branding / Packaging",
-      subtitle: "A fresh visual identity for a healthy snack brand, balancing approachable personality with contemporary packaging design.",
-      year: "2024"
+      slug: "vehicle-service-platform",
+      title: "Vehicle Service Platform",
+      category: "UI/UX / Product Design",
+      subtitle: "A connected product experience designed to simplify vehicle servicing workflows and everyday operations.",
+      year: "2025"
     },
     previousProject: {
-      slug: "cr-cricket-bar",
-      title: "CR Cricket Bar",
-      category: "Brand Identity / Visual Design"
+      slug: "goodly",
+      title: "Goodly",
+      category: "Branding / Packaging"
     }
   },
 
@@ -416,9 +416,9 @@ export const demoCaseStudies: Record<string, CaseStudyProject> = {
       year: "2025"
     },
     previousProject: {
-      slug: "vehicle-service-platform",
-      title: "Vehicle Service Platform",
-      category: "UI/UX / Product Design"
+      slug: "cr-cricket-bar",
+      title: "CR Cricket Bar",
+      category: "Brand Identity / Visual Design"
     }
   },
 

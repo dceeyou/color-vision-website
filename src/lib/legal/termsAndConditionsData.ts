@@ -28,7 +28,7 @@ export const termsAndConditionsData: LegalPageData = {
       sectionNumber: "02",
       title: "About Color Vision",
       content: [
-        "Color Vision is an independent creative studio based in Colombo, Sri Lanka. We partner with ambitious businesses and technology teams globally to deliver strategic, purposeful design solutions.",
+        "Color Vision is a professional creative design team based in Colombo, Sri Lanka. We partner with ambitious businesses and technology teams globally to deliver strategic, purposeful design solutions.",
       ],
       subsections: [
         {

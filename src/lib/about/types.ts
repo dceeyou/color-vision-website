@@ -1,3 +1,5 @@
+import type { HighlightStyleOption } from "@/lib/types/highlightedHeading";
+
 export interface AboutHeroData {
   eyebrow: string;
   headingLine1: string;
@@ -22,6 +24,13 @@ export interface AboutStoryData {
   heading: string;
   highlightStatement: string;
   paragraphs: string[];
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
 }
 
 export interface PhilosophyPrinciple {
@@ -34,19 +43,41 @@ export interface AboutPhilosophyData {
   eyebrow: string;
   heading: string;
   principles: PhilosophyPrinciple[];
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
+}
+
+export interface FounderExpertiseHighlight {
+  number: string;
+  label: string;
 }
 
 export interface AboutFounderData {
-  eyebrow: string;
-  name: string;
-  role: string;
-  location: string;
-  experienceYears: string;
-  foundedDate: string;
+  eyebrow?: string;
+  headingBefore?: string;
+  headingHighlight?: string;
+  name?: string;
+  role?: string;
+  location?: string;
+  experienceYears?: string;
+  foundedDate?: string;
   bioParagraphs: string[];
-  signatureText: string;
+  expertiseHighlights?: FounderExpertiseHighlight[];
+  signatureText?: string;
   imageAlt: string;
   imageSrc?: string;
+  linkedinUrl?: string;
+  behanceUrl?: string;
+  whatsappUrl?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  dribbbleUrl?: string;
+  websiteUrl?: string;
 }
 
 export interface FounderQuoteData {
@@ -80,6 +111,13 @@ export interface AboutCTAData {
     label: string;
     href: string;
   };
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
 }
 
 export interface AboutPageData {

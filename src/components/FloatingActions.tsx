@@ -1,27 +1,38 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 
 interface FloatingActionsProps {
   phone?: string;
+  whatsappUrl?: string;
 }
 
-export default function FloatingActions({ phone }: FloatingActionsProps) {
+function subscribeReducedMotion(callback: () => void) {
+  const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+}
+
+export default function FloatingActions({ phone, whatsappUrl: propWhatsappUrl }: FloatingActionsProps) {
   const [showBackToTop, setShowBackToTop] = useState<boolean>(false);
-  const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
+  const [isFooterInView, setIsFooterInView] = useState<boolean>(false);
+  const isReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
 
   // Monitor scroll position with requestAnimationFrame throttle
   useEffect(() => {
-    let ticking = false;
+    let rafId = 0;
 
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(() => {
           const scrollY = window.scrollY || document.documentElement.scrollTop;
           setShowBackToTop(scrollY > 400);
-          ticking = false;
+          rafId = 0;
         });
-        ticking = true;
       }
     };
 
@@ -29,20 +40,26 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
     handleScroll();
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  // Check prefers-reduced-motion
+  // Hide duplicate floating Back-to-Top once Footer's inline Back-to-Top is visible
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setIsReducedMotion(mediaQuery.matches);
+    const footerEl = document.querySelector("footer");
+    if (!footerEl || typeof IntersectionObserver === "undefined") return;
 
-    const handleChange = (e: MediaQueryListEvent) => {
-      setIsReducedMotion(e.matches);
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsFooterInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0.1 }
+    );
 
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+    observer.observe(footerEl);
+    return () => observer.disconnect();
   }, []);
 
   // Smooth scroll to top
@@ -53,9 +70,9 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
     });
   }, [isReducedMotion]);
 
-  // Format phone number for WhatsApp link
+  // Format phone number for WhatsApp link or use direct URL
   const rawDigits = (phone || "+94761428445").replace(/[^0-9]/g, "");
-  const whatsappUrl = `https://wa.me/${rawDigits}`;
+  const whatsappUrl = propWhatsappUrl || `https://wa.me/${rawDigits}`;
 
   return (
     <aside
@@ -63,25 +80,37 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
       className="fixed right-4 sm:right-6 md:right-8 bottom-5 sm:bottom-6 md:bottom-8 z-50 flex flex-col items-end gap-3 sm:gap-4 pointer-events-none pb-[env(safe-area-inset-bottom)] select-none"
     >
       {/* =========================================================================
-          1. BACK TO TOP BUTTON (Floats above WhatsApp)
+          1. CIRCULAR BACK TO TOP BUTTON (Floats above WhatsApp)
           ========================================================================= */}
       <button
         type="button"
         onClick={handleScrollToTop}
         aria-label="Scroll back to top of page"
-        tabIndex={showBackToTop ? 0 : -1}
-        className={`group inline-flex items-center gap-2.5 bg-[#08090D]/90 backdrop-blur-md border border-white/10 hover:border-[#FF5108]/60 shadow-[0_4px_20px_rgba(0,0,0,0.55)] pl-3.5 pr-2 py-1.5 rounded-full text-[#8E9098] hover:text-[#FF5108] uppercase tracking-[0.14em] text-[10px] sm:text-[11px] font-mono font-[600] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] transition-all duration-300 ${
-          showBackToTop
+        aria-hidden={!(showBackToTop && !isFooterInView)}
+        tabIndex={showBackToTop && !isFooterInView ? 0 : -1}
+        className={`group w-12 h-12 md:w-[50px] md:h-[50px] rounded-full bg-[#08090D]/90 backdrop-blur-md border border-[#FF5108]/65 hover:border-[#FF5108] hover:bg-[#FF5108]/12 shadow-[0_4px_20px_rgba(0,0,0,0.55)] text-[#F4F2ED] hover:text-[#FF5108] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D] transition-all duration-300 motion-reduce:transition-none ${
+          showBackToTop && !isFooterInView
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-3 pointer-events-none"
         }`}
       >
-        <span>BACK TO TOP</span>
-        <div className="w-7 h-7 rounded-full border border-white/20 group-hover:border-[#FF5108] group-hover:bg-[#FF5108] group-hover:text-[#08090D] flex items-center justify-center transition-all duration-300">
-          <span className="transition-transform duration-300 group-hover:-translate-y-0.5 font-bold text-xs">
-            ↑
-          </span>
-        </div>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          className="transition-transform duration-300 group-hover:-translate-y-0.5"
+        >
+          <path
+            d="M12 19V5M12 5L6 11M12 5L18 11"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
 
       {/* =========================================================================
@@ -101,7 +130,7 @@ export default function FloatingActions({ phone }: FloatingActionsProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Chat with us on WhatsApp (${phone || "+94 76 142 8445"})`}
-          className="w-12 h-12 md:w-[50px] md:h-[50px] rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(37,211,102,0.35)] hover:shadow-[0_6px_24px_rgba(37,211,102,0.55)] transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D]"
+          className="w-12 h-12 md:w-[50px] md:h-[50px] rounded-full bg-[#128C46] text-white flex items-center justify-center shadow-[0_4px_16px_rgba(18,140,70,0.38)] hover:bg-[#159E50] hover:shadow-[0_6px_24px_rgba(18,140,70,0.55)] transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D]"
         >
           {/* Authentic WhatsApp Brand SVG Icon */}
           <svg

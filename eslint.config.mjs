@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // WordPress Gutenberg vanilla/wp.blocks assets and offline audit scripts:
+    "wordpress/**",
+    "scratch/**",
   ]),
 ]);
 

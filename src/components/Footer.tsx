@@ -1,151 +1,274 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SiteSettings } from "@/lib/wordpress/types";
 
 interface FooterProps {
   settings?: SiteSettings;
 }
 
+const VERIFIED_SOCIAL_URLS = {
+  instagram: "https://instagram.com/colorvision",
+  linkedin: "https://linkedin.com/company/colorvision",
+  behance: "https://behance.net/colorvision",
+  dribbble: "https://dribbble.com/colorvision",
+};
+
+function resolveSocialUrl(candidate: string | undefined, fallback: string): string {
+  if (!candidate || candidate.trim() === "" || candidate.trim() === "#") {
+    return fallback;
+  }
+  return candidate;
+}
+
 export default function Footer({ settings }: FooterProps) {
+  const footerRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
   const navLinks = [
+    { name: "Home", href: "/" },
     { name: "Work", href: "/#work" },
-    { name: "Services", href: "/#services" },
-    { name: "About Us", href: "/about" },
-    { name: "Process", href: "/#process" },
+    { name: "Services", href: "/services" },
+    { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
 
-  // Configurable social destinations from WordPress Site Settings API
   const socialLinks = [
-    { name: "Instagram", url: settings?.socialLinks?.instagram || "#" },
-    { name: "LinkedIn", url: settings?.socialLinks?.linkedin || "#" },
-    { name: "Behance", url: settings?.socialLinks?.behance || "#" },
-    { name: "Dribbble", url: settings?.socialLinks?.dribbble || "#" },
+    {
+      name: "Instagram",
+      url: resolveSocialUrl(settings?.socialLinks?.instagram, VERIFIED_SOCIAL_URLS.instagram),
+    },
+    {
+      name: "LinkedIn",
+      url: resolveSocialUrl(settings?.socialLinks?.linkedin, VERIFIED_SOCIAL_URLS.linkedin),
+    },
+    {
+      name: "Behance",
+      url: resolveSocialUrl(settings?.socialLinks?.behance, VERIFIED_SOCIAL_URLS.behance),
+    },
+    {
+      name: "Dribbble",
+      url: resolveSocialUrl(settings?.socialLinks?.dribbble, VERIFIED_SOCIAL_URLS.dribbble),
+    },
   ];
 
   const email = settings?.email || "info@colorvision.lk";
   const phone = settings?.phone || "+94 76 142 8445";
-  const location = settings?.location || "Maguruboda Road, Dodangoda, Kalutara South, Sri Lanka";
-  const footerStatement = settings?.footerStatement || "Ideas, made clear.";
-  const footerDescription =
-    settings?.footerDescription ||
-    "Independent design studio based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.";
+  const cleanPhoneHref = `tel:${phone.replace(/[^0-9+]/g, "")}`;
+  const whatsappUrl =
+    settings?.whatsappUrl && settings.whatsappUrl !== "#"
+      ? settings.whatsappUrl
+      : `https://wa.me/${phone.replace(/[^0-9]/g, "")}`;
+
+  const currentYear = new Date().getFullYear();
   const copyrightText =
-    settings?.copyrightText ||
-    `© ${new Date().getFullYear()} Color Vision. All rights reserved.`;
+    settings?.copyrightText && /\d{4}/.test(settings.copyrightText)
+      ? settings.copyrightText
+      : `© ${currentYear} Color Vision. All rights reserved.`;
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isReduced || !contentRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        contentRef.current,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: "top 88%",
+          },
+        }
+      );
+
+      if (headingRef.current) {
+        gsap.fromTo(
+          headingRef.current,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            delay: 0.08,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: "top 88%",
+            },
+          }
+        );
+      }
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleScrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href === "/about" || href === "/contact") {
+    if (!href.startsWith("/#")) {
       return;
     }
     const targetId = href.replace(/^\/?#/, "");
-    if (typeof window !== "undefined" && (window.location.pathname === "/" || window.location.pathname === "")) {
+    if (
+      typeof window !== "undefined" &&
+      (window.location.pathname === "/" || window.location.pathname === "")
+    ) {
       const target = document.getElementById(targetId);
       if (target) {
         e.preventDefault();
         const headerOffset = 80;
         const elementPosition = target.getBoundingClientRect().top;
         const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({
           top: offsetPosition,
-          behavior: "smooth",
+          behavior: isReduced ? "auto" : "smooth",
         });
       }
     }
   };
 
-  return (
-    <footer className="relative w-full bg-[#08090D] pt-20 md:pt-28 lg:pt-36 pb-12 md:pb-16 border-t border-white/[0.06] overflow-hidden">
-      {/* Background Subtle Grid Texture */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+  const handleScrollToTop = () => {
+    const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: 0,
+      behavior: isReduced ? "auto" : "smooth",
+    });
+  };
 
-      <div className="relative w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-0 z-10">
-        {/* 1. TOP: Brand Introduction & Statement */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 lg:gap-16 mb-16 md:mb-24">
+  return (
+    <footer
+      ref={footerRef}
+      className="relative w-full bg-[#08090D] pt-16 md:pt-20 lg:pt-24 pb-24 sm:pb-12 md:pb-14 border-t border-[#2A2C31]/70 overflow-hidden"
+    >
+      {/* Subtle low-opacity ambient radial glow behind top contact area */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-12 -translate-x-1/2 w-[85%] max-w-[1040px] h-[340px] bg-[radial-gradient(ellipse_at_center,rgba(255,81,8,0.06)_0%,transparent_72%)] blur-3xl"
+      />
+
+      <div ref={contentRef} className="relative w-full z-10">
+        <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8">
+        {/* A. MAIN CONTACT CTA */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-10 lg:gap-16 pb-14 md:pb-20">
+          {/* Left Column */}
           <div className="max-w-2xl">
-            {/* Studio Logo & Eyebrow */}
-            <div className="flex items-center gap-4 mb-6">
-              <Link href="/" className="inline-block relative w-32 h-8 transition-opacity duration-200 hover:opacity-80">
-                <Image
-                  src="/logo.png"
-                  alt="Color Vision"
-                  fill
-                  className="object-contain object-left"
-                />
-              </Link>
-              <div className="h-4 w-[1px] bg-white/[0.15] hidden sm:block" />
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] inline-block shadow-[0_0_8px_rgba(255,81,8,0.6)]" />
-                <p className="uppercase tracking-[0.22em] text-[11px] sm:text-[12px] font-[600] text-[#8E9098]">
-                  INDEPENDENT DESIGN STUDIO · SRI LANKA
-                </p>
-              </div>
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#2A2C31] bg-white/[0.02] mb-6 sm:mb-7">
+              <span
+                className="w-2 h-2 rounded-full bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.65)]"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] font-[500] text-[#D1D2D6] tracking-[0.02em]">
+                Available for new projects
+              </span>
             </div>
 
-            {/* Main Statement */}
-            <h2 className="text-[36px] sm:text-[46px] md:text-[56px] lg:text-[64px] font-[800] tracking-[-0.03em] leading-tight select-none">
-              <span className="text-[#F4F2ED]">{footerStatement.split(',')[0] || "Ideas"}, </span>
-              <span className="text-[#FF5108]">
-                {footerStatement.includes(',') ? footerStatement.split(',').slice(1).join(',').trim() : "made clear."}
+            <h2 ref={headingRef} className="leading-[1.02] tracking-[-0.035em] select-none">
+              <span className="block font-[800] text-[#F4F2ED] text-[40px] sm:text-[54px] md:text-[64px] lg:text-[72px]">
+                Have an idea?
+              </span>
+              <span className="block font-editorial italic font-[400] text-[#FF5108] text-[44px] sm:text-[58px] md:text-[68px] lg:text-[78px] tracking-[-0.015em] leading-[1.06] mt-1">
+                Let&apos;s make it matter.
               </span>
             </h2>
           </div>
 
-          {/* Supporting Description */}
-          <div className="lg:max-w-md pb-2">
-            <p className="text-[#8E9098] text-[15px] sm:text-[16px] leading-[1.75] font-[400]">
-              {footerDescription}
-            </p>
+          {/* Right Column */}
+          <div className="flex flex-col items-start lg:items-end gap-3 pb-1">
+            <a
+              href={`mailto:${email}`}
+              className="text-[22px] sm:text-[26px] md:text-[28px] font-[700] tracking-[-0.02em] text-[#F4F2ED] hover:text-[#FF5108] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded py-0.5"
+            >
+              {email}
+            </a>
+
+            <a
+              href={cleanPhoneHref}
+              className="text-[16px] sm:text-[18px] font-[500] text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded py-0.5"
+            >
+              {phone}
+            </a>
+
+            <Link
+              href="/contact"
+              className="group mt-4 inline-flex items-center gap-3.5 pl-6 pr-2.5 py-2.5 rounded-full bg-[#FF5108] text-[#08090D] font-[700] text-[14px] tracking-[0.04em] hover:bg-[#ff6726] hover:shadow-[0_0_24px_rgba(255,81,8,0.35)] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <span>Start a project</span>
+              <span
+                aria-hidden="true"
+                className="w-8 h-8 rounded-full bg-[#08090D] text-[#FF5108] flex items-center justify-center transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </Link>
           </div>
         </div>
 
-        {/* 2. MIDDLE: Three Navigation Columns */}
-        <div className="pt-12 md:pt-16 pb-16 md:pb-24 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
-          {/* Column 1: Navigation (4 cols) */}
-          <div className="lg:col-span-4 space-y-5">
-            <h3 className="text-[12px] font-mono uppercase tracking-[0.2em] text-[#737680] font-[600]">
+        {/* C. INFORMATION NAVIGATION */}
+        <div className="pt-12 md:pt-14 pb-12 md:pb-16 border-t border-[#2A2C31] grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-0 md:divide-x md:divide-[#2A2C31]">
+          {/* Column 1 — NAVIGATION */}
+          <nav aria-label="Footer navigation" className="space-y-4 sm:space-y-5 md:pr-8 lg:pr-12">
+            <h3 className="text-[11px] sm:text-[12px] uppercase tracking-[0.2em] text-[#8E9098] font-[600]">
               NAVIGATION
             </h3>
-            <ul className="space-y-3">
+            <ul className="space-y-2.5 sm:space-y-3">
               {navLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
                     onClick={(e) => handleScrollToSection(e, link.href)}
-                    className="group inline-flex items-center gap-2 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                    className="inline-block text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                    <span className="transition-transform duration-200 group-hover:translate-x-1">
-                      {link.name}
-                    </span>
+                    {link.name}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Column 2: Social (4 cols) */}
-          <div className="lg:col-span-4 space-y-5">
-            <h3 className="text-[12px] font-mono uppercase tracking-[0.2em] text-[#737680] font-[600]">
-              SOCIAL
+          {/* Column 2 — SOCIALS */}
+          <div className="space-y-4 sm:space-y-5 md:px-8 lg:px-12">
+            <h3 className="text-[11px] sm:text-[12px] uppercase tracking-[0.2em] text-[#8E9098] font-[600]">
+              SOCIALS
             </h3>
-            <ul className="space-y-3">
+            <ul className="space-y-2.5 sm:space-y-3">
               {socialLinks.map((social) => (
                 <li key={social.name}>
                   <a
                     href={social.url}
-                    onClick={social.url === "#" ? (e) => e.preventDefault() : undefined}
-                    target={social.url !== "#" ? "_blank" : undefined}
-                    rel={social.url !== "#" ? "noopener noreferrer" : undefined}
-                    className="group inline-flex items-center gap-2 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-                    <span className="transition-transform duration-200 group-hover:translate-x-1">
-                      {social.name}
-                    </span>
-                    <span className="text-[12px] text-[#737680] group-hover:text-[#FF5108] transition-colors duration-200">
+                    <span>{social.name}</span>
+                    <span
+                      aria-hidden="true"
+                      className="text-[12px] text-[#FF5108] opacity-80 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    >
                       ↗
                     </span>
                   </a>
@@ -154,68 +277,153 @@ export default function Footer({ settings }: FooterProps) {
             </ul>
           </div>
 
-          {/* Column 3: Contact (4 cols) */}
-          <div className="lg:col-span-4 space-y-5">
-            <h3 className="text-[12px] font-mono uppercase tracking-[0.2em] text-[#737680] font-[600]">
-              CONTACT
+          {/* Column 3 — GET IN TOUCH */}
+          <div className="space-y-4 sm:space-y-5 md:pl-8 lg:pl-12">
+            <h3 className="text-[11px] sm:text-[12px] uppercase tracking-[0.2em] text-[#8E9098] font-[600]">
+              GET IN TOUCH
             </h3>
-            <div className="space-y-4 text-[15px]">
-              <div>
+            <ul className="space-y-2.5 sm:space-y-3">
+              <li>
                 <a
                   href={`mailto:${email}`}
-                  className="text-[#F4F2ED] hover:text-[#FF5108] transition-colors duration-200 font-[500] inline-block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                  className="inline-block text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
                 >
-                  {email}
+                  Email
                 </a>
-              </div>
-              <div>
+              </li>
+              <li>
                 <a
-                  href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
-                  className="text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 font-mono text-[14px] inline-block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                  href={cleanPhoneHref}
+                  className="inline-block text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
                 >
-                  {phone}
+                  Phone
                 </a>
-              </div>
-              <p className="text-[#8E9098] leading-[1.65] max-w-xs text-[14px]">
-                {location}
-              </p>
-            </div>
+              </li>
+              <li>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                >
+                  <span>WhatsApp</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-[12px] text-[#FF5108] opacity-80 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
+                    ↗
+                  </span>
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* 3. BOTTOM: Oversized Brand Wordmark & Legal Row */}
-        <div className="pt-12 md:pt-16 border-t border-white/[0.08]">
-          {/* Oversized COLOR VISION Signature Wordmark */}
-          <div className="w-full select-none overflow-hidden pb-8 sm:pb-12 text-center md:text-left">
-            <span className="font-[900] tracking-[-0.04em] uppercase text-white/[0.06] hover:text-white/[0.1] transition-colors duration-700 text-[44px] sm:text-[72px] md:text-[104px] lg:text-[136px] xl:text-[156px] leading-[0.88] block text-nowrap">
-              COLOR VISION
+        {/* D. OVERSIZED COLOR VISION WORDMARK */}
+        <div className="relative w-full py-8 sm:py-10 md:py-12 flex justify-center overflow-hidden">
+          <div
+            tabIndex={0}
+            role="img"
+            aria-label="Color Vision"
+            className="footer-wordmark group/wordmark relative w-full flex items-start justify-center cursor-default select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108]/70 rounded-lg py-1"
+          >
+            {/* Ambient orange glow behind wordmark (subtle increase on hover) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] h-[82%] bg-[radial-gradient(ellipse_at_center,rgba(255,81,8,0.14)_0%,transparent_70%)] blur-3xl opacity-35 transition-opacity duration-[600ms] ease-out group-hover/wordmark:opacity-100 group-focus-visible/wordmark:opacity-100 motion-reduce:transition-none"
+            />
+
+            {/* Stacked Wordmark Layers (identical metrics, zero font-weight/size/position change) */}
+            <span className="relative z-10 inline-grid place-items-center">
+              {/* Layer 1: Default solid dark grey (#696B72 — >= 3.8:1 large-text WCAG AA on #08090D) */}
+              <span
+                className="col-start-1 row-start-1 uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(2.4rem,13.1vw,11.35rem)] md:text-[clamp(5rem,13.8vw,11.35rem)] text-[#696B72]"
+                style={{
+                  fontWeight: 900,
+                  fontVariationSettings: '"wght" 900',
+                }}
+              >
+                COLOR VISION
+              </span>
+
+              {/* Layer 2: Premium orange gradient transition (#FF5108 dominant + brighter highlight) */}
+              <span
+                aria-hidden="true"
+                className="footer-wordmark-illuminate col-start-1 row-start-1 pointer-events-none uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(2.4rem,13.1vw,11.35rem)] md:text-[clamp(5rem,13.8vw,11.35rem)]"
+                style={{
+                  fontWeight: 900,
+                  fontVariationSettings: '"wght" 900',
+                }}
+              >
+                COLOR VISION
+              </span>
+
+              {/* Layer 3: Gentle left-to-right bright orange light sweep across letters on hover/focus */}
+              <span
+                aria-hidden="true"
+                className="footer-wordmark-sweep col-start-1 row-start-1 pointer-events-none uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(2.4rem,13.1vw,11.35rem)] md:text-[clamp(5rem,13.8vw,11.35rem)]"
+                style={{
+                  fontWeight: 900,
+                  fontVariationSettings: '"wght" 900',
+                }}
+              >
+                COLOR VISION
+              </span>
             </span>
-          </div>
 
-          {/* Legal Meta & Back-to-Top Controls */}
-          <div className="pt-8 border-t border-white/[0.06] flex flex-col md:flex-row justify-between items-center gap-6 text-[12px] md:text-[13px] font-[500] text-[#737680]">
-            {/* Copyright */}
-            <div>
-              <p>{copyrightText}</p>
-            </div>
-
-            {/* Privacy Policy & Terms */}
-            <div className="flex items-center gap-6 sm:gap-8 md:pr-24 lg:pr-28">
-              <Link
-                href="/privacy-policy"
-                className="hover:text-[#F4F2ED] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
-              >
-                Privacy Policy
-              </Link>
-              <span className="text-white/[0.1]">•</span>
-              <Link
-                href="/terms-and-conditions"
-                className="hover:text-[#F4F2ED] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
-              >
-                Terms and Conditions
-              </Link>
-            </div>
+            {/* Superscript Registered Mark ® */}
+            <sup
+              aria-hidden="true"
+              className="relative z-10 text-[clamp(0.8rem,2.1vw,1.85rem)] leading-none font-[700] ml-1.5 sm:ml-2 mt-1 sm:mt-2 text-[#7D8088] transition-colors duration-[600ms] ease-out group-hover/wordmark:text-[#FF5108] group-focus-visible/wordmark:text-[#FF5108] motion-reduce:transition-none"
+            >
+              ®
+            </sup>
           </div>
+        </div>
+
+        {/* E. BOTTOM LEGAL SECTION */}
+        <div className="pt-7 md:pt-8 border-t border-[#2A2C31] flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-6 text-[12px] md:text-[13px] font-[500] text-[#8E9098]">
+          <p className="text-center sm:text-left">{copyrightText}</p>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7 sm:pr-16 md:pr-20">
+            <Link
+              href="/privacy-policy"
+              className="hover:text-[#FF5108] transition-colors duration-200 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms-and-conditions"
+              className="hover:text-[#FF5108] transition-colors duration-200 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+            >
+              Terms &amp; Conditions
+            </Link>
+            <button
+              type="button"
+              onClick={handleScrollToTop}
+              aria-label="Scroll back to top of page"
+              className="group w-10 h-10 rounded-full border border-[#FF5108]/65 bg-[#08090D] text-[#FF5108] hover:border-[#FF5108] hover:bg-[#FF5108] hover:text-[#08090D] hover:shadow-[0_0_18px_rgba(255,81,8,0.3)] flex items-center justify-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D] motion-reduce:transition-none"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+              >
+                <path
+                  d="M12 19V5M12 5L6 11M12 5L18 11"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
         </div>
       </div>
     </footer>

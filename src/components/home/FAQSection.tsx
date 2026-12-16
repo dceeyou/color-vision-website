@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { faqData as defaultFaqData } from "@/lib/faq/faqData";
 import { FAQData } from "@/lib/faq/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface FAQSectionProps {
   data?: FAQData;
@@ -79,6 +80,8 @@ export default function FAQSection({ data = defaultFaqData }: FAQSectionProps) {
           id={panelId}
           role="region"
           aria-labelledby={triggerId}
+          aria-hidden={!isOpen}
+          inert={!isOpen}
           className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
             isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
           }`}
@@ -118,9 +121,18 @@ export default function FAQSection({ data = defaultFaqData }: FAQSectionProps) {
             </p>
           </div>
 
-          <h2 className="text-[36px] sm:text-[46px] md:text-[54px] font-[800] tracking-[-0.035em] text-[#F4F2ED] leading-[1.08]">
-            {data.heading}
-          </h2>
+          <HighlightedHeading
+            as="h2"
+            textBefore={data.headingTextBefore}
+            highlightedText={data.highlightedText}
+            textAfter={data.headingTextAfter}
+            heading={data.heading}
+            styleOption={data.highlightStyle || "text-color-underline"}
+            highlightColor={data.highlightColor || "#FF5108"}
+            enableUnderline={data.enableUnderline !== false}
+            underlineColor={data.underlineColor || "#FF5108"}
+            className="text-[36px] sm:text-[46px] md:text-[54px] font-[800] tracking-[-0.035em] text-[#F4F2ED] leading-[1.08]"
+          />
 
           <p className="text-[#92939B] text-[15.5px] sm:text-[17px] leading-[1.75] font-[400] mt-5">
             {data.description}

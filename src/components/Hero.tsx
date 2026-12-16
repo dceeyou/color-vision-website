@@ -1,17 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HeroContent } from "@/lib/wordpress/types";
+import {
+  resolveHighlightStyle,
+  sanitizeHexColor,
+  getReadablePillColors,
+} from "@/lib/types/highlightedHeading";
 
 interface HeroProps {
   hero?: HeroContent;
 }
 
-// Natural keystroke delay sequence (approximately 55-75ms, subtle pauses for human cadence)
-const KEYSTROKE_DELAYS = [65, 70, 65, 80, 60, 65, 70, 65, 75, 65, 80, 110];
+// Natural keystroke delay sequence (brisk editorial cadence ~26-36ms)
+const KEYSTROKE_DELAYS = [28, 32, 28, 35, 26, 30, 32, 28, 35, 28, 32, 45];
 
 // Mathematical cubic-bezier(0.22, 1, 0.36, 1) evaluator
 function cubicBezier(p1x: number, p1y: number, p2x: number, p2y: number) {
@@ -50,9 +55,34 @@ export default function Hero({ hero }: HeroProps) {
   const mouseLightRef = useRef<HTMLDivElement>(null);
 
   // Dynamic headline texts from CMS with rock-solid studio defaults
-  const line1Text = (hero?.headingLine1 || "WE TRANSFORM").trim();
-  const line2Text = (hero?.headingLine2 || "IDEAS INTO").trim();
+  let line1Candidate = hero?.headingLine1 || "";
+  let line2Candidate = hero?.headingLine2 || "";
+
+  if ((!line1Candidate || !line2Candidate) && hero?.headingTextBefore) {
+    const rawBefore = hero.headingTextBefore.trim();
+    if (rawBefore.includes("\n")) {
+      const parts = rawBefore.split("\n");
+      if (!line1Candidate) line1Candidate = parts[0];
+      if (!line2Candidate) line2Candidate = parts.slice(1).join(" ");
+    } else {
+      const words = rawBefore.split(/\s+/);
+      if (words.length >= 2) {
+        if (!line1Candidate) line1Candidate = words.slice(0, 2).join(" ");
+        if (!line2Candidate) line2Candidate = words.slice(2).join(" ");
+      }
+    }
+  }
+
+  const line1Text = (line1Candidate || "WE TRANSFORM").trim();
+  const line2Text = (line2Candidate || "IDEAS INTO").trim();
   const highlightWord = (hero?.headingHighlight || hero?.highlightedText || "EXPERIENCES.").trim();
+  const highlightStyle = resolveHighlightStyle(hero?.highlightStyle, "text-color");
+  const highlightColor = sanitizeHexColor(hero?.highlightColor, "#FF5108");
+  const underlineColor = sanitizeHexColor(hero?.underlineColor, highlightColor);
+  const hasUnderline = highlightStyle === "text-color-underline";
+  const isPillStyle = highlightStyle === "accent-background";
+  const pillColors = isPillStyle ? getReadablePillColors(highlightColor) : null;
+  const resolvedHighlightColor = pillColors ? pillColors.color : highlightColor;
 
   const line1Words = useMemo(() => {
     return line1Text.split(/\s+/).filter(Boolean).map((word) => ({
@@ -78,9 +108,9 @@ export default function Hero({ hero }: HeroProps) {
   const btnsRef = useRef<HTMLDivElement>(null);
   const scrollIndRef = useRef<HTMLDivElement>(null);
 
-  // Typewriter state for line 3
-  const [typedCount, setTypedCount] = useState<number>(0);
-  const [showCursor, setShowCursor] = useState<boolean>(false);
+  // Typewriter ref for line 3 direct high-performance DOM mutation (avoids 12 component re-renders)
+  const typedSpanRef = useRef<HTMLSpanElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
   const timersRef = useRef<NodeJS.Timeout[]>([]);
 
   // Smooth scroll handler for anchor targets
@@ -89,15 +119,17 @@ export default function Hero({ hero }: HeroProps) {
     targetId: string
   ) => {
     e.preventDefault();
-    const el = document.getElementById(targetId);
+    const normalizedId = targetId === "selected-work" ? "work" : targetId;
+    const el = document.getElementById(normalizedId);
     if (el) {
       const headerOffset = 80;
       const elementPosition = el.getBoundingClientRect().top;
       const offsetPosition =
         elementPosition + window.pageYOffset - headerOffset;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({
         top: offsetPosition,
-        behavior: "smooth",
+        behavior: prefersReduced ? "auto" : "smooth",
       });
     }
   };
@@ -113,9 +145,10 @@ export default function Hero({ hero }: HeroProps) {
       const elementPosition = nextSection.getBoundingClientRect().top;
       const offsetPosition =
         elementPosition + window.pageYOffset - headerOffset;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({
         top: offsetPosition,
-        behavior: "smooth",
+        behavior: prefersReduced ? "auto" : "smooth",
       });
     }
   };
@@ -137,8 +170,8 @@ export default function Hero({ hero }: HeroProps) {
     ];
 
     if (isReduced) {
-      setTypedCount(highlightWord.length);
-      setShowCursor(false);
+      if (typedSpanRef.current) typedSpanRef.current.textContent = highlightWord;
+      if (cursorRef.current) cursorRef.current.style.display = "none";
       gsap.set(revealElements, { opacity: 1, y: 0, yPercent: 0, rotate: 0, x: 0, filter: "none" });
       if (line1Ref.current) {
         gsap.set(line1Ref.current.querySelectorAll(".kinetic-char-1"), {
@@ -167,7 +200,7 @@ export default function Hero({ hero }: HeroProps) {
 
     // Initial states
     gsap.set(
-      [eyebrowRef.current, descRef.current, btnsRef.current, scrollIndRef.current],
+      [eyebrowRef.current, btnsRef.current, scrollIndRef.current],
       { opacity: 0 }
     );
 
@@ -199,23 +232,23 @@ export default function Hero({ hero }: HeroProps) {
       .fromTo(
         [ambientLightRightRef.current, ambientLightLeftRef.current],
         { opacity: 0 },
-        { opacity: 0.18, duration: 1.4, ease: "power2.out", stagger: 0.15 },
-        0.05
+        { opacity: 0.18, duration: 1.0, ease: "power2.out", stagger: 0.10 },
+        0.02
       )
       .fromTo(
         peripheralDecorRef.current,
         { opacity: 0 },
-        { opacity: 0.10, duration: 1.5, ease: "power2.out" },
-        0.15
+        { opacity: 0.10, duration: 1.0, ease: "power2.out" },
+        0.05
       )
       // Eyebrow badge fades and lifts
       .fromTo(
         eyebrowRef.current,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
-        0.18
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
+        0.08
       )
-      // Stage 01: Line 1 — "WE TRANSFORM" (Start at ~250ms, duration 800ms with character stagger)
+      // Stage 01: Line 1 — "WE TRANSFORM" (Start at ~100ms, duration 600ms with character stagger)
       .fromTo(
         chars1,
         { yPercent: 115, opacity: 0, filter: "blur(5px)" },
@@ -223,13 +256,13 @@ export default function Hero({ hero }: HeroProps) {
           yPercent: 0,
           opacity: 1,
           filter: "blur(0px)",
-          duration: 0.80,
-          stagger: 0.02,
+          duration: 0.60,
+          stagger: 0.015,
           ease: editorialEase,
         },
-        0.25
+        0.10
       )
-      // Stage 02: Line 2 — "IDEAS INTO" (Start 300ms after Line 1 at 0.55s, duration 800ms with character stagger)
+      // Stage 02: Line 2 — "IDEAS INTO" (Start 120ms after Line 1 at 0.22s, duration 600ms with character stagger)
       .fromTo(
         chars2,
         { yPercent: 115, opacity: 0, filter: "blur(5px)" },
@@ -237,53 +270,55 @@ export default function Hero({ hero }: HeroProps) {
           yPercent: 0,
           opacity: 1,
           filter: "blur(0px)",
-          duration: 0.80,
-          stagger: 0.02,
+          duration: 0.60,
+          stagger: 0.015,
           ease: editorialEase,
         },
-        0.55
+        0.22
       )
-      // Stage 04: Supporting studio description fades in (after typewriter finishes)
+      // Stage 04: Supporting studio description gently settles into place
       .fromTo(
         descRef.current,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" },
-        2.65
+        { opacity: 0.85, y: 8 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
+        0.58
       )
       // Stage 05: CTA buttons appear with subtle upward transition
       .fromTo(
         btnsRef.current,
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" },
-        2.90
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
+        0.78
       )
       // Stage 06: Scroll indicator reveal
       .fromTo(
         scrollIndRef.current,
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.60, ease: "power2.out" },
-        3.15
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.40, ease: "power2.out" },
+        0.98
       );
 
     // =========================================================================
     // 2. TYPEWRITER ANIMATION FOR LINE 03 (Highlight Word)
-    // Begins right after the first two lines complete their entrance (~1.45s)
+    // Starts right as Line 2 begins entrance (~0.25s) with high-performance DOM refs
     // =========================================================================
-    const typewriterStartDelay = 1450;
+    const typewriterStartDelay = 250;
 
     const startTimer = setTimeout(() => {
-      setShowCursor(true);
+      if (cursorRef.current) cursorRef.current.style.display = "inline-block";
 
       let cumulativeDelay = 0;
       for (let i = 0; i < highlightWord.length; i++) {
-        cumulativeDelay += KEYSTROKE_DELAYS[i] || 65;
+        cumulativeDelay += KEYSTROKE_DELAYS[i] || 32;
         const charTimer = setTimeout(() => {
-          setTypedCount(i + 1);
+          if (typedSpanRef.current) {
+            typedSpanRef.current.textContent = highlightWord.slice(0, i + 1);
+          }
 
           // Once final character is typed, hold cursor for 450ms then remove permanently
           if (i === highlightWord.length - 1) {
             const finishTimer = setTimeout(() => {
-              setShowCursor(false);
+              if (cursorRef.current) cursorRef.current.style.display = "none";
             }, 450);
             timersRef.current.push(finishTimer);
           }
@@ -432,17 +467,19 @@ export default function Hero({ hero }: HeroProps) {
       if (scrollTriggerInstance) scrollTriggerInstance.kill();
       if (cleanupMouse) cleanupMouse();
     };
-  }, []);
+  }, [highlightWord]);
 
   const eyebrowText =
-    hero?.eyebrow || "INDEPENDENT DESIGN STUDIO · SRI LANKA";
+    hero?.eyebrow || "CREATIVE DESIGN TEAM · SRI LANKA";
   const descriptionText =
     hero?.description ||
-    "Strategy, creativity and thoughtful design come together to shape distinctive brands, intuitive digital products and meaningful digital experiences.";
+    "We combine creative thinking, thoughtful design and AI-powered solutions to transform ideas into meaningful digital experiences — helping businesses move forward faster.";
   const primaryText = (hero?.primaryCtaLabel || "VIEW OUR WORK").replace("→", "").trim();
   const secondaryText = (hero?.secondaryCtaLabel || "START A PROJECT").replace("→", "").trim();
-  const primaryUrl = hero?.primaryCtaUrl || "#work";
-  const secondaryUrl = hero?.secondaryCtaUrl || "/contact";
+  const rawPrimaryUrl = hero?.primaryCtaUrl || "#work";
+  const primaryUrl = rawPrimaryUrl === "#selected-work" ? "#work" : rawPrimaryUrl;
+  const rawSecondaryUrl = hero?.secondaryCtaUrl || "/contact";
+  const secondaryUrl = rawSecondaryUrl === "/contact-us" ? "/contact" : rawSecondaryUrl;
 
   return (
     <section
@@ -556,10 +593,10 @@ export default function Hero({ hero }: HeroProps) {
           <div className="border-r border-white/[0.025] hidden sm:block h-full" />
         </div>
 
-        <div className="absolute bottom-28 left-6 sm:left-10 text-[10px] tracking-[0.22em] font-[600] text-[#777982] uppercase hidden md:block">
+        <div className="absolute bottom-28 left-6 sm:left-10 text-[10px] tracking-[0.22em] font-[600] text-[#8E9098] uppercase hidden md:block">
           STUDIO // EXPERIENCES
         </div>
-        <div className="absolute bottom-28 right-6 sm:right-10 text-[10px] tracking-[0.22em] font-[600] text-[#777982] uppercase hidden md:block">
+        <div className="absolute bottom-28 right-6 sm:right-10 md:right-24 xl:right-10 text-[10px] tracking-[0.22em] font-[600] text-[#8E9098] uppercase hidden md:block">
           EST. SRI LANKA
         </div>
       </div>
@@ -587,10 +624,10 @@ export default function Hero({ hero }: HeroProps) {
           className="opacity-0 mb-6 sm:mb-8 flex items-center justify-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.035] backdrop-blur-md shadow-[0_4px_20px_rgba(0,0,0,0.3)] max-w-full"
         >
           <span
-            className="w-1.5 h-1.5 rounded-full bg-[#FF5108] inline-block shadow-[0_0_8px_#FF5108] animate-pulse shrink-0"
+            className="w-1.5 h-1.5 rounded-full bg-[#FF5108] inline-block shadow-[0_0_8px_#FF5108] animate-pulse motion-reduce:animate-none shrink-0"
             aria-hidden="true"
           />
-          <span className="uppercase tracking-[0.18em] sm:tracking-[0.24em] text-[10px] sm:text-[12px] md:text-[13px] font-[600] text-[#777982] whitespace-nowrap">
+          <span className="uppercase tracking-[0.18em] sm:tracking-[0.24em] text-[10px] sm:text-[12px] md:text-[13px] font-[600] text-[#8E9098] whitespace-nowrap">
             {eyebrowText}
           </span>
         </div>
@@ -652,12 +689,27 @@ export default function Hero({ hero }: HeroProps) {
             </span>
           </div>
 
-          {/* LINE 03: Highlight Word (Instrument Serif Italic, Signature Orange with Typewriter Reveal) */}
+          {/* LINE 03: Highlight Word (Controlled exclusively by Highlight Appearance selection) */}
           <div className="py-1 -mt-1 sm:-mt-2 md:-mt-3 relative flex items-center justify-center font-editorial italic" aria-hidden="true">
             <span
               ref={line3Ref}
-              className="relative inline-block font-editorial italic font-[400] text-[#FF5108] tracking-[-0.02em] leading-[0.96] text-[48px] sm:text-[72px] md:text-[94px] lg:text-[118px] xl:text-[136px] pr-2 sm:pr-4"
-              style={{ fontFamily: "var(--font-editorial, 'Instrument Serif', Georgia, serif)" }}
+              data-highlight-style={highlightStyle}
+              data-has-underline={hasUnderline ? "true" : "false"}
+              className={`relative inline-block font-editorial italic font-[400] tracking-[-0.02em] leading-[0.96] text-[48px] sm:text-[72px] md:text-[94px] lg:text-[118px] xl:text-[136px] ${
+                isPillStyle
+                  ? "px-5 sm:px-8 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border my-1"
+                  : "pr-2 sm:pr-4"
+              }`}
+              style={{
+                color: resolvedHighlightColor,
+                fontFamily: "var(--font-editorial, 'Instrument Serif', Georgia, serif)",
+                ...(pillColors
+                  ? {
+                      backgroundColor: pillColors.backgroundColor,
+                      borderColor: pillColors.borderColor,
+                    }
+                  : {}),
+              }}
             >
               {/* Invisible ghost placeholder that guarantees zero layout shift or container collapse */}
               <span
@@ -670,22 +722,36 @@ export default function Hero({ hero }: HeroProps) {
 
               {/* Progressive typewriter character reveal with slim orange cursor */}
               <span
-                className="absolute inset-y-0 left-0 flex items-center whitespace-nowrap font-editorial italic"
+                className={`absolute inset-y-0 flex items-center whitespace-nowrap font-editorial italic ${
+                  isPillStyle ? "left-5 sm:left-8" : "left-0"
+                }`}
                 style={{ fontFamily: "var(--font-editorial, 'Instrument Serif', Georgia, serif)" }}
               >
                 <span
+                  ref={typedSpanRef}
                   className="font-editorial italic"
                   style={{ fontFamily: "var(--font-editorial, 'Instrument Serif', Georgia, serif)" }}
-                >
-                  {highlightWord.slice(0, typedCount)}
-                </span>
-                {showCursor && (
-                  <span
-                    className="inline-block w-[2px] h-[0.78em] sm:h-[0.82em] bg-[#FF5108] ml-1 sm:ml-1.5 align-middle select-none animate-hero-cursor"
-                    aria-hidden="true"
-                  />
-                )}
+                />
+                <span
+                  ref={cursorRef}
+                  className="inline-block w-[2px] h-[0.78em] sm:h-[0.82em] ml-1 sm:ml-1.5 align-middle select-none animate-hero-cursor"
+                  style={{ backgroundColor: resolvedHighlightColor, display: "none" }}
+                  aria-hidden="true"
+                />
               </span>
+
+              {/* Conditional Baseline Underline (rendered ONLY for "text-color-underline") */}
+              {hasUnderline && (
+                <span
+                  data-hero-underline="true"
+                  className="absolute -bottom-1 sm:-bottom-2 left-0 right-2 sm:right-4 h-[2.5px] sm:h-[3.5px] rounded-full pointer-events-none"
+                  style={{
+                    backgroundColor: underlineColor,
+                    boxShadow: `0 0 10px ${underlineColor}99`,
+                  }}
+                  aria-hidden="true"
+                />
+              )}
             </span>
           </div>
         </h1>
@@ -693,7 +759,7 @@ export default function Hero({ hero }: HeroProps) {
         {/* Supporting Studio Description in exact requested #B5B5BC */}
         <p
           ref={descRef}
-          className="opacity-0 text-[#B5B5BC] text-[15px] sm:text-[16px] md:text-[17px] leading-[1.65] font-[400] max-w-[520px] mx-auto mt-5 sm:mt-6 md:mt-7"
+          className="text-[#B5B5BC] text-[15px] sm:text-[16px] md:text-[17px] leading-[1.65] font-[400] max-w-[520px] mx-auto mt-5 sm:mt-6 md:mt-7"
         >
           {descriptionText}
         </p>
@@ -763,10 +829,10 @@ export default function Hero({ hero }: HeroProps) {
             handleScrollDown();
           }
         }}
-        aria-label="Scroll down to explore work"
+        aria-label="Scroll to explore"
         className="relative z-10 mt-6 sm:mt-8 flex flex-col items-center gap-2 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded-md px-3 py-1"
       >
-        <span className="text-[11px] sm:text-[12px] font-[600] tracking-[0.24em] text-[#777982] uppercase group-hover:text-[#F4F2ED] transition-colors duration-300">
+        <span className="text-[11px] sm:text-[12px] font-[600] tracking-[0.24em] text-[#8E9098] uppercase group-hover:text-[#F4F2ED] transition-colors duration-300">
           SCROLL TO EXPLORE
         </span>
         <div className="w-[1.5px] h-6 bg-white/20 relative overflow-hidden rounded-full">

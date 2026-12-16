@@ -79,7 +79,7 @@ export default function LockedCaseStudy({ project }: LockedCaseStudyProps) {
             {/* Technical Specifications Matrix */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-6 border-t border-white/[0.08] text-[12px] font-mono mb-8">
               <div>
-                <span className="text-[#737680] uppercase tracking-wider block mb-1">
+                <span className="text-[#8E9098] uppercase tracking-wider block mb-1">
                   Client
                 </span>
                 <span className="text-[#F4F2ED] font-[600] truncate block">
@@ -87,7 +87,7 @@ export default function LockedCaseStudy({ project }: LockedCaseStudyProps) {
                 </span>
               </div>
               <div>
-                <span className="text-[#737680] uppercase tracking-wider block mb-1">
+                <span className="text-[#8E9098] uppercase tracking-wider block mb-1">
                   Year
                 </span>
                 <span className="text-[#F4F2ED] font-[600] block">
@@ -95,7 +95,7 @@ export default function LockedCaseStudy({ project }: LockedCaseStudyProps) {
                 </span>
               </div>
               <div>
-                <span className="text-[#737680] uppercase tracking-wider block mb-1">
+                <span className="text-[#8E9098] uppercase tracking-wider block mb-1">
                   Discipline
                 </span>
                 <span className="text-[#F4F2ED] font-[600] truncate block">
@@ -103,7 +103,7 @@ export default function LockedCaseStudy({ project }: LockedCaseStudyProps) {
                 </span>
               </div>
               <div>
-                <span className="text-[#737680] uppercase tracking-wider block mb-1">
+                <span className="text-[#8E9098] uppercase tracking-wider block mb-1">
                   Availability
                 </span>
                 <span className="text-[#FF5108] font-[700] block">

@@ -1,15 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Testimonial } from "@/lib/wordpress/types";
+import { Testimonial, HighlightStyleOption } from "@/lib/wordpress/types";
+import HighlightedHeading from "@/components/HighlightedHeading";
 
 interface TestimonialsProps {
+  eyebrow?: string;
+  heading?: string;
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
+  description?: string;
   testimonials?: Testimonial[];
 }
 
-export default function Testimonials({ testimonials: propTestimonials }: TestimonialsProps) {
+export default function Testimonials({
+  eyebrow,
+  heading,
+  headingTextBefore,
+  highlightedText,
+  headingTextAfter,
+  highlightStyle,
+  highlightColor,
+  enableUnderline,
+  underlineColor,
+  description,
+  testimonials: propTestimonials,
+}: TestimonialsProps) {
   const containerRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const carouselContainerRef = useRef<HTMLDivElement>(null);
@@ -94,7 +117,7 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
   );
 
   const rawTestimonials =
-    propTestimonials && propTestimonials.length >= 3
+    propTestimonials !== undefined
       ? propTestimonials
       : defaultTestimonials;
 
@@ -115,16 +138,40 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [timerResetKey, setTimerResetKey] = useState<number>(0);
 
-  // Environmental visibility states for strictly sanctioned pause conditions
+  // Environmental visibility & user pause states
   const [isSectionVisible, setIsSectionVisible] = useState<boolean>(true);
-  const [isDocumentVisible, setIsDocumentVisible] = useState<boolean>(true);
-  const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
+  const [isHovered, setIsHovered] = useState<boolean>(false);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+
+  const subscribeDocumentVisibility = useCallback((cb: () => void) => {
+    document.addEventListener("visibilitychange", cb);
+    return () => document.removeEventListener("visibilitychange", cb);
+  }, []);
+  const isDocumentVisible = useSyncExternalStore(
+    subscribeDocumentVisibility,
+    () => document.visibilityState === "visible",
+    () => true
+  );
+
+  const subscribeReducedMotion = useCallback((cb: () => void) => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+  }, []);
+  const isReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
 
   // Refs to prevent stale closures and race conditions
   const currentIndexRef = useRef<number>(currentIndex);
-  currentIndexRef.current = currentIndex;
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
 
   const dragStartXRef = useRef<number | null>(null);
+  const dragOffsetRef = useRef<number>(0);
   const isAnimatingRef = useRef<boolean>(false);
   const transitionSafetyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -141,33 +188,6 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
     resizeObserver.observe(el);
 
     return () => resizeObserver.disconnect();
-  }, []);
-
-  // Track browser document visibility (pause only when tab is hidden)
-  useEffect(() => {
-    const handleVisibility = () => {
-      const visible = document.visibilityState === "visible";
-      setIsDocumentVisible(visible);
-    };
-
-    setIsDocumentVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
-
-  // Track prefers-reduced-motion
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setIsReducedMotion(mediaQuery.matches);
-
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      setIsReducedMotion(e.matches);
-    };
-
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener("change", handleMotionChange);
-      return () => mediaQuery.removeEventListener("change", handleMotionChange);
-    }
   }, []);
 
   // IntersectionObserver to detect when testimonials section is in viewport
@@ -206,27 +226,34 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
   );
   const stepWidth = cardWidth + gap;
 
-  // Handle seamless infinite wrap-around on transition end
-  const handleTransitionEnd = useCallback(() => {
-    if (transitionSafetyTimerRef.current) {
-      clearTimeout(transitionSafetyTimerRef.current);
-      transitionSafetyTimerRef.current = null;
-    }
+  // Handle seamless infinite wrap-around on transition end (ignore bubbled child hover transitions)
+  const handleTransitionEnd = useCallback(
+    (e?: React.TransitionEvent<HTMLDivElement>) => {
+      if (e && e.target !== e.currentTarget) return;
 
-    isAnimatingRef.current = false;
-    const current = currentIndexRef.current;
+      if (transitionSafetyTimerRef.current) {
+        clearTimeout(transitionSafetyTimerRef.current);
+        transitionSafetyTimerRef.current = null;
+      }
 
-    // If we advanced past the second set, quietly jump back to the middle set
-    if (current >= count * 2) {
-      setIsTransitioning(false);
-      setCurrentIndex(current - count);
-    }
-    // If we stepped back past the first set, quietly jump forward to the middle set
-    else if (current < count) {
-      setIsTransitioning(false);
-      setCurrentIndex(current + count);
-    }
-  }, [count]);
+      isAnimatingRef.current = false;
+      const current = currentIndexRef.current;
+
+      if (count <= 1) return;
+
+      // If we advanced past the second set, quietly jump back to the middle set
+      if (current >= count * 2) {
+        setIsTransitioning(false);
+        setCurrentIndex(current - count);
+      }
+      // If we stepped back past the first set, quietly jump forward to the middle set
+      else if (current < count) {
+        setIsTransitioning(false);
+        setCurrentIndex(current + count);
+      }
+    },
+    [count]
+  );
 
   // Navigation callbacks
   const goToNext = useCallback(() => {
@@ -279,15 +306,9 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
     }, 850);
   };
 
-  // Determine active autoplay condition:
-  // PAUSED ONLY IF:
-  // 1. Browser tab is hidden (!isDocumentVisible)
-  // 2. Carousel is outside viewport (!isSectionVisible)
-  // 3. User enabled prefers-reduced-motion (isReducedMotion)
-  // 4. User is actively dragging with touch/pointer (isDragging)
-  // Cursor hover NEVER stops autoplay.
+  // Autoplay pauses when tab hidden, outside viewport, reduced-motion, hovering, dragging, or manually paused
   const isAutoplayRunning =
-    isSectionVisible && isDocumentVisible && !isReducedMotion && !isDragging;
+    isSectionVisible && isDocumentVisible && !isReducedMotion && !isDragging && !isHovered && !isPaused;
 
   // Single reliable interval timer synchronized with reset trigger
   useEffect(() => {
@@ -305,26 +326,28 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
   }, [isAutoplayRunning, timerResetKey, goToNext]);
 
   // Touch and pointer dragging interactions
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || count <= 1) return;
     dragStartXRef.current = e.clientX;
+    dragOffsetRef.current = 0;
     setIsDragging(true);
     setIsTransitioning(false);
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartXRef.current === null) return;
-    const currentX = e.clientX;
-    const diff = currentX - dragStartXRef.current;
+    const diff = e.clientX - dragStartXRef.current;
+    dragOffsetRef.current = diff;
     setDragOffset(diff);
   };
 
   const handlePointerUp = () => {
     if (dragStartXRef.current === null) return;
-    const finalOffset = dragOffset;
+    const finalOffset = dragOffsetRef.current;
     dragStartXRef.current = null;
+    dragOffsetRef.current = 0;
     setIsDragging(false);
-    setIsTransitioning(true);
+    setIsTransitioning(!isReducedMotion);
     setDragOffset(0);
 
     // Swipe threshold: 40px
@@ -391,6 +414,11 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
     return () => ctx.revert();
   }, []);
 
+  // Safely hide section if no verified testimonials exist (Task 6)
+  if (count === 0) {
+    return null;
+  }
+
   // Compute active logical index for indicators (0 to count - 1)
   const activeLogicalIndex = ((currentIndex % count) + count) % count;
 
@@ -401,12 +429,13 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
     <section
       id="testimonials"
       ref={containerRef}
-      tabIndex={0}
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       aria-label="Client Testimonials and Reviews"
-      className="relative w-full bg-transparent py-24 md:py-32 lg:py-40 border-b border-white/[0.06] overflow-hidden focus-visible:outline-none"
+      className="relative w-full bg-transparent py-24 md:py-32 lg:py-40 border-b border-white/[0.06] overflow-hidden"
     >
-      <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-0">
+      <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8">
         {/* =========================================================================
             SECTION INTRODUCTION & CONTROLS
             ========================================================================= */}
@@ -422,24 +451,32 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
                 aria-hidden="true"
               />
               <p className="uppercase tracking-[0.24em] text-[11px] sm:text-[12px] md:text-[13px] font-[600] text-[#8E9098]">
-                FROM THE PEOPLE WE WORK WITH
+                {eyebrow || "FROM THE PEOPLE WE WORK WITH"}
               </p>
-              <span className="text-[#737680] font-mono text-[10px] sm:text-[11px] tracking-widest ml-1 hidden sm:inline-block">
-                (06 REVIEWS)
+              <span className="text-[#8E9098] font-mono text-[10px] sm:text-[11px] tracking-widest ml-1 hidden sm:inline-block">
+                ({String(count).padStart(2, "0")} REVIEWS)
               </span>
             </div>
 
-            <h2 className="text-[38px] sm:text-[50px] md:text-[60px] lg:text-[68px] xl:text-[76px] font-[800] leading-[1.05] tracking-[-0.03em] select-none">
-              <span className="text-[#F4F2ED] block">Good work speaks</span>
-              <span className="text-[#FF5108] block">for itself.</span>
-            </h2>
+            <HighlightedHeading
+              as="h2"
+              textBefore={headingTextBefore}
+              highlightedText={highlightedText}
+              textAfter={headingTextAfter}
+              heading={heading || "Good work speaks\nfor itself."}
+              styleOption={highlightStyle || "text-color-underline"}
+              highlightColor={highlightColor || "#FF5108"}
+              enableUnderline={enableUnderline !== false}
+              underlineColor={underlineColor || "#FF5108"}
+              className="text-[38px] sm:text-[50px] md:text-[60px] lg:text-[68px] xl:text-[76px] font-[800] leading-[1.05] tracking-[-0.03em] select-none text-[#F4F2ED]"
+            />
           </div>
 
           {/* Right Column: Supporting Description & Navigation Arrows */}
           <div className="lg:w-5/12 flex flex-col items-start lg:items-end justify-between gap-6 pb-1">
             <p className="text-[#8E9098] text-[15px] sm:text-[16px] md:text-[17px] leading-[1.7] font-[400] max-w-[480px] lg:text-right">
-              Good work starts with a strong collaboration. We value clear communication,
-              thoughtful ideas, and lasting relationships built through every project.
+              {description ||
+                "Good work starts with a strong collaboration. We value clear communication, thoughtful ideas, and lasting relationships built through every project."}
             </p>
 
             {/* Carousel Controls: Slide Counter + Arrows */}
@@ -453,8 +490,17 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
                 <span>{String(count).padStart(2, "0")}</span>
               </div>
 
-              {/* Prev & Next Buttons */}
+              {/* Pause/Play & Prev/Next Buttons */}
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((prev) => !prev)}
+                  aria-label={isPaused ? "Resume testimonials carousel" : "Pause testimonials carousel"}
+                  aria-pressed={isPaused}
+                  className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-white/12 bg-[#11141A] text-[#F4F2ED] hover:border-[#FF5108] hover:text-[#FF5108] hover:bg-[#FF5108]/10 active:scale-95 flex items-center justify-center transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] font-mono text-[11px]"
+                >
+                  {isPaused ? "▶" : "❚❚"}
+                </button>
                 <button
                   type="button"
                   onClick={goToPrev}
@@ -500,6 +546,7 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
           className="relative w-full cursor-grab active:cursor-grabbing select-none overflow-hidden rounded-2xl"
           style={{ touchAction: "pan-y" }}
@@ -510,9 +557,10 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
               display: "flex",
               gap: `${gap}px`,
               transform: `translate3d(${currentTranslateX}px, 0, 0)`,
-              transition: isTransitioning
-                ? "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)"
-                : "none",
+              transition:
+                isTransitioning && !isReducedMotion
+                  ? "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)"
+                  : "none",
               willChange: "transform",
             }}
           >
@@ -583,8 +631,17 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {/* Client Avatar or Monogram */}
-                        <div className="w-10 h-10 rounded-full bg-white/[0.05] border border-white/12 flex items-center justify-center font-[700] text-[12px] text-[#F4F2ED] shrink-0 group-hover:border-[#FF5108]/40 transition-colors shadow-inner">
-                          {initials}
+                        <div className="w-10 h-10 rounded-full overflow-hidden bg-white/[0.05] border border-white/12 flex items-center justify-center font-[700] text-[12px] text-[#F4F2ED] shrink-0 group-hover:border-[#FF5108]/40 transition-colors shadow-inner">
+                          {item.clientPhoto ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.clientPhoto}
+                              alt={`${item.clientName} portrait`}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            initials
+                          )}
                         </div>
 
                         {/* Client Name & Role */}
@@ -598,11 +655,6 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
                           </span>
                         </div>
                       </div>
-
-                      {/* Demo Badge */}
-                      <span className="text-[9px] font-mono tracking-widest text-[#737680] uppercase px-1.5 py-0.5 border border-white/10 rounded shrink-0">
-                        DEMO
-                      </span>
                     </div>
                   </div>
                 </div>
@@ -623,6 +675,7 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
                 type="button"
                 onClick={() => goToLogicalIndex(i)}
                 aria-label={`Go to slide ${i + 1}`}
+                aria-current={i === activeLogicalIndex ? "true" : undefined}
                 className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] ${
                   i === activeLogicalIndex
                     ? "w-8 bg-[#FF5108]"
@@ -633,7 +686,7 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
           </div>
 
           {/* Autoplay status hint with animated progress bar */}
-          <div className="flex items-center gap-4 text-[11px] sm:text-[12px] text-[#737680] font-mono">
+          <div className="flex items-center gap-4 text-[11px] sm:text-[12px] text-[#8E9098] font-mono">
             {/* Animated progress bar line */}
             <div className="w-20 sm:w-28 h-1 bg-white/10 rounded-full overflow-hidden relative">
               <div
@@ -652,8 +705,8 @@ export default function Testimonials({ testimonials: propTestimonials }: Testimo
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
                   isAutoplayRunning
-                    ? "bg-[#FF5108] shadow-[0_0_8px_rgba(255,81,8,0.8)] animate-pulse"
-                    : "bg-[#737680]"
+                    ? "bg-[#FF5108] shadow-[0_0_8px_rgba(255,81,8,0.8)] animate-pulse motion-reduce:animate-none"
+                    : "bg-[#8E9098]"
                 }`}
                 aria-hidden="true"
               />

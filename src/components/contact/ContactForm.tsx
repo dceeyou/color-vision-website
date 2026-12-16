@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, AlertCircle, ArrowRight, Loader2, Mail, MessageSquare } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, Mail, MessageSquare } from "lucide-react";
 import { ContactFormData } from "@/lib/contact/types";
 
 interface ContactFormProps {
@@ -16,6 +16,7 @@ export default function ContactForm({ data }: ContactFormProps) {
     service: "",
     budget: "",
     details: "",
+    _hp: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -64,6 +65,7 @@ export default function ContactForm({ data }: ContactFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     // Mark all required fields touched
     const allTouched = {
@@ -109,7 +111,7 @@ export default function ContactForm({ data }: ContactFormProps) {
       if (res.ok && resData.success) {
         setSubmitStatus("success");
         setStatusMessage(
-          resData.message || "Thank you. Your inquiry has been received. We will review your project and get back to you soon."
+          resData.message || data.successMessage || "Thank you. Your inquiry has been received. We will review your project and get back to you soon."
         );
       } else if (res.status === 503) {
         // Honest unconfigured backend state per specification
@@ -120,7 +122,7 @@ export default function ContactForm({ data }: ContactFormProps) {
         );
       } else {
         setSubmitStatus("error");
-        setStatusMessage(resData.error || "Something went wrong while submitting your inquiry. Please try again or reach out directly.");
+        setStatusMessage(resData.error || data.errorMessage || "Something went wrong while submitting your inquiry. Please try again or reach out directly.");
       }
     } catch (err) {
       console.error("[ContactForm] Submit error:", err);
@@ -139,6 +141,7 @@ export default function ContactForm({ data }: ContactFormProps) {
       service: "",
       budget: "",
       details: "",
+      _hp: "",
     });
     setTouched({});
     setErrors({});
@@ -160,7 +163,7 @@ export default function ContactForm({ data }: ContactFormProps) {
 
       {/* Success Notification */}
       {submitStatus === "success" && (
-        <div className="p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 mb-8 flex flex-col gap-3">
+        <div role="status" aria-live="polite" className="p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 mb-8 flex flex-col gap-3">
           <div className="flex items-center gap-3 text-emerald-400 font-[700] text-[16px]">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <span>Inquiry Received</span>
@@ -180,7 +183,7 @@ export default function ContactForm({ data }: ContactFormProps) {
 
       {/* Backend Integration Notice (Honest state when email service is unconfigured) */}
       {submitStatus === "unconfigured" && (
-        <div className="p-6 rounded-xl border border-[#FF5108]/30 bg-[#FF5108]/10 mb-8 flex flex-col gap-4">
+        <div role="alert" aria-live="assertive" className="p-6 rounded-xl border border-[#FF5108]/30 bg-[#FF5108]/10 mb-8 flex flex-col gap-4">
           <div className="flex items-start gap-3 text-[#FF5108] font-[700] text-[15px]">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
@@ -219,14 +222,26 @@ export default function ContactForm({ data }: ContactFormProps) {
 
       {/* Submission Error Notification */}
       {submitStatus === "error" && (
-        <div className="p-5 rounded-xl border border-red-500/30 bg-red-500/10 mb-8 flex items-start gap-3 text-red-300 text-[14px]">
+        <div role="alert" aria-live="assertive" className="p-5 rounded-xl border border-red-500/30 bg-red-500/10 mb-8 flex items-start gap-3 text-red-300 text-[14px]">
           <AlertCircle className="w-5 h-5 shrink-0 text-red-400 mt-0.5" />
           <p>{statusMessage}</p>
         </div>
       )}
 
-      {/* The Form */}
+      {/* The Form (hidden once successfully submitted until user requests another inquiry) */}
+      {submitStatus !== "success" && (
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Anti-spam honeypot */}
+        <div className="hidden" aria-hidden="true">
+          <input
+            type="text"
+            name="_hp"
+            value={formData._hp}
+            onChange={(e) => setFormData((prev) => ({ ...prev, _hp: e.target.value }))}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Full Name Field */}
           <div>
@@ -234,7 +249,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               htmlFor="field-name"
               className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
             >
-              Full Name <span className="text-[#FF5108]">*</span>
+              {data.nameLabel || "Full Name"} <span className="text-[#FF5108]">*</span>
             </label>
             <input
               type="text"
@@ -244,7 +259,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               onChange={(e) => handleChange("name", e.target.value)}
               onBlur={() => handleBlur("name")}
               placeholder="e.g. Alex Morgan"
-              className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#737680] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] ${
+              className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#8E9098] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] ${
                 touched.name && errors.name
                   ? "border-red-500/70 bg-red-500/[0.02]"
                   : "border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108]"
@@ -253,7 +268,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               aria-describedby={touched.name && errors.name ? "error-name" : undefined}
             />
             {touched.name && errors.name && (
-              <p id="error-name" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
+              <p id="error-name" role="alert" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>{errors.name}</span>
               </p>
@@ -266,17 +281,18 @@ export default function ContactForm({ data }: ContactFormProps) {
               htmlFor="field-email"
               className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
             >
-              Email Address <span className="text-[#FF5108]">*</span>
+              {data.emailLabel || "Email Address"} <span className="text-[#FF5108]">*</span>
             </label>
             <input
               type="email"
               id="field-email"
               name="email"
+              maxLength={120}
               value={formData.email}
               onChange={(e) => handleChange("email", e.target.value)}
               onBlur={() => handleBlur("email")}
               placeholder="e.g. alex@company.com"
-              className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#737680] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] ${
+              className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#8E9098] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] ${
                 touched.email && errors.email
                   ? "border-red-500/70 bg-red-500/[0.02]"
                   : "border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108]"
@@ -285,7 +301,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               aria-describedby={touched.email && errors.email ? "error-email" : undefined}
             />
             {touched.email && errors.email && (
-              <p id="error-email" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
+              <p id="error-email" role="alert" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>{errors.email}</span>
               </p>
@@ -300,16 +316,20 @@ export default function ContactForm({ data }: ContactFormProps) {
               htmlFor="field-company"
               className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
             >
-              Company / Business <span className="text-[#737680] font-[400] text-[11px] font-mono">(Optional)</span>
+              {data.companyLabel || "Company / Business"}{" "}
+              {!/\(optional\)/i.test(data.companyLabel || "") && (
+                <span className="text-[#8E9098] font-[400] text-[11px] font-mono">(Optional)</span>
+              )}
             </label>
             <input
               type="text"
               id="field-company"
               name="company"
+              maxLength={150}
               value={formData.company}
               onChange={(e) => handleChange("company", e.target.value)}
               placeholder="e.g. Studio, Brand, or Startup"
-              className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108] text-[#F4F2ED] placeholder:text-[#737680] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
+              className="w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108] text-[#F4F2ED] placeholder:text-[#8E9098] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
             />
           </div>
 
@@ -319,7 +339,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               htmlFor="field-service"
               className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
             >
-              Service Required <span className="text-[#FF5108]">*</span>
+              {data.serviceLabel || "Service Required"} <span className="text-[#FF5108]">*</span>
             </label>
             <select
               id="field-service"
@@ -335,17 +355,17 @@ export default function ContactForm({ data }: ContactFormProps) {
               aria-invalid={Boolean(touched.service && errors.service)}
               aria-describedby={touched.service && errors.service ? "error-service" : undefined}
             >
-              <option value="" disabled className="text-[#737680]">
+              <option value="" disabled className="text-[#8E9098]">
                 Select a service
               </option>
-              {data.serviceOptions.map((opt) => (
-                <option key={opt} value={opt} className="bg-[#111218] text-[#F4F2ED]">
+              {data.serviceOptions.map((opt, idx) => (
+                <option key={`${opt}-${idx}`} value={opt} className="bg-[#111218] text-[#F4F2ED]">
                   {opt}
                 </option>
               ))}
             </select>
             {touched.service && errors.service && (
-              <p id="error-service" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
+              <p id="error-service" role="alert" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5" />
                 <span>{errors.service}</span>
               </p>
@@ -359,7 +379,10 @@ export default function ContactForm({ data }: ContactFormProps) {
             htmlFor="field-budget"
             className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
           >
-            Estimated Budget <span className="text-[#737680] font-[400] text-[11px] font-mono">(Optional range)</span>
+            {data.budgetLabel || "Estimated Budget"}{" "}
+            {!/\(optional/i.test(data.budgetLabel || "") && (
+              <span className="text-[#8E9098] font-[400] text-[11px] font-mono">(Optional range)</span>
+            )}
           </label>
           <select
             id="field-budget"
@@ -368,7 +391,7 @@ export default function ContactForm({ data }: ContactFormProps) {
             onChange={(e) => handleChange("budget", e.target.value)}
             className="w-full px-4 py-3.5 rounded-xl bg-[#0e0f14] border border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108] text-[#F4F2ED] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] cursor-pointer"
           >
-            <option value="" className="text-[#737680]">
+            <option value="" className="text-[#8E9098]">
               Select budget range (optional)
             </option>
             {data.budgetOptions.map((opt) => (
@@ -385,17 +408,18 @@ export default function ContactForm({ data }: ContactFormProps) {
             htmlFor="field-details"
             className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
           >
-            Project Details <span className="text-[#FF5108]">*</span>
+            {data.detailsLabel || "Project Details"} <span className="text-[#FF5108]">*</span>
           </label>
           <textarea
             id="field-details"
             name="details"
             rows={5}
+            maxLength={5000}
             value={formData.details}
             onChange={(e) => handleChange("details", e.target.value)}
             onBlur={() => handleBlur("details")}
             placeholder="Tell us about the challenge you're facing, the timeline you have in mind, and what you hope to achieve..."
-            className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#737680] text-[15px] leading-relaxed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] resize-y ${
+            className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#8E9098] text-[15px] leading-relaxed transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] resize-y ${
               touched.details && errors.details
                 ? "border-red-500/70 bg-red-500/[0.02]"
                 : "border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108]"
@@ -404,7 +428,7 @@ export default function ContactForm({ data }: ContactFormProps) {
             aria-describedby={touched.details && errors.details ? "error-details" : undefined}
           />
           {touched.details && errors.details && (
-            <p id="error-details" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
+            <p id="error-details" role="alert" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5" />
               <span>{errors.details}</span>
             </p>
@@ -425,7 +449,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               </>
             ) : (
               <>
-                <span>SEND PROJECT INQUIRY</span>
+                <span>{data.submitButtonLabel || "SEND PROJECT INQUIRY"}</span>
                 <span className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">
                   →
                 </span>
@@ -434,6 +458,7 @@ export default function ContactForm({ data }: ContactFormProps) {
           </button>
         </div>
       </form>
+      )}
     </div>
   );
 }

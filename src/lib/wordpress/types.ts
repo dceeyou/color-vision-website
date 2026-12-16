@@ -1,8 +1,12 @@
+import type { HighlightStyleOption } from "@/lib/types/highlightedHeading";
+
 export interface SiteSettings {
   brandName: string;
   tagline: string;
+  logoUrl?: string;
   email: string;
   phone?: string;
+  whatsappUrl?: string;
   location: string;
   footerDescription: string;
   socialLinks: {
@@ -27,6 +31,12 @@ export interface HeroContent {
   headingLine1?: string;
   headingLine2?: string;
   headingHighlight?: string;
+  headingTextBefore?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
 }
 
 export interface Stat {
@@ -43,6 +53,7 @@ export interface Service {
   longDescription: string;
   category: string;
   slug: string;
+  deliverables?: string[];
 }
 
 export type ProjectAvailabilityStatus = "COMING_SOON";
@@ -76,11 +87,18 @@ export interface ProcessStep {
 export interface AboutContent {
   eyebrow: string;
   heading: string;
-  highlightedHeading: string;
+  highlightedHeading?: string;
   description: string;
   secondaryDescription: string;
   ctaLabel: string;
   ctaUrl: string;
+  headingTextBefore?: string;
+  highlightedText?: string;
+  headingTextAfter?: string;
+  highlightStyle?: HighlightStyleOption;
+  highlightColor?: string;
+  enableUnderline?: boolean;
+  underlineColor?: string;
 }
 
 export interface Testimonial {
@@ -122,10 +140,12 @@ export interface HomepageSection {
   id: string;
   section: HomepageSectionType;
   isEnabled: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: Record<string, any>;
 }
 
 // Re-export page and component data models for unified Headless CMS access
+export type { HighlightedHeadingData, HighlightedHeadingProps, HighlightStyleOption } from "@/lib/types/highlightedHeading";
 export type { FAQData, FAQItem } from "@/lib/faq/types";
 export type { AboutPageData } from "@/lib/about/types";
 export type { ContactPageData } from "@/lib/contact/types";
