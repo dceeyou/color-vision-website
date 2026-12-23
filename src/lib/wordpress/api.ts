@@ -45,6 +45,41 @@ function safeEndpointLabel(rawUrl: string): string {
   }
 }
 
+function getAuthHeaderValue(rawToken: string | undefined): string | null {
+  const token = rawToken?.trim();
+  if (!token) return null;
+  if (/^(Basic|Bearer)\s+/i.test(token)) {
+    return token;
+  }
+  // Support native WordPress Application Passwords formatted as "username:xxxx xxxx xxxx"
+  if (token.includes(':') && !token.includes('.')) {
+    return `Basic ${Buffer.from(token, 'utf8').toString('base64')}`;
+  }
+  return `Bearer ${token}`;
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&#8211;/g, '–')
+    .replace(/&#8212;/g, '—')
+    .replace(/&#8217;/g, '’');
+}
+
+function normalizeUrlValue(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  if (/^www\./i.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
 /**
  * Universal fetch method for WordPress GraphQL API.
  * Includes graceful error handling if WP is unavailable or mock mode is active.
@@ -66,8 +101,9 @@ export async function fetchWP(
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
-    if (isDraft && process.env.WORDPRESS_AUTH_REFRESH_TOKEN) {
-      headers.Authorization = `Bearer ${process.env.WORDPRESS_AUTH_REFRESH_TOKEN}`;
+    const authHeader = isDraft ? getAuthHeaderValue(process.env.WORDPRESS_AUTH_REFRESH_TOKEN) : null;
+    if (authHeader) {
+      headers.Authorization = authHeader;
     }
 
     const res = await fetch(GRAPHQL_ENDPOINT, {
@@ -135,8 +171,9 @@ export async function fetchWPRest<T>(
     if (!headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }
-    if (isDraft && process.env.WORDPRESS_AUTH_REFRESH_TOKEN) {
-      headers.set('Authorization', `Bearer ${process.env.WORDPRESS_AUTH_REFRESH_TOKEN}`);
+    const authHeader = isDraft ? getAuthHeaderValue(process.env.WORDPRESS_AUTH_REFRESH_TOKEN) : null;
+    if (authHeader) {
+      headers.set('Authorization', authHeader);
     }
 
     const res = await fetch(url, {
@@ -1400,22 +1437,22 @@ export async function getAboutPage(): Promise<AboutPageData> {
 
             result.founder = {
               ...result.founder,
-              eyebrow: attrs.eyebrow || result.founder.eyebrow,
-              headingBefore: attrs.headingBefore || result.founder.headingBefore,
-              headingHighlight: attrs.headingHighlight || result.founder.headingHighlight,
-              name: attrs.name || result.founder.name,
-              role: attrs.role || result.founder.role,
-              location: attrs.location || result.founder.location,
-              bioParagraphs: parsedBio.length > 0 ? parsedBio : result.founder.bioParagraphs,
+              eyebrow: decodeHtmlEntities(attrs.eyebrow || result.founder.eyebrow),
+              headingBefore: decodeHtmlEntities(attrs.headingBefore || result.founder.headingBefore),
+              headingHighlight: decodeHtmlEntities(attrs.headingHighlight || result.founder.headingHighlight),
+              name: decodeHtmlEntities(attrs.name || result.founder.name),
+              role: decodeHtmlEntities(attrs.role || result.founder.role),
+              location: decodeHtmlEntities(attrs.location || result.founder.location),
+              bioParagraphs: parsedBio.length > 0 ? parsedBio.map(decodeHtmlEntities) : result.founder.bioParagraphs,
               imageSrc: attrs.portraitUrl || result.founder.imageSrc,
-              imageAlt: attrs.portraitAlt || result.founder.imageAlt,
-              linkedinUrl: attrs.linkedinUrl || result.founder.linkedinUrl,
-              behanceUrl: attrs.behanceUrl || result.founder.behanceUrl,
-              whatsappUrl: attrs.whatsappUrl || result.founder.whatsappUrl,
-              facebookUrl: attrs.facebookUrl || result.founder.facebookUrl,
-              instagramUrl: attrs.instagramUrl || result.founder.instagramUrl,
-              dribbbleUrl: attrs.dribbbleUrl || result.founder.dribbbleUrl,
-              websiteUrl: attrs.websiteUrl || result.founder.websiteUrl,
+              imageAlt: decodeHtmlEntities(attrs.portraitAlt || result.founder.imageAlt),
+              linkedinUrl: normalizeUrlValue(attrs.linkedinUrl) || result.founder.linkedinUrl,
+              behanceUrl: normalizeUrlValue(attrs.behanceUrl) || result.founder.behanceUrl,
+              whatsappUrl: normalizeUrlValue(attrs.whatsappUrl) || result.founder.whatsappUrl,
+              facebookUrl: normalizeUrlValue(attrs.facebookUrl) || result.founder.facebookUrl,
+              instagramUrl: normalizeUrlValue(attrs.instagramUrl) || result.founder.instagramUrl,
+              dribbbleUrl: normalizeUrlValue(attrs.dribbbleUrl) || result.founder.dribbbleUrl,
+              websiteUrl: normalizeUrlValue(attrs.websiteUrl) || result.founder.websiteUrl,
             };
           } else if (s.slug === 'about-quote') {
             result.founderQuote = {

@@ -137,11 +137,89 @@ if (!is_wp_error($contact_id)) {
     echo "  - Contact Page created (ID: {$contact_id})\n";
 }
 
+// 2.4 Services Hub Page, Privacy Policy & Terms & Conditions
+$services_hub_existing = get_page_by_path('services');
+$services_hub_id = $services_hub_existing ? $services_hub_existing->ID : wp_insert_post([
+    'post_title'   => 'Services',
+    'post_name'    => 'services',
+    'post_status'  => 'publish',
+    'post_type'    => 'page',
+], true);
+
+if (!is_wp_error($services_hub_id)) {
+    update_post_meta($services_hub_id, 'hub_badge', 'WHAT WE DO · STUDIO CAPABILITIES');
+    update_post_meta($services_hub_id, 'hub_h1', 'Two pillars built for');
+    update_post_meta($services_hub_id, 'hub_h1_highlight', 'clarity and impact.');
+    update_post_meta($services_hub_id, 'hub_intro', 'We bring brands and digital experiences to life through thoughtful product design and distinctive visual identities.');
+    update_post_meta($services_hub_id, 'seo_title', 'Design Services — UI/UX & Brand Identity | Color Vision');
+    echo "  - Services Hub Page ready (ID: {$services_hub_id})\n";
+}
+
+$privacy_existing = get_page_by_path('privacy-policy');
+if (!$privacy_existing) {
+    wp_insert_post([
+        'post_title'   => 'Privacy Policy',
+        'post_name'    => 'privacy-policy',
+        'post_content' => 'Privacy Policy managed by Color Vision.',
+        'post_status'  => 'publish',
+        'post_type'    => 'page',
+    ]);
+} else {
+    wp_update_post([
+        'ID'           => $privacy_existing->ID,
+        'post_content' => 'Privacy Policy managed by Color Vision.',
+        'post_status'  => 'publish',
+    ]);
+}
+
+$terms_existing = get_page_by_path('terms-and-conditions');
+if (!$terms_existing) {
+    wp_insert_post([
+        'post_title'   => 'Terms & Conditions',
+        'post_name'    => 'terms-and-conditions',
+        'post_content' => 'Terms & Conditions managed by Color Vision.',
+        'post_status'  => 'publish',
+        'post_type'    => 'page',
+    ]);
+}
+
 // -----------------------------------------------------------------------------
-// 3. SERVICES (`services`)
+// 3. SERVICES (`services`) — Core Pillars & Capabilities
 // -----------------------------------------------------------------------------
 echo "3. Seeding Studio Services...\n";
 $services_data = [
+    [
+        'title' => 'UI/UX & Digital Product Design',
+        'slug'  => 'ui-ux-product-design',
+        'num'   => '01',
+        'desc'  => 'We design intuitive digital experiences for web and mobile, combining user understanding, thoughtful interactions and purposeful product thinking.',
+        'cat'   => 'Digital',
+        'order' => 1,
+        'pillar' => [
+            'badge' => 'CORE SPECIALIZATION · 01',
+            'h1' => 'Digital Experiences',
+            'h1Highlight' => 'Designed Around People.',
+            'h1Sub' => 'We design intuitive web and mobile experiences that bring clarity to complex ideas and help businesses create better digital products.',
+            'metaTitle' => 'UI/UX & Digital Product Design Studio — Color Vision',
+            'metaDescription' => 'Digital product design, startup MVP design, and UI/UX design for web and mobile across AgriTech, EdTech, FinTech, HealthTech, E-commerce, and enterprise platforms.',
+        ],
+    ],
+    [
+        'title' => 'Brand Identity & Visual Communication',
+        'slug'  => 'brand-identity-visual-communication',
+        'num'   => '02',
+        'desc'  => 'We build distinctive brand identities and meaningful visual communication that help businesses connect with their audiences consistently.',
+        'cat'   => 'Branding',
+        'order' => 2,
+        'pillar' => [
+            'badge' => 'CORE SPECIALIZATION · 02',
+            'h1' => 'Brand Systems',
+            'h1Highlight' => 'Built For Recognition.',
+            'h1Sub' => 'Distinctive logos, cohesive visual identity systems, product packaging, and visual communication designed to last.',
+            'metaTitle' => 'Logo & Brand Identity Design Studio — Color Vision',
+            'metaDescription' => 'Logo design, brand identity systems, brand guidelines, packaging design, and visual communication by Color Vision.',
+        ],
+    ],
     [
         'title' => 'Brand Identity',
         'slug'  => 'brand-identity',
@@ -206,6 +284,11 @@ foreach ($services_data as $s) {
         update_field('long_description', $s['desc'], $post_id);
         update_field('category', $s['cat'], $post_id);
         update_field('is_featured', 1, $post_id);
+        if (!empty($s['pillar']) && is_array($s['pillar'])) {
+            foreach ($s['pillar'] as $pkey => $pval) {
+                update_post_meta($post_id, $pkey, $pval);
+            }
+        }
         echo "  - Service: {$s['title']} (ID: {$post_id})\n";
     }
 }
@@ -322,10 +405,11 @@ $testimonials_data = [
     ],
 ];
 
+// Seed placeholder testimonials strictly as DRAFTS so synthetic reviews never appear publicly
 foreach ($testimonials_data as $i => $t) {
     $post_id = wp_insert_post([
         'post_title'   => $t['client'],
-        'post_status'  => 'publish',
+        'post_status'  => 'draft',
         'post_type'    => 'testimonials',
         'menu_order'   => $i + 1,
     ]);
@@ -428,6 +512,7 @@ $elegant_ai_id = wp_insert_post([
 ]);
 
 if (!is_wp_error($elegant_ai_id)) {
+    wp_set_object_terms($elegant_ai_id, ['UI/UX', 'Digital'], 'project_category');
     update_field('subtitle', 'A clearer digital experience for AI-powered technology', $elegant_ai_id);
     update_field('short_description', 'A clearer digital experience for AI-powered technology, making complex capabilities easier to understand and use.', $elegant_ai_id);
     update_field('full_description', 'A clearer digital experience for AI-powered technology, making complex capabilities easier to understand and use.', $elegant_ai_id);
@@ -462,6 +547,7 @@ $vsp_id = wp_insert_post([
 ]);
 
 if (!is_wp_error($vsp_id)) {
+    wp_set_object_terms($vsp_id, ['UI/UX', 'Digital'], 'project_category');
     update_field('subtitle', 'A connected product experience for fleet servicing', $vsp_id);
     update_field('short_description', 'A connected product experience designed to simplify vehicle servicing workflows and everyday operations.', $vsp_id);
     update_field('full_description', 'A connected product experience designed to simplify vehicle servicing workflows and everyday operations.', $vsp_id);
@@ -484,6 +570,7 @@ $cr_id = wp_insert_post([
     'menu_order'   => 3,
 ]);
 if (!is_wp_error($cr_id)) {
+    wp_set_object_terms($cr_id, ['Branding', 'Graphic Design'], 'project_category');
     update_field('short_description', 'A distinctive identity translating the energy of cricket culture into a bold and memorable brand.', $cr_id);
     update_field('client', 'CR Hospitality', $cr_id);
     update_field('industry', 'Hospitality & Entertainment', $cr_id);
@@ -503,6 +590,7 @@ $goodly_id = wp_insert_post([
     'menu_order'   => 4,
 ]);
 if (!is_wp_error($goodly_id)) {
+    wp_set_object_terms($goodly_id, ['Branding', 'Graphic Design'], 'project_category');
     update_field('short_description', 'A fresh visual identity for a healthy snack brand, balancing an approachable personality with contemporary packaging design.', $goodly_id);
     update_field('client', 'Goodly Organics', $goodly_id);
     update_field('industry', 'Consumer Goods', $goodly_id);
@@ -522,6 +610,7 @@ $kevi_id = wp_insert_post([
     'menu_order'   => 5,
 ]);
 if (!is_wp_error($kevi_id)) {
+    wp_set_object_terms($kevi_id, ['UI/UX', 'Digital'], 'project_category');
     update_field('short_description', 'A thoughtful mobile experience designed around pregnancy tracking and everyday personal care.', $kevi_id);
     update_field('client', 'Kevi Healthcare', $kevi_id);
     update_field('industry', 'Digital Healthcare', $kevi_id);
@@ -541,6 +630,7 @@ $baps_id = wp_insert_post([
     'menu_order'   => 6,
 ]);
 if (!is_wp_error($baps_id)) {
+    wp_set_object_terms($baps_id, ['Branding', 'Digital', 'Graphic Design'], 'project_category');
     update_field('short_description', 'A cohesive visual identity and digital presentation designed to establish a consistent brand experience.', $baps_id);
     update_field('client', 'BAPS Group', $baps_id);
     update_field('industry', 'Corporate & Industrial', $baps_id);

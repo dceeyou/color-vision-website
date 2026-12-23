@@ -59,6 +59,11 @@ function color_vision_dispatch_revalidation($post) {
     } elseif ($post_type === 'page') {
         $target_path = $slug === 'home' ? '/' : "/{$slug}";
         $paths[] = $target_path;
+        if ($slug === 'services') {
+            $paths[] = '/services/ui-ux-product-design';
+            $paths[] = '/services/brand-identity-visual-communication';
+            $tags[] = 'services-hub';
+        }
         $tags[] = $slug;
     }
 

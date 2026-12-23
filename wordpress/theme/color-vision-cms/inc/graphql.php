@@ -19,8 +19,10 @@ add_action('graphql_register_types', function () {
         'fields'      => [
             'brandName'         => ['type' => 'String'],
             'tagline'           => ['type' => 'String'],
+            'logoUrl'           => ['type' => 'String'],
             'email'             => ['type' => 'String'],
             'phone'             => ['type' => 'String'],
+            'whatsappUrl'       => ['type' => 'String'],
             'location'          => ['type' => 'String'],
             'footerDescription' => ['type' => 'String'],
             'footerStatement'   => ['type' => 'String'],
@@ -40,8 +42,10 @@ add_action('graphql_register_types', function () {
             return [
                 'brandName'         => get_option('cv_brand_name', 'Color Vision'),
                 'tagline'           => get_option('cv_tagline', 'Design That Matters.'),
+                'logoUrl'           => get_option('cv_logo_url', '/logo.png'),
                 'email'             => get_option('cv_email', 'info@colorvision.lk'),
                 'phone'             => get_option('cv_phone', '+94 76 142 8445'),
+                'whatsappUrl'       => get_option('cv_whatsapp_url', 'https://wa.me/94761428445'),
                 'location'          => get_option('cv_location', 'Colombo, Sri Lanka'),
                 'footerDescription' => get_option('cv_footer_description', 'Creative design team based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.'),
                 'footerStatement'   => get_option('cv_footer_statement', 'Ideas, made clear.'),
@@ -216,13 +220,21 @@ add_action('graphql_register_types', function () {
             'badge'                  => ['type' => 'String'],
             'h1'                     => ['type' => 'String'],
             'h1Highlight'            => ['type' => 'String'],
+            'h1highlight'            => ['type' => 'String'],
             'h1Sub'                  => ['type' => 'String'],
+            'h1sub'                  => ['type' => 'String'],
             'metaTitle'              => ['type' => 'String'],
+            'metatitle'              => ['type' => 'String'],
             'metaDescription'        => ['type' => 'String'],
+            'metadescription'        => ['type' => 'String'],
             'introParagraph'         => ['type' => 'String'],
+            'introparagraph'         => ['type' => 'String'],
             'supportingParagraph'    => ['type' => 'String'],
+            'supportingparagraph'    => ['type' => 'String'],
             'differentiationHeading' => ['type' => 'String'],
+            'differentiationheading' => ['type' => 'String'],
             'differentiationBody'    => ['type' => 'String'],
+            'differentiationbody'    => ['type' => 'String'],
         ],
     ]);
 
@@ -231,17 +243,34 @@ add_action('graphql_register_types', function () {
         'description' => 'ACF postmeta fields for Service Pillar',
         'resolve'     => function ($root) {
             $post_id = $root->ID;
+            $h1Highlight = get_post_meta($post_id, 'h1Highlight', true) ?: '';
+            $h1Sub = get_post_meta($post_id, 'h1Sub', true) ?: '';
+            $metaTitle = get_post_meta($post_id, 'metaTitle', true) ?: '';
+            $metaDescription = get_post_meta($post_id, 'metaDescription', true) ?: '';
+            $introParagraph = get_post_meta($post_id, 'introParagraph', true) ?: '';
+            $supportingParagraph = get_post_meta($post_id, 'supportingParagraph', true) ?: '';
+            $diffHeading = get_post_meta($post_id, 'differentiationHeading', true) ?: '';
+            $diffBody = get_post_meta($post_id, 'differentiationBody', true) ?: '';
+
             return [
                 'badge'                  => get_post_meta($post_id, 'badge', true) ?: '',
                 'h1'                     => get_post_meta($post_id, 'h1', true) ?: '',
-                'h1Highlight'            => get_post_meta($post_id, 'h1Highlight', true) ?: '',
-                'h1Sub'                  => get_post_meta($post_id, 'h1Sub', true) ?: '',
-                'metaTitle'              => get_post_meta($post_id, 'metaTitle', true) ?: '',
-                'metaDescription'        => get_post_meta($post_id, 'metaDescription', true) ?: '',
-                'introParagraph'         => get_post_meta($post_id, 'introParagraph', true) ?: '',
-                'supportingParagraph'    => get_post_meta($post_id, 'supportingParagraph', true) ?: '',
-                'differentiationHeading' => get_post_meta($post_id, 'differentiationHeading', true) ?: '',
-                'differentiationBody'    => get_post_meta($post_id, 'differentiationBody', true) ?: '',
+                'h1Highlight'            => $h1Highlight,
+                'h1highlight'            => $h1Highlight,
+                'h1Sub'                  => $h1Sub,
+                'h1sub'                  => $h1Sub,
+                'metaTitle'              => $metaTitle,
+                'metatitle'              => $metaTitle,
+                'metaDescription'        => $metaDescription,
+                'metadescription'        => $metaDescription,
+                'introParagraph'         => $introParagraph,
+                'introparagraph'         => $introParagraph,
+                'supportingParagraph'    => $supportingParagraph,
+                'supportingparagraph'    => $supportingParagraph,
+                'differentiationHeading' => $diffHeading,
+                'differentiationheading' => $diffHeading,
+                'differentiationBody'    => $diffBody,
+                'differentiationbody'    => $diffBody,
             ];
         },
     ]);
