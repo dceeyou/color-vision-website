@@ -80,6 +80,36 @@ function normalizeUrlValue(raw?: string): string {
   return trimmed;
 }
 
+type AcfImageField =
+  | {
+      node?: { sourceUrl?: string | null; altText?: string | null } | null;
+      sourceUrl?: string | null;
+      altText?: string | null;
+    }
+  | null
+  | undefined;
+
+function unwrapAcfImage(image: AcfImageField): { sourceUrl: string; altText: string } | null {
+  const media = image?.node ?? image;
+  const sourceUrl = media?.sourceUrl?.trim();
+  if (!sourceUrl) return null;
+  return {
+    sourceUrl,
+    altText: media?.altText?.trim() || '',
+  };
+}
+
+function normalizeScalarValue(raw: string | string[] | null | undefined, fallback: string = ''): string {
+  if (Array.isArray(raw)) {
+    const first = raw.find((item) => typeof item === 'string' && item.trim().length > 0);
+    return first ? first.trim() : fallback;
+  }
+  if (typeof raw === 'string' && raw.trim().length > 0) {
+    return raw.trim();
+  }
+  return fallback;
+}
+
 /**
  * Universal fetch method for WordPress GraphQL API.
  * Includes graceful error handling if WP is unavailable or mock mode is active.
@@ -413,7 +443,7 @@ export async function getServices(): Promise<Service[]> {
           serviceNumber?: string;
           shortDescription?: string;
           longDescription?: string;
-          category?: string;
+          category?: string | string[];
           isFeatured?: boolean;
         };
       };
@@ -426,7 +456,7 @@ export async function getServices(): Promise<Service[]> {
         name: node.title,
         shortDescription: sf.shortDescription || "",
         longDescription: sf.longDescription || sf.shortDescription || "",
-        category: sf.category || "Design",
+        category: normalizeScalarValue(sf.category, "Design"),
         slug: node.slug || node.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
       };
     });
@@ -513,12 +543,16 @@ export async function getProjects(): Promise<Project[]> {
               toolsUsed
               liveUrl
               heroImage {
-                sourceUrl
-                altText
+                node {
+                  sourceUrl
+                  altText
+                }
               }
               thumbnailImage {
-                sourceUrl
-                altText
+                node {
+                  sourceUrl
+                  altText
+                }
               }
             }
             projectCategories {
@@ -549,13 +583,13 @@ export async function getProjects(): Promise<Project[]> {
           industry?: string;
           year?: string;
           duration?: string;
-          projectStatus?: string;
+          projectStatus?: string | string[];
           featuredProject?: boolean;
           servicesProvided?: string;
           toolsUsed?: string;
           liveUrl?: string;
-          heroImage?: { sourceUrl?: string; altText?: string };
-          thumbnailImage?: { sourceUrl?: string; altText?: string };
+          heroImage?: AcfImageField;
+          thumbnailImage?: AcfImageField;
         };
         projectCategories?: {
           edges?: Array<{ node: { name: string; slug: string } }>;
@@ -571,8 +605,10 @@ export async function getProjects(): Promise<Project[]> {
       const servicesUsed = pf.servicesProvided
         ? pf.servicesProvided.split(',').map((s) => s.trim()).filter(Boolean)
         : [];
-      const isComingSoon = pf.projectStatus === "COMING_SOON";
-      const featuredImg = pf.thumbnailImage?.sourceUrl || pf.heroImage?.sourceUrl || null;
+      const isComingSoon = normalizeScalarValue(pf.projectStatus) === "COMING_SOON";
+      const thumbImg = unwrapAcfImage(pf.thumbnailImage);
+      const heroImg = unwrapAcfImage(pf.heroImage);
+      const featuredImg = thumbImg?.sourceUrl || heroImg?.sourceUrl || null;
 
       return {
         id: n.slug || n.id,
@@ -812,7 +848,9 @@ export async function getTestimonials(): Promise<Testimonial[]> {
               serviceCategory
               projectReference
               companyLogo {
-                sourceUrl
+                node {
+                  sourceUrl
+                }
               }
             }
           }
@@ -833,7 +871,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
           quote?: string;
           serviceCategory?: string;
           projectReference?: string;
-          companyLogo?: { sourceUrl?: string };
+          companyLogo?: AcfImageField;
         };
       };
     }, index: number) => {
@@ -846,7 +884,7 @@ export async function getTestimonials(): Promise<Testimonial[]> {
         companyName: tf.companyName || "Organization",
         testimonial: tf.quote || "",
         clientPhoto: n.featuredImage?.node?.sourceUrl || null,
-        companyLogo: tf.companyLogo?.sourceUrl || null,
+        companyLogo: unwrapAcfImage(tf.companyLogo)?.sourceUrl || null,
         projectReference: tf.projectReference || undefined,
         serviceCategory: tf.serviceCategory || undefined
       };
@@ -1003,12 +1041,16 @@ export async function getCaseStudyBySlug(slug: string, isDraft: boolean = false)
           teamCredits
           liveUrl
           heroImage {
-            sourceUrl
-            altText
+            node {
+              sourceUrl
+              altText
+            }
           }
           thumbnailImage {
-            sourceUrl
-            altText
+            node {
+              sourceUrl
+              altText
+            }
           }
           seoTitle
           seoDescription
@@ -1030,6 +1072,9 @@ export async function getCaseStudyBySlug(slug: string, isDraft: boolean = false)
 
   if (data?.project) {
     const p = data.project;
+    if (!isDraft && typeof p.status === 'string' && p.status.toLowerCase() !== 'publish') {
+      return null;
+    }
     const pf = p.projectFields || {};
 
     let sections: CaseStudyBlock[] = [];
@@ -1071,23 +1116,25 @@ export async function getCaseStudyBySlug(slug: string, isDraft: boolean = false)
     const categories: string[] = p.projectCategories?.edges?.map((c: { node: { name: string } }) => c.node.name) ||
       (demoCaseStudies[slug]?.categories || [pf.industry || "UI/UX & Branding"]);
 
-    const heroImage = pf.heroImage?.sourceUrl
+    const resolvedHeroImg = unwrapAcfImage(pf.heroImage);
+    const heroImage = resolvedHeroImg
       ? {
-          src: pf.heroImage.sourceUrl,
-          alt: pf.heroImage.altText || `${p.title} Hero presentation`,
+          src: resolvedHeroImg.sourceUrl,
+          alt: resolvedHeroImg.altText || `${p.title} Hero presentation`,
           aspectRatio: "16/9"
         }
       : (demoCaseStudies[slug]?.heroImage || null);
 
-    const thumbnailImage = pf.thumbnailImage?.sourceUrl
+    const resolvedThumbImg = unwrapAcfImage(pf.thumbnailImage);
+    const thumbnailImage = resolvedThumbImg
       ? {
-          src: pf.thumbnailImage.sourceUrl,
-          alt: pf.thumbnailImage.altText || `${p.title} Thumbnail preview`,
+          src: resolvedThumbImg.sourceUrl,
+          alt: resolvedThumbImg.altText || `${p.title} Thumbnail preview`,
           aspectRatio: "4/3"
         }
       : (demoCaseStudies[slug]?.thumbnailImage || null);
 
-    const isComingSoon = pf.projectStatus === "COMING_SOON";
+    const isComingSoon = normalizeScalarValue(pf.projectStatus) === "COMING_SOON";
 
     return {
       id: p.id || slug,
@@ -1222,8 +1269,8 @@ export async function getPublishedCaseStudySlugs(): Promise<string[]> {
 
   if (wpProjects?.projects?.edges) {
     return wpProjects.projects.edges
-      .filter((e: { node: { slug: string; projectFields?: { projectStatus?: string } } }) => {
-        return e.node.projectFields?.projectStatus !== 'COMING_SOON';
+      .filter((e: { node: { slug: string; projectFields?: { projectStatus?: string | string[] } } }) => {
+        return normalizeScalarValue(e.node.projectFields?.projectStatus) !== 'COMING_SOON';
       })
       .map((e: { node: { slug: string } }) => e.node.slug);
   }
@@ -1806,14 +1853,14 @@ export async function getServicePillarPage(slug: string): Promise<ServicePillarD
           servicePillarFields {
             badge
             h1
-            h1highlight
-            h1sub
-            metatitle
-            metadescription
-            introparagraph
-            supportingparagraph
-            differentiationheading
-            differentiationbody
+            h1Highlight
+            h1Sub
+            metaTitle
+            metaDescription
+            introParagraph
+            supportingParagraph
+            differentiationHeading
+            differentiationBody
           }
           serviceSectionsJson
         }
@@ -1829,14 +1876,14 @@ export async function getServicePillarPage(slug: string): Promise<ServicePillarD
         title: s.title || fallback.title,
         badge: spf.badge || fallback.badge,
         h1: spf.h1 || fallback.h1,
-        h1Highlight: spf.h1highlight || spf.h1Highlight || fallback.h1Highlight,
-        h1Sub: spf.h1sub || spf.h1Sub || fallback.h1Sub,
-        metaTitle: spf.metatitle || spf.metaTitle || fallback.metaTitle,
-        metaDescription: spf.metadescription || spf.metaDescription || fallback.metaDescription,
-        introParagraph: spf.introparagraph || spf.introParagraph || fallback.introParagraph,
-        supportingParagraph: spf.supportingparagraph || spf.supportingParagraph || fallback.supportingParagraph,
-        differentiationHeading: spf.differentiationheading || spf.differentiationHeading || fallback.differentiationHeading,
-        differentiationBody: spf.differentiationbody || spf.differentiationBody || fallback.differentiationBody,
+        h1Highlight: spf.h1Highlight || spf.h1highlight || fallback.h1Highlight,
+        h1Sub: spf.h1Sub || spf.h1sub || fallback.h1Sub,
+        metaTitle: spf.metaTitle || spf.metatitle || fallback.metaTitle,
+        metaDescription: spf.metaDescription || spf.metadescription || fallback.metaDescription,
+        introParagraph: spf.introParagraph || spf.introparagraph || fallback.introParagraph,
+        supportingParagraph: spf.supportingParagraph || spf.supportingparagraph || fallback.supportingParagraph,
+        differentiationHeading: spf.differentiationHeading || spf.differentiationheading || fallback.differentiationHeading,
+        differentiationBody: spf.differentiationBody || spf.differentiationbody || fallback.differentiationBody,
       };
 
       if (s.serviceSectionsJson) {
