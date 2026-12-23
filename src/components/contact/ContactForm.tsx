@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { CheckCircle2, AlertCircle, Loader2, Mail, MessageSquare } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { ContactFormData } from "@/lib/contact/types";
 
 interface ContactFormProps {
@@ -21,8 +21,9 @@ export default function ContactForm({ data }: ContactFormProps) {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const submittingRef = useRef<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error" | "unconfigured">("idle");
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
 
   const validateField = (field: string, value: string): string => {
@@ -65,7 +66,7 @@ export default function ContactForm({ data }: ContactFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (submittingRef.current || isSubmitting) return;
 
     // Mark all required fields touched
     const allTouched = {
@@ -95,6 +96,7 @@ export default function ContactForm({ data }: ContactFormProps) {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setSubmitStatus("idle");
     setStatusMessage("");
@@ -111,24 +113,27 @@ export default function ContactForm({ data }: ContactFormProps) {
       if (res.ok && resData.success) {
         setSubmitStatus("success");
         setStatusMessage(
-          resData.message || data.successMessage || "Thank you. Your inquiry has been received. We will review your project and get back to you soon."
-        );
-      } else if (res.status === 503) {
-        // Honest unconfigured backend state per specification
-        setSubmitStatus("unconfigured");
-        setStatusMessage(
-          resData.error ||
-            "The automated inquiry backend is currently in preview mode. Please reach out to us directly via email or WhatsApp below."
+          resData.message ||
+            data.successMessage ||
+            "Thank you! Your project inquiry has been received. Our team will review your details and get back to you."
         );
       } else {
+        if (resData.fieldErrors && typeof resData.fieldErrors === "object") {
+          setErrors((prev) => ({ ...prev, ...resData.fieldErrors }));
+        }
         setSubmitStatus("error");
-        setStatusMessage(resData.error || data.errorMessage || "Something went wrong while submitting your inquiry. Please try again or reach out directly.");
+        setStatusMessage(
+          resData.error ||
+            data.errorMessage ||
+            "We could not submit your inquiry right now. Please try again in a few moments."
+        );
       }
     } catch (err) {
       console.error("[ContactForm] Submit error:", err);
       setSubmitStatus("error");
-      setStatusMessage("Unable to reach the server. Please check your connection or reach out to info@colorvision.lk.");
+      setStatusMessage("Unable to reach the server. Please check your connection and try again.");
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -178,45 +183,6 @@ export default function ContactForm({ data }: ContactFormProps) {
           >
             Submit another inquiry
           </button>
-        </div>
-      )}
-
-      {/* Backend Integration Notice (Honest state when email service is unconfigured) */}
-      {submitStatus === "unconfigured" && (
-        <div role="alert" aria-live="assertive" className="p-6 rounded-xl border border-[#FF5108]/30 bg-[#FF5108]/10 mb-8 flex flex-col gap-4">
-          <div className="flex items-start gap-3 text-[#FF5108] font-[700] text-[15px]">
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-            <div>
-              <div className="text-[#F4F2ED] font-[700]">Direct Delivery Required</div>
-              <p className="text-[#B2B4BC] text-[13.5px] font-[400] mt-1 leading-relaxed">
-                {statusMessage}
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-[#FF5108]/20 flex flex-wrap gap-3">
-            <a
-              href={`mailto:info@colorvision.lk?subject=${encodeURIComponent(
-                `[Project Inquiry] ${formData.service || "Design Inquiry"} — ${formData.name || "Client"}`
-              )}&body=${encodeURIComponent(
-                `Name: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company || "N/A"}\nService: ${formData.service}\nBudget: ${formData.budget || "N/A"}\n\nProject Details:\n${formData.details}`
-              )}`}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FF5108] text-[#08090D] font-[700] text-[12px] tracking-[0.14em] uppercase hover:bg-white transition-colors"
-            >
-              <Mail className="w-4 h-4" />
-              <span>Email directly to info@colorvision.lk</span>
-            </a>
-
-            <a
-              href="https://wa.me/94761428445"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/20 text-[#F4F2ED] font-[600] text-[12px] tracking-[0.14em] uppercase hover:border-[#FF5108] hover:text-[#FF5108] transition-colors"
-            >
-              <MessageSquare className="w-4 h-4 text-[#25D366]" />
-              <span>Message on WhatsApp</span>
-            </a>
-          </div>
         </div>
       )}
 

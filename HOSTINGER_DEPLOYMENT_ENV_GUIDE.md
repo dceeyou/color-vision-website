@@ -22,10 +22,9 @@ Every variable below was verified directly in `src/` and `next.config.ts`:
 | `WORDPRESS_AUTH_REFRESH_TOKEN` | **Private** (server-only) | `src/lib/wordpress/api.ts` | Optional `Authorization: Bearer <token>` header sent only when Draft Mode preview (`isDraft === true`) is active. | Optional (post-CMS) |
 | `WORDPRESS_PREVIEW_SECRET` | **Private** (server-only) | `src/app/api/draft/route.ts` | Constant-time token checked via `crypto.timingSafeEqual` by `/api/draft`. Must match `COLOR_VISION_PREVIEW_SECRET` in WordPress `wp-config.php`. Returns `401` if unset. | Optional (post-CMS) |
 | `REVALIDATION_SECRET` | **Private** (server-only) | `src/app/api/revalidate/route.ts` | Constant-time token checked via `crypto.timingSafeEqual` by `POST /api/revalidate`. Must match `COLOR_VISION_REVALIDATION_SECRET` in WordPress `wp-config.php`. Returns `401` if unset. | Optional (post-CMS) |
-| `RESEND_API_KEY` | **Private** (server-only) | `src/app/api/contact/route.ts` | Bearer token for `https://api.resend.com/emails` in `POST /api/contact`. Checked before `CONTACT_WEBHOOK_URL`. | Optional (email) |
-| `RESEND_FROM_EMAIL` | **Private** (server-only) | `src/app/api/contact/route.ts` | Sender address passed to Resend (`from`). Defaults to `"Color Vision Inquiries <onboarding@resend.dev>"`, though Resend requires a verified domain sender for production recipients. | Optional (email) |
-| `CONTACT_NOTIFICATION_EMAIL` | **Private** (server-only) | `src/app/api/contact/route.ts` | Destination inbox (`to`) for Resend inquiry emails. Defaults to `info@colorvision.lk`. | Optional (email) |
-| `CONTACT_WEBHOOK_URL` | **Private** (server-only) | `src/app/api/contact/route.ts` | JSON webhook endpoint used if `RESEND_API_KEY` is unset. If both `RESEND_API_KEY` and `CONTACT_WEBHOOK_URL` are unset, `/api/contact` returns HTTP `503` without faking success. | Optional (webhook) |
+| `RESEND_API_KEY` | **Private** (server-only) | `src/lib/email/resendService.ts` | Official Resend SDK key for `POST /api/contact`. | Required for email |
+| `RESEND_FROM_EMAIL` | **Private** (server-only) | `src/lib/email/resendService.ts` | Verified domain sender address passed to Resend (`from`), e.g. `"Color Vision Inquiries <inquiries@colorvision.lk>"`. Sandbox `onboarding@resend.dev` is rejected in production. | Required for email |
+| `CONTACT_NOTIFICATION_EMAIL` | **Private** (server-only) | `src/lib/email/resendService.ts` | Destination business inbox (`to`) receiving inquiry notifications. Defaults to `info@colorvision.lk`. | Recommended |
 | `NEXT_PUBLIC_LAUNCH_DATE` | **Public** (client component) | `src/components/launch/LaunchCountdown.tsx` | Optional ISO-8601 date string for `/launch` countdown. Defaults to `2026-12-01T00:00:00+05:30`. | Optional (`/launch` only) |
 
 ### Variables Seen Elsewhere (Do Not Add to Hostinger Next.js Env)
@@ -45,7 +44,7 @@ Only these variables are active in `.env.production`:
 ### B. Full Production (After WordPress CMS + Domain Cutover)
 - **Required:** `NEXT_PUBLIC_SITE_URL=https://colorvision.lk`, `NEXT_PUBLIC_WORDPRESS_URL=https://cms.colorvision.lk`, `NEXT_PUBLIC_WORDPRESS_MOCK_MODE=false`.
 - **Strongly Recommended for CMS workflow:** `WORDPRESS_PREVIEW_SECRET`, `REVALIDATION_SECRET`, and (if previewing unpublished drafts via authenticated GraphQL/REST) `WORDPRESS_AUTH_REFRESH_TOKEN`.
-- **Required for functional contact form submission:** Either `RESEND_API_KEY` (+ verified `RESEND_FROM_EMAIL`) **or** `CONTACT_WEBHOOK_URL`.
+- **Required for functional contact form submission:** `RESEND_API_KEY`, verified `RESEND_FROM_EMAIL`, and `CONTACT_NOTIFICATION_EMAIL=info@colorvision.lk`.
 
 ---
 
@@ -66,7 +65,6 @@ Do **not** set dummy strings for these variables—keep them unset/blank until r
 | `WORDPRESS_AUTH_REFRESH_TOKEN` | Generate a WordPress Application Password or WPGraphQL JWT token for draft preview authentication (optional if only previewing public/REST). |
 | `RESEND_API_KEY` | Create an API key (`re_...`) in Resend (free tier: 3,000 emails/month, 100/day). |
 | `RESEND_FROM_EMAIL` | Verify `colorvision.lk` DNS records in Resend, then set e.g. `"Color Vision Inquiries <inquiries@colorvision.lk>"`. |
-| `CONTACT_WEBHOOK_URL` | Free Cloudflare Worker, Google Apps Script, or automation webhook URL if using webhook delivery instead of Resend. |
 
 ---
 
@@ -137,21 +135,20 @@ Once WordPress is installed, the custom `color-vision-cms` theme is activated, W
 
 ## 8. Contact Form Email Configuration Requirements
 
-From inspection of `src/app/api/contact/route.ts` and `src/components/contact/ContactForm.tsx`:
+From inspection of `src/app/api/contact/route.ts`, `src/lib/email/resendService.ts`, and `src/components/contact/ContactForm.tsx`:
 
-- **Priority Order:**
-  1. If `RESEND_API_KEY` is set → calls `https://api.resend.com/emails` directly via `fetch` (no paid SDK package needed).
-  2. Else if `CONTACT_WEBHOOK_URL` is set → POSTs the inquiry JSON payload to the configured webhook.
-  3. Else (both unset) → returns HTTP `503` (`configured: false`) and the frontend displays an honest fallback notice instructing the user to email `info@colorvision.lk` directly. **Success is never faked.**
-- **Existing Protections:** Server-side field validation, newline stripping on email subject/header fields, hidden `_hp` honeypot field, and an in-memory per-IP rate limiter (`10` requests per `10` minutes, bounded at `2,000` IP entries).
+- **Delivery Flow (Official Resend SDK):**
+  1. When `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured → sends the formatted HTML + plain-text notification to `CONTACT_NOTIFICATION_EMAIL` (`info@colorvision.lk`) with visitor `Reply-To`, and immediately after acceptance dispatches an automatic confirmation email to the visitor.
+  2. When either `RESEND_API_KEY` or `RESEND_FROM_EMAIL` is unset (or `onboarding@resend.dev` is used in `NODE_ENV=production`) → `POST /api/contact` returns HTTP `503` without spoofing success.
+- **Protections:** Origin & `Sec-Fetch-Site` check, 32 KB max payload limit, server-side validation, HTML escaping & CRLF header sanitization, `_hp` honeypot, persistent `/tmp` file-backed IP + email rate limiting + 5-minute duplicate payload guard, and double-click `useRef` submit lock.
 - **What Remains to Configure Email:**
-  - Verify `colorvision.lk` in Resend (add SPF/DKIM TXT/MX records in Cloudflare) and set `RESEND_API_KEY`, `RESEND_FROM_EMAIL="Color Vision Inquiries <inquiries@colorvision.lk>"`, and `CONTACT_NOTIFICATION_EMAIL=info@colorvision.lk` — **or** configure a free `CONTACT_WEBHOOK_URL` (e.g., Google Apps Script or Cloudflare Worker).
+  - Verify `colorvision.lk` in Resend (add DKIM, SPF, and optional DMARC records in Cloudflare while preserving all existing Zoho MX & SPF mechanisms) and set `RESEND_API_KEY`, `RESEND_FROM_EMAIL="Color Vision Inquiries <inquiries@colorvision.lk>"`, and `CONTACT_NOTIFICATION_EMAIL=info@colorvision.lk` in Hostinger.
 
 ---
 
 ## 9. Security Recommendations
 
-1. **Never expose server secrets with `NEXT_PUBLIC_`:** Keep `RESEND_API_KEY`, `WORDPRESS_PREVIEW_SECRET`, `REVALIDATION_SECRET`, `WORDPRESS_AUTH_REFRESH_TOKEN`, and `CONTACT_WEBHOOK_URL` strictly server-side without the `NEXT_PUBLIC_` prefix. Client component scanning confirmed zero private env vars exist in any `"use client"` file.
+1. **Never expose server secrets with `NEXT_PUBLIC_`:** Keep `RESEND_API_KEY`, `WORDPRESS_PREVIEW_SECRET`, `REVALIDATION_SECRET`, and `WORDPRESS_AUTH_REFRESH_TOKEN` strictly server-side without the `NEXT_PUBLIC_` prefix. Client component scanning confirmed zero private env vars exist in any `"use client"` file.
 2. **Never commit `.env.production` or `.env.local`:** Confirmed both are excluded by `.gitignore` (`.env*` with exception `!.env.example`).
 3. **Preview & Revalidation Safety:** Keep `WORDPRESS_PREVIEW_SECRET` and `REVALIDATION_SECRET` unset in `.env.production` until WordPress is deployed with matching cryptographic secrets (`>=32` chars). When unset, `/api/draft` and `/api/revalidate` reject all requests with `401`.
 4. **Always disable mock mode post-CMS launch:** Never leave `NEXT_PUBLIC_WORDPRESS_MOCK_MODE=true` in live customer-facing production after WordPress is active—only use `true` during this temporary pre-CMS Hostinger preview.
