@@ -20,6 +20,14 @@ export function getOrganizationSchema() {
     "@id": `${SITE_URL}/#organization`,
     name: "Color Vision",
     url: SITE_URL,
+    telephone: "+94 76 142 8445",
+    email: "info@colorvision.lk",
+    sameAs: [
+      "https://instagram.com/colorvision",
+      "https://linkedin.com/company/colorvision",
+      "https://behance.net/colorvision",
+      "https://dribbble.com/colorvision",
+    ],
     logo: {
       "@type": "ImageObject",
       "@id": `${SITE_URL}/#logo`,

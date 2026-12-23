@@ -1,5 +1,50 @@
 import { ServicePillarData, ServicesHubData } from "./types";
 
+export interface HomepageServicePillar {
+  id: string;
+  number: string;
+  specializationLabel: string;
+  title: string;
+  description: string;
+  capabilities: string[];
+  href: string;
+}
+
+export const homepagePillars: HomepageServicePillar[] = [
+  {
+    id: "ui-ux-product-design",
+    number: "01",
+    specializationLabel: "CORE SPECIALIZATION · 01",
+    title: "UI/UX & Digital Product Design",
+    description:
+      "We design intuitive digital experiences for web and mobile, combining user understanding, thoughtful interactions and purposeful product thinking.",
+    capabilities: [
+      "Web UI Design",
+      "Mobile App Design",
+      "UX Research",
+      "Digital Product Design",
+      "Design Systems",
+    ],
+    href: "/services/ui-ux-product-design",
+  },
+  {
+    id: "brand-identity-visual-communication",
+    number: "02",
+    specializationLabel: "CORE SPECIALIZATION · 02",
+    title: "Brand Identity & Visual Communication",
+    description:
+      "We build distinctive brand identities and meaningful visual communication that help businesses connect with their audiences consistently.",
+    capabilities: [
+      "Logo Design",
+      "Brand Identity Systems",
+      "Product Packaging",
+      "Social Media Design",
+      "Graphic Design",
+    ],
+    href: "/services/brand-identity-visual-communication",
+  },
+];
+
 export const uiUxProductDesignData: ServicePillarData = {
   slug: "ui-ux-product-design",
   pillarNumber: "01",

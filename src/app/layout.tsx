@@ -4,6 +4,7 @@ import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import CustomCursor from "@/components/CustomCursor";
 import JsonLd from "@/components/seo/JsonLd";
+import WebMcpTools from "@/components/seo/WebMcpTools";
 import { getOrganizationSchema, getWebSiteSchema } from "@/lib/seo/schema";
 
 const interTight = Inter_Tight({
@@ -71,6 +72,7 @@ export default function RootLayout({
       <body className={`antialiased min-h-screen bg-[#08090D] text-[#F4F2ED] ${interTight.className}`}>
         {/* Sitewide Canonical Structured Data */}
         <JsonLd data={[organizationSchema, websiteSchema]} />
+        <WebMcpTools />
 
         <div className="noise-overlay" />
         <div className="tech-grid" />
