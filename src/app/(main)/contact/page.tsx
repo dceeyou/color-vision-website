@@ -75,7 +75,7 @@ export default async function ContactPage() {
   ]);
 
   return (
-    <main className="relative min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108]/20 selection:text-[#FF5108]">
+    <main id="main-content" className="relative min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108]/20 selection:text-[#FF5108]">
       {/* Route-Specific Structured Data & BreadcrumbList */}
       <JsonLd data={[webpageSchema, breadcrumbSchema]} />
 

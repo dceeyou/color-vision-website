@@ -82,9 +82,15 @@ export default function LegalContentSection({ section }: LegalContentSectionProp
         <div className="mt-8 p-5 sm:p-6 rounded-lg bg-[#111218] border border-white/[0.10] max-w-[760px]">
           <div className="flex items-center gap-2 mb-2">
             <span className="w-2 h-2 rounded-full bg-[#FF5108]" aria-hidden="true" />
-            <h4 className="text-[12px] font-mono uppercase tracking-[0.16em] font-[700] text-[#F4F2ED]">
-              {section.callout.title || "Confirmation Note"}
-            </h4>
+            {section.subsections && section.subsections.length > 0 ? (
+              <h4 className="text-[12px] font-mono uppercase tracking-[0.16em] font-[700] text-[#F4F2ED]">
+                {section.callout.title || "Confirmation Note"}
+              </h4>
+            ) : (
+              <h3 className="text-[12px] font-mono uppercase tracking-[0.16em] font-[700] text-[#F4F2ED]">
+                {section.callout.title || "Confirmation Note"}
+              </h3>
+            )}
           </div>
           <p className="text-[13.5px] sm:text-[14.5px] leading-[1.65] text-[#8E9098] font-[400]">
             {section.callout.text}

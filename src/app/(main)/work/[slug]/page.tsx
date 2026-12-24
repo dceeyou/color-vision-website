@@ -132,18 +132,18 @@ export default async function CaseStudyPage({ params }: PageProps) {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108] selection:text-[#08090D]">
+    <main id="main-content" className="min-h-screen bg-[#08090D] text-[#F4F2ED] selection:bg-[#FF5108] selection:text-[#08090D]">
       <article>
       {/* Route-Specific Structured Data & BreadcrumbList */}
       <JsonLd data={[webpageSchema, breadcrumbSchema]} />
 
       {/* Draft Mode Preview Banner */}
       {draft.isEnabled && (
-        <div className="sticky top-0 z-50 w-full bg-[#FF5108] text-[#08090D] px-4 py-2 text-center text-xs font-[700] uppercase tracking-wider flex items-center justify-center gap-3">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] rounded-full bg-[#FF5108] text-[#08090D] px-5 py-2 text-center text-xs font-[700] uppercase tracking-wider flex items-center justify-center gap-3 shadow-lg">
           <span>WordPress Preview Mode Active (Viewing Draft Content)</span>
           <Link
             href={`/api/disable-draft?redirect=/work/${slug}`}
-            className="underline hover:text-white transition-colors"
+            className="underline hover:text-[#F4F2ED] bg-[#08090D] text-[#FF5108] px-2.5 py-0.5 rounded-full transition-colors"
           >
             Exit Preview
           </Link>

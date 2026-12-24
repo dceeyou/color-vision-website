@@ -47,9 +47,11 @@
     },
     {
       "key": "field_cv_service_icon",
-      "label": "Service Icon / Vector Graphic",
+      "label": "Service Icon / Graphic",
       "name": "service_icon",
       "type": "image",
+      "instructions": "Optional transparent SVG or crisp PNG icon (recommended 128×128px, SVG/PNG).",
+      "mime_types": "svg,png,webp",
       "return_format": "array",
       "preview_size": "thumbnail",
       "library": "all",

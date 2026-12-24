@@ -191,7 +191,7 @@ export default async function ServicePillarPage({ params }: PageProps) {
   };
 
   return (
-    <main className="w-full min-h-screen bg-[#08090D] text-[#F4F2ED]">
+    <main id="main-content" className="w-full min-h-screen bg-[#08090D] text-[#F4F2ED]">
       <JsonLd data={webpageSchema} />
       <JsonLd data={breadcrumbsSchema} />
       <JsonLd data={serviceSchema} />
@@ -205,8 +205,14 @@ export default async function ServicePillarPage({ params }: PageProps) {
         h1Sub={data.h1Sub}
         primaryCtaLabel={data.heroPrimaryCtaLabel}
         primaryCtaUrl="/contact"
-        secondaryCtaLabel={data.heroSecondaryCtaLabel}
-        secondaryCtaUrl="#selected-work"
+        secondaryCtaLabel={
+          selectedWorkProjects.length > 0
+            ? data.heroSecondaryCtaLabel
+            : "Explore Capabilities"
+        }
+        secondaryCtaUrl={
+          selectedWorkProjects.length > 0 ? "#selected-work" : "#capabilities"
+        }
       />
 
       {/* Section 02 — Our Capabilities */}

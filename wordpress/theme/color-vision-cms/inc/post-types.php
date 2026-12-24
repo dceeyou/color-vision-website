@@ -241,8 +241,14 @@ add_action('init', function () {
     ];
 
     foreach ($ai_faqs as $faq) {
-        $existing = get_page_by_title($faq['title'], OBJECT, 'faqs');
-        if (!$existing) {
+        $existing_query = new WP_Query([
+            'post_type'      => 'faqs',
+            'title'          => $faq['title'],
+            'post_status'    => 'any',
+            'posts_per_page' => 1,
+            'fields'         => 'ids',
+        ]);
+        if (!$existing_query->have_posts()) {
             $post_id = wp_insert_post([
                 'post_title'   => $faq['title'],
                 'post_content' => $faq['answer'],

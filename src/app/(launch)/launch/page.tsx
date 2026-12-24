@@ -11,6 +11,10 @@ export default function LaunchPage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     // Cinematic Entrance Sequence
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     
@@ -34,7 +38,9 @@ export default function LaunchPage() {
       .to(".reveal-countdown", { opacity: 1, y: 0, duration: 1 }, 1.8)
       .to(".reveal-contact", { opacity: 1, y: 0, duration: 1 }, 2.0);
 
-    return () => {};
+    return () => {
+      tl.kill();
+    };
   }, []);
 
   return (

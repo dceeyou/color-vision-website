@@ -241,3 +241,31 @@ export async function checkAndRecordSubmission(params: {
   storeLock = nextTask.catch(() => undefined);
   return nextTask;
 }
+
+/**
+ * Release the duplicate-submission fingerprint when email provider delivery fails,
+ * so the visitor can retry immediately without hitting a false 409 duplicate error.
+ */
+export async function releaseSubmissionFingerprint(params: {
+  email: string;
+  service: string;
+  details: string;
+  storePath?: string;
+}): Promise<void> {
+  const storePath = params.storePath || STORE_FILE_PATH;
+  const payloadHash = sha256Short(
+    `inquiry:${params.email.toLowerCase()}|${params.service.toLowerCase()}|${params.details.trim()}`
+  );
+
+  const runRelease = async () => {
+    const store = await readStore(Date.now(), storePath);
+    if (store.fingerprints && payloadHash in store.fingerprints) {
+      delete store.fingerprints[payloadHash];
+      await writeStore(store, storePath);
+    }
+  };
+
+  const nextTask = storeLock.then(runRelease, runRelease);
+  storeLock = nextTask.catch(() => undefined);
+  return nextTask;
+}

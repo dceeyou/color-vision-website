@@ -4,10 +4,10 @@
   "fields": [
     {
       "key": "field_cv_faq_question",
-      "label": "Question",
+      "label": "Question Override",
       "name": "question",
       "type": "text",
-      "instructions": "Leave blank to use the post title as question",
+      "instructions": "Optional override. Leave blank to display the FAQ Post Title directly.",
       "show_in_graphql": 1
     },
     {
@@ -16,15 +16,18 @@
       "name": "answer",
       "type": "textarea",
       "rows": 4,
+      "instructions": "Clear, helpful answer displayed inside the expandable FAQ accordion on the website.",
       "required": 1,
       "show_in_graphql": 1
     },
     {
       "key": "field_cv_faq_order",
-      "label": "Display Sequence Number",
+      "label": "Display Order",
       "name": "display_order",
       "type": "number",
+      "min": 1,
       "default_value": 1,
+      "instructions": "Lower numbers appear first on the homepage FAQ section (1, 2, 3...).",
       "show_in_graphql": 1
     }
   ],

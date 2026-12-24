@@ -23,19 +23,20 @@
   --cv-admin-bg: #F5F6F8;
   --cv-admin-surface: #FFFFFF;
   --cv-admin-text-primary: #20242B;
-  --cv-admin-text-secondary: #737B87;
-  --cv-admin-text-muted: #9299A3;
+  --cv-admin-text-secondary: #4B5563;
+  --cv-admin-text-muted: #5C6470;
   --cv-admin-border: #E5E7EB;
   --cv-admin-border-focus: #FF5108;
-  --cv-admin-accent: #FF5108;
-  --cv-admin-accent-hover: #E04403;
+  --cv-admin-accent: #C2410C;
+  --cv-admin-accent-bright: #FF5108;
+  --cv-admin-accent-hover: #9A3412;
   --cv-admin-accent-bg: #FFF0E9;
   --cv-admin-accent-bg-hover: #FFE2D4;
-  --cv-admin-success: #16A34A;
+  --cv-admin-success: #15803D;
   --cv-admin-success-bg: #ECFDF5;
-  --cv-admin-warning: #D97706;
+  --cv-admin-warning: #B45309;
   --cv-admin-warning-bg: #FFFBEB;
-  --cv-admin-error: #DC2626;
+  --cv-admin-error: #B91C1C;
   --cv-admin-error-bg: #FEF2F2;
   --cv-admin-radius-sm: 4px;
   --cv-admin-radius: 8px;
@@ -196,12 +197,24 @@ body.wp-admin {
   content: "CONTENT";
 }
 
+#adminmenu li.wp-menu-separator.separator-settings::before {
+  content: "WEBSITE SETTINGS";
+}
+
+#adminmenu li.wp-menu-separator.separator-media::before {
+  content: "MEDIA";
+}
+
+#adminmenu li.wp-menu-separator.separator-system::before {
+  content: "SYSTEM";
+}
+
 #adminmenu li.wp-menu-separator.separator-config::before {
-  content: "CONFIGURATION";
+  content: "WEBSITE SETTINGS";
 }
 
 #adminmenu li.wp-menu-separator.separator-admin::before {
-  content: "ADMINISTRATION";
+  content: "SYSTEM";
 }
 
 /* Collapsed Sidebar Adjustments */
@@ -394,9 +407,10 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--cv-admin-accent) !important;
-  box-shadow: 0 0 0 3px rgba(255, 81, 8, 0.12) !important;
-  outline: none !important;
+  border-color: var(--cv-admin-accent-bright) !important;
+  box-shadow: 0 0 0 3px rgba(255, 81, 8, 0.16) !important;
+  outline: 2px solid var(--cv-admin-accent-bright) !important;
+  outline-offset: 1px !important;
 }
 
 /* =============================================================================
@@ -409,7 +423,6 @@ textarea:focus {
   box-shadow: var(--cv-admin-shadow) !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
-  overflow: hidden !important;
 }
 
 .wp-list-table thead th,
@@ -868,7 +881,7 @@ textarea:focus {
   border: 1px solid var(--cv-admin-border);
   border-radius: var(--cv-admin-radius);
   box-shadow: var(--cv-admin-shadow-sm);
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .cv-recent-table {
@@ -940,6 +953,124 @@ textarea:focus {
   color: var(--cv-admin-warning);
 }
 
+.cv-badge-soon {
+  background: var(--cv-admin-accent-bg);
+  color: var(--cv-admin-accent);
+  border: 1px solid rgba(194, 65, 12, 0.2);
+}
+
+.cv-col-right {
+  text-align: right;
+}
+
+.cv-table-empty {
+  text-align: center;
+  color: var(--cv-admin-text-muted);
+  padding: 24px !important;
+}
+
+.cv-text-primary {
+  font-size: 12.5px;
+  color: var(--cv-admin-text-primary);
+}
+
+.cv-list-thumb {
+  width: 56px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--cv-admin-border);
+}
+
+.cv-list-noimg {
+  display: inline-flex;
+  width: 56px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  background: var(--cv-admin-bg);
+  border: 1px dashed var(--cv-admin-border);
+  border-radius: 4px;
+  color: var(--cv-admin-text-muted);
+  font-size: 10px;
+  font-family: monospace;
+}
+
+.cv-notice-info {
+  background: var(--cv-admin-accent-bg);
+  border: 1px solid rgba(194, 65, 12, 0.22);
+  border-left: 4px solid var(--cv-admin-accent);
+  border-radius: var(--cv-admin-radius);
+  padding: 12px 16px;
+  margin: 12px 0 18px 0;
+  color: var(--cv-admin-text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Global Site Settings Page Cards */
+.cv-settings-wrap {
+  max-width: 860px;
+}
+
+.cv-settings-page-header {
+  margin-bottom: 18px;
+}
+
+.cv-settings-page-header h1 {
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+.cv-settings-card {
+  background: var(--cv-admin-surface);
+  border: 1px solid var(--cv-admin-border);
+  border-radius: var(--cv-admin-radius);
+  box-shadow: var(--cv-admin-shadow-sm);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.cv-settings-card-title {
+  margin: 0 0 12px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cv-admin-border);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cv-admin-text-primary);
+}
+
+.cv-media-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cv-settings-submit {
+  margin-top: 8px;
+}
+
+a.cv-stat-box {
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+a.cv-stat-box:hover,
+a.cv-stat-box:focus-visible {
+  border-color: var(--cv-admin-accent-bright);
+  transform: translateY(-1px);
+  outline: 2px solid var(--cv-admin-accent-bright);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 .cv-table-btn {
   display: inline-block;
   padding: 4px 10px;
@@ -983,7 +1114,6 @@ textarea:focus {
   background: var(--cv-admin-surface) !important;
   box-shadow: var(--cv-admin-shadow-sm) !important;
   margin-bottom: 24px !important;
-  overflow: hidden !important;
 }
 
 .edit-post-meta-boxes-area .postbox > .postbox-header,

@@ -76,10 +76,14 @@ export default function ContactInformation({ data }: ContactInformationProps) {
 
         {/* WhatsApp Direct Channel */}
         <a
-          href={data.whatsappUrl}
+          href={
+            data.whatsappUrl && data.whatsappUrl.trim() !== "" && data.whatsappUrl.trim() !== "#"
+              ? data.whatsappUrl
+              : `https://wa.me/${(data.phone || "+94761428445").replace(/[^0-9]/g, "")}`
+          }
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05] hover:border-[#25D366]/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#25D366]"
+          className="group flex items-center justify-between p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05] hover:border-[#25D366]/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
         >
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-10 h-10 rounded-lg bg-[#25D366]/10 border border-[#25D366]/20 flex items-center justify-center text-[#25D366] shrink-0 group-hover:bg-[#25D366] group-hover:text-[#08090D] transition-colors duration-300">

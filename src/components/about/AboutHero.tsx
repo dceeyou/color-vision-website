@@ -168,7 +168,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
             SUPPORTING CONTENT REVEAL (Revealed after typewriter finishes)
             ========================================================================= */}
         <div
-          className={`transition-all duration-700 ease-out ${
+          className={`transition-all duration-700 ease-out motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 ${
             isFinished
               ? "opacity-100 translate-y-0"
               : "opacity-0 translate-y-3 pointer-events-none"

@@ -1,4 +1,5 @@
 (function (wp) {
+  var cvAdminBase = (typeof window !== 'undefined' && window.cvHomeBlocksConfig && window.cvHomeBlocksConfig.adminUrl) || '/wp-admin/';
   var registerBlockType = wp.blocks.registerBlockType;
   var el = wp.element.createElement;
   var useState = wp.element.useState;
@@ -769,7 +770,7 @@
           el('p', { style: { fontSize: '13px', color: '#737B87', margin: '0 0 8px 0' } },
             'This section dynamically loads the published Services records.'
           ),
-          el('a', { href: '/wp-admin/edit.php?post_type=services', style: manageLinkStyle }, 'Manage Services in CMS →')
+          el('a', { href: cvAdminBase + 'edit.php?post_type=services', style: manageLinkStyle }, 'Manage Services in CMS →')
         )
       );
     },
@@ -835,7 +836,7 @@
           el('p', { style: { fontSize: '13px', color: '#737B87', margin: '0 0 8px 0' } },
             'This section dynamically renders projects from your Projects collection. Projects set to "Coming Soon" appear with an editorial blurred lock.'
           ),
-          el('a', { href: '/wp-admin/edit.php?post_type=projects', style: manageLinkStyle }, 'Manage Projects in CMS →')
+          el('a', { href: cvAdminBase + 'edit.php?post_type=projects', style: manageLinkStyle }, 'Manage Projects in CMS →')
         )
       );
     },
@@ -887,7 +888,7 @@
           el('p', { style: { fontSize: '13px', color: '#737B87', margin: '0 0 8px 0' } },
             'Renders the 5 canonical steps (01 DISCOVER, 02 DEFINE, 03 DESIGN, 04 REFINE, 05 DELIVER).'
           ),
-          el('a', { href: '/wp-admin/edit.php?post_type=process_steps', style: manageLinkStyle }, 'Manage Process Steps in CMS →')
+          el('a', { href: cvAdminBase + 'edit.php?post_type=process_steps', style: manageLinkStyle }, 'Manage Process Steps in CMS →')
         )
       );
     },
@@ -1006,7 +1007,7 @@
           el('p', { style: { fontSize: '13px', color: '#737B87', margin: '0 0 8px 0' } },
             'Renders published partner testimonials in an interactive carousel.'
           ),
-          el('a', { href: '/wp-admin/edit.php?post_type=testimonials', style: manageLinkStyle }, 'Manage Testimonials in CMS →')
+          el('a', { href: cvAdminBase + 'edit.php?post_type=testimonials', style: manageLinkStyle }, 'Manage Testimonials in CMS →')
         )
       );
     },
@@ -1058,7 +1059,7 @@
           el('p', { style: { fontSize: '13px', color: '#737B87', margin: '0 0 8px 0' } },
             'Renders published FAQ question & answer items in an expandable accordion.'
           ),
-          el('a', { href: '/wp-admin/edit.php?post_type=faqs', style: manageLinkStyle }, 'Manage FAQs in CMS →')
+          el('a', { href: cvAdminBase + 'edit.php?post_type=faqs', style: manageLinkStyle }, 'Manage FAQs in CMS →')
         )
       );
     },

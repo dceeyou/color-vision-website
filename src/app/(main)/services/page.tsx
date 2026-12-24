@@ -56,7 +56,7 @@ export default async function ServicesPage() {
   ]);
 
   return (
-    <main className="w-full min-h-screen bg-[#08090D]">
+    <main id="main-content" className="w-full min-h-screen bg-[#08090D]">
       <JsonLd data={webpageSchema} />
       <JsonLd data={breadcrumbsSchema} />
       <ServicesHubOverview data={data} />

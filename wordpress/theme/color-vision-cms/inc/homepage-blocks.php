@@ -41,6 +41,9 @@ add_action('enqueue_block_editor_assets', function () {
             filemtime($script_path),
             true
         );
+        wp_localize_script('color-vision-homepage-blocks', 'cvHomeBlocksConfig', [
+            'adminUrl' => trailingslashit(admin_url()),
+        ]);
     }
 });
 

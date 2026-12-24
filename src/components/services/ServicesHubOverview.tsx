@@ -19,47 +19,47 @@ export default function ServicesHubOverview({ data }: ServicesHubOverviewProps) 
   return (
     <div className="w-full bg-[#08090D] text-[#F4F2ED]">
       {/* 1. Hero Section */}
-      <section className="relative w-full pt-32 sm:pt-40 md:pt-48 pb-16 sm:pb-24 border-b border-white/[0.08] overflow-hidden">
+      <section className="relative w-full pt-24 sm:pt-40 md:pt-48 pb-20 sm:pb-24 border-b border-white/[0.08] overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:48px_48px] pointer-events-none" />
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-[#FF5108]/[0.05] blur-[140px] rounded-full pointer-events-none" />
 
         <div className="relative w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8 z-10">
-          <div className="flex items-center gap-2 mb-6">
+          <div className="flex items-center gap-2 mb-4 sm:mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108] shadow-[0_0_8px_rgba(255,81,8,0.7)]" />
             <p className="font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.2em] text-[#FF5108]">
               {data.badge}
             </p>
           </div>
 
-          <h1 className="text-[38px] sm:text-[54px] md:text-[70px] lg:text-[84px] font-[800] tracking-[-0.035em] leading-[1.05] mb-6 sm:mb-8 max-w-5xl">
+          <h1 className="text-[34px] sm:text-[54px] md:text-[70px] lg:text-[84px] font-[800] tracking-[-0.035em] leading-[1.05] mb-4 sm:mb-8 max-w-5xl">
             <span className="text-[#F4F2ED] block">{data.h1}</span>
             <span className="font-serif italic font-normal text-[#FF5108] block mt-1 sm:mt-2">
               {data.h1Highlight}
             </span>
           </h1>
 
-          <p className="text-[18px] sm:text-[20px] md:text-[22px] text-[#A6A9B2] leading-[1.65] font-[400] max-w-3xl mb-6">
+          <p className="text-[16px] sm:text-[20px] md:text-[22px] text-[#A6A9B2] leading-[1.6] sm:leading-[1.65] font-[400] max-w-3xl mb-4 sm:mb-6">
             {data.intro}
           </p>
-          <p className="text-[15px] sm:text-[16px] text-[#8E9098] leading-[1.7] max-w-2xl mb-10">
+          <p className="text-[14px] sm:text-[16px] text-[#8E9098] leading-[1.65] sm:leading-[1.7] max-w-2xl mb-7 sm:mb-10">
             {data.supporting}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#FF5108] text-[#08090D] font-[700] text-[14px] uppercase tracking-[0.1em] transition-all duration-300 hover:bg-[#ff6726] hover:shadow-[0_0_24px_rgba(255,81,8,0.35)]"
+              className="inline-flex items-center justify-center gap-2 px-5 sm:px-8 py-3.5 sm:py-4 rounded-full bg-[#FF5108] text-[#08090D] font-[700] text-[12.5px] sm:text-[14px] uppercase tracking-[0.08em] sm:tracking-[0.1em] transition-all duration-300 hover:bg-[#ff6726] hover:shadow-[0_0_24px_rgba(255,81,8,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span>Discuss Your Project</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
             </Link>
 
             <Link
               href="#pillars"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/[0.04] border border-white/[0.12] text-[#F4F2ED] font-[600] text-[14px] uppercase tracking-[0.1em] transition-all duration-300 hover:bg-white/[0.08]"
+              className="inline-flex items-center justify-center gap-2 px-5 sm:px-8 py-3.5 sm:py-4 rounded-full bg-white/[0.04] border border-white/[0.12] text-[#F4F2ED] font-[600] text-[12.5px] sm:text-[14px] uppercase tracking-[0.08em] sm:tracking-[0.1em] transition-all duration-300 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
             >
               <span>Explore Specializations</span>
-              <span>↓</span>
+              <span aria-hidden="true">↓</span>
             </Link>
           </div>
         </div>
@@ -275,6 +275,7 @@ export default function ServicesHubOverview({ data }: ServicesHubOverviewProps) 
                   }`}
                 >
                   <button
+                    id={`services-hub-faq-btn-${idx}`}
                     type="button"
                     onClick={() => toggleFaq(idx)}
                     aria-expanded={isOpen}
@@ -285,7 +286,7 @@ export default function ServicesHubOverview({ data }: ServicesHubOverviewProps) 
                       {faq.question}
                     </span>
                     <div
-                      className={`w-8 h-8 rounded-full border border-white/10 flex items-center justify-center shrink-0 transition-transform duration-300 ${
+                      className={`w-8 h-8 rounded-full border border-white/10 flex items-center justify-center shrink-0 transition-transform duration-300 motion-reduce:transition-none ${
                         isOpen ? "rotate-180 bg-[#FF5108] text-[#08090D] border-[#FF5108]" : "text-[#8E9098]"
                       }`}
                     >
@@ -294,7 +295,12 @@ export default function ServicesHubOverview({ data }: ServicesHubOverviewProps) 
                   </button>
 
                   {isOpen && (
-                    <div id={`services-hub-faq-${idx}`} className="px-6 pb-6 sm:px-7 sm:pb-7 pt-0 text-[#A6A9B2] text-[15px] sm:text-[16px] leading-[1.7] border-t border-white/[0.04]">
+                    <div
+                      id={`services-hub-faq-${idx}`}
+                      role="region"
+                      aria-labelledby={`services-hub-faq-btn-${idx}`}
+                      className="px-6 pb-6 sm:px-7 sm:pb-7 pt-0 text-[#A6A9B2] text-[15px] sm:text-[16px] leading-[1.7] border-t border-white/[0.04]"
+                    >
                       <div className="pt-4">{faq.answer}</div>
                     </div>
                   )}

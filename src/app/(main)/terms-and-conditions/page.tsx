@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getLegalPage } from "@/lib/wordpress/api";
+import { getLegalPage, getSiteSettings } from "@/lib/wordpress/api";
 import LegalPageHeader from "@/components/legal/LegalPageHeader";
 import LegalTableOfContents from "@/components/legal/LegalTableOfContents";
 import LegalContentSection from "@/components/legal/LegalContentSection";
@@ -41,7 +41,10 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsAndConditionsPage() {
-  const termsAndConditionsData = await getLegalPage("terms-and-conditions");
+  const [termsAndConditionsData, siteSettings] = await Promise.all([
+    getLegalPage("terms-and-conditions"),
+    getSiteSettings(),
+  ]);
 
   const webpageSchema = getWebPageSchema({
     path: "/terms-and-conditions",
@@ -63,7 +66,7 @@ export default async function TermsAndConditionsPage() {
       {/* Ambient background glow */}
       <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-[radial-gradient(circle_at_50%_0%,rgba(255,81,8,0.06),transparent_70%)]" />
 
-      <main>
+      <main id="main-content">
         {/* Page Header */}
         <LegalPageHeader
           eyebrow={termsAndConditionsData.eyebrow}
@@ -90,9 +93,9 @@ export default async function TermsAndConditionsPage() {
                     <LegalContentSection section={section} />
                     {section.id === "contact" && (
                       <LegalContactCard
-                        email="info@colorvision.lk"
-                        whatsapp="+94 76 142 8445"
-                        location="Colombo, Sri Lanka"
+                        email={siteSettings.email || "info@colorvision.lk"}
+                        whatsapp={siteSettings.phone || "+94 76 142 8445"}
+                        location={siteSettings.location || "Colombo, Sri Lanka"}
                         note="Direct inquiries regarding commercial engagement terms, master service agreements, or copyright licensing."
                       />
                     )}

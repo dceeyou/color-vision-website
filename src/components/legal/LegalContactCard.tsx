@@ -24,9 +24,9 @@ export const LegalContactCard: React.FC<LegalContactCardProps> = ({
       <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#FF5108]/10 blur-3xl pointer-events-none transition-opacity duration-500 group-hover:bg-[#FF5108]/15" />
 
       <div className="relative z-10">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-[#FF5108] mb-2">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#FF5108] mb-2">
           Direct Studio Inquiries
-        </h4>
+        </h3>
         <p className="text-sm text-[#92939B] mb-6 leading-relaxed">
           For any questions regarding our terms, data practices, or to exercise your privacy rights, please reach out to our team directly.
         </p>
@@ -89,7 +89,7 @@ export const LegalContactCard: React.FC<LegalContactCardProps> = ({
         </div>
 
         {note && (
-          <p className="mt-5 text-xs text-[#92939B]/70 italic border-t border-white/5 pt-4">
+          <p className="mt-5 text-xs text-[#92939B] italic border-t border-white/5 pt-4">
             {note}
           </p>
         )}

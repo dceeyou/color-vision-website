@@ -3,39 +3,96 @@
   "title": "Service Pillar Specification & SEO",
   "fields": [
     {
+      "key": "field_cv_sp_tab_hero",
+      "label": "Hero & Intro",
+      "name": "",
+      "type": "tab",
+      "placement": "top"
+    },
+    {
       "key": "field_cv_sp_badge",
-      "label": "Section Badge (e.g. CORE SPECIALIZATION · 01)",
+      "label": "Eyebrow Badge",
       "name": "badge",
       "type": "text",
+      "placeholder": "CORE SPECIALIZATION · 01",
+      "instructions": "Shown above the main service page heading.",
       "show_in_graphql": 1
     },
     {
       "key": "field_cv_sp_h1",
-      "label": "Primary Heading H1",
+      "label": "Main Heading (Line 1)",
       "name": "h1",
       "type": "text",
+      "instructions": "Primary white heading text on the service detail page.",
       "show_in_graphql": 1
     },
     {
       "key": "field_cv_sp_h1_highlight",
-      "label": "H1 Highlight Text",
+      "label": "Accent Heading (Orange Italic Line 2)",
       "name": "h1Highlight",
       "type": "text",
+      "instructions": "Displayed in italic orange below Line 1.",
       "show_in_graphql": 1
     },
     {
       "key": "field_cv_sp_h1_sub",
-      "label": "Hero Subtitle & Introduction",
+      "label": "Hero Introduction Copy",
       "name": "h1Sub",
       "type": "textarea",
       "rows": 3,
       "show_in_graphql": 1
     },
     {
+      "key": "field_cv_sp_tab_body",
+      "label": "Editorial Copy",
+      "name": "",
+      "type": "tab",
+      "placement": "top"
+    },
+    {
+      "key": "field_cv_sp_intro",
+      "label": "Main Overview Paragraph",
+      "name": "introParagraph",
+      "type": "textarea",
+      "rows": 4,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_supporting",
+      "label": "Supporting Overview Paragraph",
+      "name": "supportingParagraph",
+      "type": "textarea",
+      "rows": 4,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_diff_heading",
+      "label": "Approach Heading",
+      "name": "differentiationHeading",
+      "type": "text",
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_diff_body",
+      "label": "Approach Description",
+      "name": "differentiationBody",
+      "type": "textarea",
+      "rows": 4,
+      "show_in_graphql": 1
+    },
+    {
+      "key": "field_cv_sp_tab_seo",
+      "label": "Search & Social SEO",
+      "name": "",
+      "type": "tab",
+      "placement": "top"
+    },
+    {
       "key": "field_cv_sp_meta_title",
-      "label": "SEO Meta Title",
+      "label": "SEO Page Title",
       "name": "metaTitle",
       "type": "text",
+      "instructions": "Recommended: 50–60 characters for Google search snippets.",
       "show_in_graphql": 1
     },
     {
@@ -44,37 +101,7 @@
       "name": "metaDescription",
       "type": "textarea",
       "rows": 3,
-      "show_in_graphql": 1
-    },
-    {
-      "key": "field_cv_sp_intro",
-      "label": "Main Introduction Paragraph",
-      "name": "introParagraph",
-      "type": "textarea",
-      "rows": 4,
-      "show_in_graphql": 1
-    },
-    {
-      "key": "field_cv_sp_supporting",
-      "label": "Supporting Introduction Paragraph",
-      "name": "supportingParagraph",
-      "type": "textarea",
-      "rows": 4,
-      "show_in_graphql": 1
-    },
-    {
-      "key": "field_cv_sp_diff_heading",
-      "label": "Differentiation Section Heading",
-      "name": "differentiationHeading",
-      "type": "text",
-      "show_in_graphql": 1
-    },
-    {
-      "key": "field_cv_sp_diff_body",
-      "label": "Differentiation Body Description",
-      "name": "differentiationBody",
-      "type": "textarea",
-      "rows": 4,
+      "instructions": "Recommended: 150–160 characters summarizing this service specialization.",
       "show_in_graphql": 1
     }
   ],

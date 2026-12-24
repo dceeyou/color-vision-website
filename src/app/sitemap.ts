@@ -2,7 +2,9 @@ import { MetadataRoute } from "next";
 import { getPublishedCaseStudySlugs } from "@/lib/wordpress/api";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://colorvision.lk";
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://colorvision.lk")
+    .trim()
+    .replace(/\/+$/, "");
   const now = new Date();
 
   // Core canonical site routes

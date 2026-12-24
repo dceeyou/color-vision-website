@@ -77,7 +77,7 @@ export default function FloatingActions({ phone, whatsappUrl: propWhatsappUrl }:
   return (
     <aside
       aria-label="Floating website actions"
-      className="fixed right-4 sm:right-6 md:right-8 bottom-5 sm:bottom-6 md:bottom-8 z-50 flex flex-col items-end gap-3 sm:gap-4 pointer-events-none pb-[env(safe-area-inset-bottom)] select-none"
+      className="fixed right-4 sm:right-6 md:right-8 bottom-5 sm:bottom-6 md:bottom-8 z-30 flex flex-col items-end gap-3 sm:gap-4 pointer-events-none pb-[env(safe-area-inset-bottom)] select-none"
     >
       {/* =========================================================================
           1. CIRCULAR BACK TO TOP BUTTON (Floats above WhatsApp)

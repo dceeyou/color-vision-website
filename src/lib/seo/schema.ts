@@ -1,4 +1,6 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://colorvision.lk";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://colorvision.lk")
+  .trim()
+  .replace(/\/+$/, "");
 export const LOGO_URL = `${SITE_URL}/logo.png`;
 
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;

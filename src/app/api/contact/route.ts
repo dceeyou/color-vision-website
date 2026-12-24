@@ -5,6 +5,7 @@ import {
   checkAndRecordSubmission,
   extractClientIp,
   MAX_CONTACT_BODY_BYTES,
+  releaseSubmissionFingerprint,
   verifyRequestOrigin,
 } from "@/lib/contact/security";
 import { parseAndValidateInquiry } from "@/lib/contact/validation";
@@ -185,6 +186,11 @@ export async function POST(request: Request) {
     });
 
     if (!delivery.ok) {
+      await releaseSubmissionFingerprint({
+        email: inquiry.email,
+        service: inquiry.service,
+        details: inquiry.details,
+      });
       logContactEvent("provider_error", requestId, {
         step: delivery.errorStep,
         statusCode: delivery.errorStatusCode,

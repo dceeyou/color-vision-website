@@ -192,8 +192,9 @@ export default function Process({
             const isActive = i === activeStep;
 
             return (
-              <div
+              <button
                 key={step.id || `process-step-${i}`}
+                type="button"
                 onMouseEnter={() => setActiveStep(i)}
                 onFocus={() => setActiveStep(i)}
                 onClick={() => setActiveStep(i)}
@@ -202,20 +203,12 @@ export default function Process({
                   flexShrink: 1,
                   flexBasis: "0%",
                 }}
-                className={`flex flex-row items-center min-w-[122px] xl:min-w-[136px] h-full overflow-hidden border-r last:border-r-0 border-white/[0.12] cursor-pointer group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#FF5108] motion-safe:transition-[flex-grow,background-color] motion-safe:duration-[720ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                className={`flex flex-row items-center min-w-[122px] xl:min-w-[136px] h-full overflow-hidden border-r last:border-r-0 border-white/[0.12] cursor-pointer group text-left bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5108] motion-safe:transition-[flex-grow,background-color] motion-safe:duration-[720ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   isActive
                     ? "bg-white/[0.02]"
                     : "hover:bg-white/[0.01]"
                 }`}
-                role="button"
-                tabIndex={0}
                 aria-pressed={isActive}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setActiveStep(i);
-                  }
-                }}
               >
                 {/* Step Number & Label Block */}
                 <div className="flex flex-col items-start justify-center p-5 xl:p-6 shrink-0">
@@ -273,32 +266,32 @@ export default function Process({
 
                     {/* Stage Title Reveal */}
                     <div className="overflow-hidden mb-1.5">
-                      <h3
-                        className={`text-[22px] xl:text-[25px] font-[700] text-[#F4F2ED] tracking-[-0.025em] leading-[1.25] motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                      <span
+                        className={`block text-[22px] xl:text-[25px] font-[700] text-[#F4F2ED] tracking-[-0.025em] leading-[1.25] motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
                           isActive
                             ? "translate-y-0 opacity-100 motion-safe:duration-[480ms] motion-safe:delay-[190ms]"
                             : "translate-y-6 opacity-0 motion-safe:duration-[260ms] motion-safe:delay-0"
                         }`}
                       >
                         {step.title}
-                      </h3>
+                      </span>
                     </div>
 
                     {/* Stage Description Reveal */}
                     <div className="overflow-hidden">
-                      <p
-                        className={`text-[14px] xl:text-[15px] text-[#92939B] leading-[1.65] font-[400] motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
+                      <span
+                        className={`block text-[14px] xl:text-[15px] text-[#92939B] leading-[1.65] font-[400] motion-safe:transition-[transform,opacity] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none motion-reduce:transform-none ${
                           isActive
                             ? "translate-y-0 opacity-100 motion-safe:duration-[520ms] motion-safe:delay-[270ms]"
                             : "translate-y-6 opacity-0 motion-safe:duration-[260ms] motion-safe:delay-0"
                         }`}
                       >
                         {step.description}
-                      </p>
+                      </span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -315,26 +308,25 @@ export default function Process({
         >
           {steps.map((step, i) => {
             const isActive = i === activeStep;
+            const mobilePanelId = `process-mobile-panel-${i}`;
+            const mobileTriggerId = `process-mobile-trigger-${i}`;
 
             return (
               <div
                 key={step.id || `process-step-mobile-${i}`}
-                onClick={() => setActiveStep(i)}
-                className={`border-b last:border-b-0 border-white/[0.12] motion-safe:transition-colors motion-safe:duration-300 motion-reduce:transition-none cursor-pointer ${
+                className={`border-b last:border-b-0 border-white/[0.12] motion-safe:transition-colors motion-safe:duration-300 motion-reduce:transition-none ${
                   isActive ? "bg-white/[0.03]" : "hover:bg-white/[0.01]"
                 }`}
-                role="button"
-                tabIndex={0}
-                aria-expanded={isActive}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setActiveStep(i);
-                  }
-                }}
               >
                 {/* Accordion Trigger Header */}
-                <div className="flex items-center justify-between p-4 sm:p-5">
+                <button
+                  id={mobileTriggerId}
+                  type="button"
+                  onClick={() => setActiveStep(i)}
+                  aria-expanded={isActive}
+                  aria-controls={mobilePanelId}
+                  className="w-full flex items-center justify-between p-4 sm:p-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5108]"
+                >
                   <div className="flex items-center gap-4 sm:gap-6 min-w-0">
                     {/* Step Number */}
                     <span
@@ -362,13 +354,13 @@ export default function Process({
                           {step.stepLabel}
                         </span>
                       </div>
-                      <h3
-                        className={`text-[16px] sm:text-[18px] font-[600] truncate tracking-[-0.02em] ${
+                      <span
+                        className={`block text-[16px] sm:text-[18px] font-[600] truncate tracking-[-0.02em] ${
                           isActive ? "text-[#F4F2ED]" : "text-[#8E9098]"
                         }`}
                       >
                         {step.title}
-                      </h3>
+                      </span>
                     </div>
                   </div>
 
@@ -395,10 +387,13 @@ export default function Process({
                       />
                     </svg>
                   </div>
-                </div>
+                </button>
 
                 {/* Accordion Content Panel with Bottom-to-Top Clipped Reveal */}
                 <div
+                  id={mobilePanelId}
+                  role="region"
+                  aria-labelledby={mobileTriggerId}
                   className={`overflow-hidden motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none px-4 sm:px-5 ${
                     isActive ? "max-h-[300px] pb-5 pt-1 opacity-100" : "max-h-0 pb-0 pt-0 opacity-0"
                   }`}

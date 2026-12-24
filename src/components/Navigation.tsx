@@ -181,6 +181,10 @@ export default function Navigation({ settings }: NavigationProps) {
       wasMenuOpenRef.current = false;
       menuToggleRef.current?.focus();
     }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [menuOpen]);
 
   return (
@@ -249,7 +253,7 @@ export default function Navigation({ settings }: NavigationProps) {
           <button
             ref={menuToggleRef}
             type="button"
-            className="md:hidden z-50 p-2 text-[#F4F2ED] hover:text-[#FF5108] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+            className="md:hidden z-50 min-w-[44px] min-h-[44px] p-2.5 flex items-center justify-center text-[#F4F2ED] hover:text-[#FF5108] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"

@@ -244,7 +244,7 @@ export default function Statement({ about }: { about?: AboutContent }) {
               {/* Direct Action Link */}
               <Link
                 href={about?.ctaUrl && about.ctaUrl !== "#contact" ? about.ctaUrl : "/contact"}
-                className="group inline-flex items-center gap-4 text-[#F4F2ED] hover:text-[#FF5108] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                className="group inline-flex items-center gap-4 min-h-[44px] py-1 text-[#F4F2ED] hover:text-[#FF5108] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
               >
                 <span className="text-[13px] md:text-[14px] font-[700] uppercase tracking-[0.16em]">
                   {about?.ctaLabel || "LET'S TALK ABOUT YOUR PROJECT"}

@@ -63,12 +63,12 @@ export default function GlobalError({
               onClick={() => reset()}
               style={{
                 backgroundColor: "#FF5108",
-                color: "#FFFFFF",
+                color: "#08090D",
                 border: "none",
                 borderRadius: "9999px",
                 padding: "14px 28px",
                 fontSize: "13px",
-                fontWeight: 600,
+                fontWeight: 700,
                 letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 cursor: "pointer",

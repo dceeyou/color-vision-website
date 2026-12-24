@@ -68,9 +68,9 @@ export default function LockedCaseStudy({ project }: LockedCaseStudyProps) {
             </div>
 
             {/* Explanation Prose */}
-            <h3 className="text-[22px] sm:text-[26px] font-[700] tracking-[-0.02em] text-[#F4F2ED] mb-4">
+            <h2 className="text-[22px] sm:text-[26px] font-[700] tracking-[-0.02em] text-[#F4F2ED] mb-4">
               This case study is being prepared for presentation.
-            </h3>
+            </h2>
 
             <p className="text-[#92939B] text-[15px] sm:text-[16px] leading-[1.75] mb-8 sm:mb-10">
               Our design team is documenting the design process, interface systems, and creative outcomes for this project.

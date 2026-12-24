@@ -254,11 +254,50 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
   // 2. Secondary attempt GraphQL query
   const data = await fetchWP(
-    `query SiteSettingsQuery { siteSettings { brandName tagline email location footerDescription copyrightText footerStatement } }`,
+    `query SiteSettingsQuery {
+      siteSettings {
+        brandName
+        tagline
+        logoUrl
+        email
+        phone
+        whatsappUrl
+        location
+        footerDescription
+        copyrightText
+        footerStatement
+        instagram
+        linkedin
+        behance
+        dribbble
+      }
+    }`,
     {},
     ['settings']
   );
-  if (data?.siteSettings) return data.siteSettings;
+  if (data?.siteSettings) {
+    const s = data.siteSettings;
+    return {
+      brandName: s.brandName || "Color Vision",
+      tagline: s.tagline || "Design That Matters.",
+      logoUrl: s.logoUrl || "/logo.png",
+      email: s.email || "info@colorvision.lk",
+      phone: s.phone || "+94 76 142 8445",
+      whatsappUrl: s.whatsappUrl || "https://wa.me/94761428445",
+      location: s.location || "Colombo, Sri Lanka",
+      footerDescription:
+        s.footerDescription ||
+        "Creative design team based in Sri Lanka, helping ambitious businesses turn ideas into clear brands, digital products, and meaningful experiences.",
+      socialLinks: {
+        instagram: s.instagram || "https://instagram.com/colorvision",
+        linkedin: s.linkedin || "https://linkedin.com/company/colorvision",
+        behance: s.behance || "https://behance.net/colorvision",
+        dribbble: s.dribbble || "https://dribbble.com/colorvision",
+      },
+      copyrightText: s.copyrightText || "© Color Vision. All rights reserved.",
+      footerStatement: s.footerStatement || "Ideas, made clear.",
+    };
+  }
   
   return {
     brandName: "Color Vision",

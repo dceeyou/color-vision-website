@@ -22,6 +22,7 @@ export default function ContactForm({ data }: ContactFormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const submittingRef = useRef<boolean>(false);
+  const successRef = useRef<HTMLDivElement>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
@@ -117,6 +118,9 @@ export default function ContactForm({ data }: ContactFormProps) {
             data.successMessage ||
             "Thank you! Your project inquiry has been received. Our team will review your details and get back to you."
         );
+        requestAnimationFrame(() => {
+          successRef.current?.focus();
+        });
       } else {
         if (resData.fieldErrors && typeof resData.fieldErrors === "object") {
           setErrors((prev) => ({ ...prev, ...resData.fieldErrors }));
@@ -168,7 +172,13 @@ export default function ContactForm({ data }: ContactFormProps) {
 
       {/* Success Notification */}
       {submitStatus === "success" && (
-        <div role="status" aria-live="polite" className="p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 mb-8 flex flex-col gap-3">
+        <div
+          ref={successRef}
+          tabIndex={-1}
+          role="status"
+          aria-live="polite"
+          className="p-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 mb-8 flex flex-col gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
+        >
           <div className="flex items-center gap-3 text-emerald-400 font-[700] text-[16px]">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <span>Inquiry Received</span>

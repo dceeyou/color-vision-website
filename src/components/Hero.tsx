@@ -627,7 +627,7 @@ export default function Hero({ hero }: HeroProps) {
             className="w-1.5 h-1.5 rounded-full bg-[#FF5108] inline-block shadow-[0_0_8px_#FF5108] animate-pulse motion-reduce:animate-none shrink-0"
             aria-hidden="true"
           />
-          <span className="uppercase tracking-[0.18em] sm:tracking-[0.24em] text-[10px] sm:text-[12px] md:text-[13px] font-[600] text-[#8E9098] whitespace-nowrap">
+          <span className="uppercase tracking-[0.16em] sm:tracking-[0.24em] text-[10px] sm:text-[12px] md:text-[13px] font-[600] text-[#8E9098] text-center leading-relaxed">
             {eyebrowText}
           </span>
         </div>
@@ -645,7 +645,7 @@ export default function Hero({ hero }: HeroProps) {
           <div className="overflow-hidden py-1" aria-hidden="true">
             <span
               ref={line1Ref}
-              className="inline-flex flex-wrap items-center justify-center font-[800] text-[#F4F2ED] uppercase tracking-[-0.035em] leading-[0.94] text-[44px] sm:text-[64px] md:text-[84px] lg:text-[104px] xl:text-[120px]"
+              className="inline-flex flex-wrap items-center justify-center font-[800] text-[#F4F2ED] uppercase tracking-[-0.035em] leading-[0.94] text-[clamp(2.15rem,11vw,2.75rem)] sm:text-[64px] md:text-[84px] lg:text-[104px] xl:text-[120px]"
             >
               {line1Words.map((w, wIdx) => (
                 <span key={`${w.word}-${wIdx}`} className="inline-flex whitespace-nowrap">
@@ -669,7 +669,7 @@ export default function Hero({ hero }: HeroProps) {
           <div className="overflow-hidden py-1 -mt-1 sm:-mt-2 md:-mt-3" aria-hidden="true">
             <span
               ref={line2Ref}
-              className="inline-flex flex-wrap items-center justify-center font-[800] text-[#F4F2ED] uppercase tracking-[-0.035em] leading-[0.94] text-[44px] sm:text-[64px] md:text-[84px] lg:text-[104px] xl:text-[120px]"
+              className="inline-flex flex-wrap items-center justify-center font-[800] text-[#F4F2ED] uppercase tracking-[-0.035em] leading-[0.94] text-[clamp(2.15rem,11vw,2.75rem)] sm:text-[64px] md:text-[84px] lg:text-[104px] xl:text-[120px]"
             >
               {line2Words.map((w, wIdx) => (
                 <span key={`${w.word}-${wIdx}`} className="inline-flex whitespace-nowrap">
@@ -695,7 +695,7 @@ export default function Hero({ hero }: HeroProps) {
               ref={line3Ref}
               data-highlight-style={highlightStyle}
               data-has-underline={hasUnderline ? "true" : "false"}
-              className={`relative inline-block font-editorial italic font-[400] tracking-[-0.02em] leading-[0.96] text-[48px] sm:text-[72px] md:text-[94px] lg:text-[118px] xl:text-[136px] ${
+              className={`relative inline-block font-editorial italic font-[400] tracking-[-0.02em] leading-[0.96] text-[clamp(2.35rem,12vw,3rem)] sm:text-[72px] md:text-[94px] lg:text-[118px] xl:text-[136px] ${
                 isPillStyle
                   ? "px-5 sm:px-8 py-1 sm:py-1.5 rounded-xl sm:rounded-2xl border my-1"
                   : "pr-2 sm:pr-4"
@@ -818,19 +818,12 @@ export default function Hero({ hero }: HeroProps) {
       {/* =========================================================================
           6. MINIMAL SCROLL INDICATOR
           ========================================================================= */}
-      <div
-        ref={scrollIndRef}
+      <button
+        type="button"
+        ref={scrollIndRef as unknown as React.RefObject<HTMLButtonElement>}
         onClick={handleScrollDown}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleScrollDown();
-          }
-        }}
         aria-label="Scroll to explore"
-        className="relative z-10 mt-6 sm:mt-8 flex flex-col items-center gap-2 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded-md px-3 py-1"
+        className="relative z-10 mt-6 sm:mt-8 flex flex-col items-center gap-2 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded-md px-3 py-1 bg-transparent border-0"
       >
         <span className="text-[11px] sm:text-[12px] font-[600] tracking-[0.24em] text-[#8E9098] uppercase group-hover:text-[#F4F2ED] transition-colors duration-300">
           SCROLL TO EXPLORE
@@ -838,7 +831,7 @@ export default function Hero({ hero }: HeroProps) {
         <div className="w-[1.5px] h-6 bg-white/20 relative overflow-hidden rounded-full">
           <div className="absolute inset-0 bg-[#FF5108] animate-scroll-line" />
         </div>
-      </div>
+      </button>
     </section>
   );
 }

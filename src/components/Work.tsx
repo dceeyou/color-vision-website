@@ -1011,7 +1011,7 @@ export default function Work({
         </div>
 
         {/* Category Filters */}
-        <div className="flex items-center gap-2.5 sm:gap-3 md:gap-4 overflow-x-auto pb-4 mb-16 border-b border-white/[0.06] scrollbar-none">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 md:gap-4 pb-4 mb-16 border-b border-white/[0.06]">
           {filterOptions.map((f) => {
             const isActive = activeFilter === f.label;
             return (
@@ -1019,7 +1019,7 @@ export default function Work({
                 key={f.label}
                 type="button"
                 onClick={() => setActiveFilter(f.label)}
-                className={`py-2 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-[12px] md:text-[13px] font-[600] uppercase tracking-[0.14em] transition-all duration-300 shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] flex items-center gap-2 ${
+                className={`min-h-[44px] py-2.5 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-[12px] md:text-[13px] font-[600] uppercase tracking-[0.14em] transition-all duration-300 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] flex items-center gap-2 ${
                   isActive
                     ? "bg-[#FF5108] text-[#08090D] shadow-md shadow-[#FF5108]/20"
                     : "bg-transparent text-[#8E9098] hover:text-[#F4F2ED] hover:bg-white/[0.04]"

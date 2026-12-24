@@ -66,8 +66,8 @@ export default function Footer({ settings }: FooterProps) {
 
   const currentYear = new Date().getFullYear();
   const copyrightText =
-    settings?.copyrightText && /\d{4}/.test(settings.copyrightText)
-      ? settings.copyrightText
+    settings?.copyrightText && settings.copyrightText.trim() !== ""
+      ? settings.copyrightText.trim()
       : `© ${currentYear} Color Vision. All rights reserved.`;
 
   useEffect(() => {
@@ -241,7 +241,7 @@ export default function Footer({ settings }: FooterProps) {
                   <Link
                     href={link.href}
                     onClick={(e) => handleScrollToSection(e, link.href)}
-                    className="inline-block text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-0 text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
                   >
                     {link.name}
                   </Link>
@@ -262,7 +262,7 @@ export default function Footer({ settings }: FooterProps) {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                    className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
                   >
                     <span>{social.name}</span>
                     <span
@@ -286,7 +286,7 @@ export default function Footer({ settings }: FooterProps) {
               <li>
                 <a
                   href={`mailto:${email}`}
-                  className="inline-block text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                  className="inline-flex items-center min-h-[44px] sm:min-h-0 text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
                 >
                   Email
                 </a>
@@ -294,7 +294,7 @@ export default function Footer({ settings }: FooterProps) {
               <li>
                 <a
                   href={cleanPhoneHref}
-                  className="inline-block text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                  className="inline-flex items-center min-h-[44px] sm:min-h-0 text-[#8E9098] hover:text-[#FF5108] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
                 >
                   Phone
                 </a>
@@ -304,7 +304,7 @@ export default function Footer({ settings }: FooterProps) {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] rounded"
+                  className="group inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 text-[#8E9098] hover:text-[#F4F2ED] transition-colors duration-200 text-[15px] font-[500] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] rounded"
                 >
                   <span>WhatsApp</span>
                   <span
@@ -320,24 +320,23 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* D. OVERSIZED COLOR VISION WORDMARK */}
-        <div className="relative w-full py-8 sm:py-10 md:py-12 flex justify-center overflow-hidden">
+        <div className="relative w-full py-8 sm:py-10 md:py-12 flex justify-center overflow-hidden px-1 sm:px-2">
           <div
-            tabIndex={0}
             role="img"
             aria-label="Color Vision"
-            className="footer-wordmark group/wordmark relative w-full flex items-start justify-center cursor-default select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108]/70 rounded-lg py-1"
+            className="footer-wordmark group/wordmark relative w-full flex items-start justify-center cursor-default select-none rounded-lg py-1"
           >
             {/* Ambient orange glow behind wordmark (subtle increase on hover) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] h-[82%] bg-[radial-gradient(ellipse_at_center,rgba(255,81,8,0.14)_0%,transparent_70%)] blur-3xl opacity-35 transition-opacity duration-[600ms] ease-out group-hover/wordmark:opacity-100 group-focus-visible/wordmark:opacity-100 motion-reduce:transition-none"
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] h-[82%] bg-[radial-gradient(ellipse_at_center,rgba(255,81,8,0.14)_0%,transparent_70%)] blur-3xl opacity-35 transition-opacity duration-[600ms] ease-out group-hover/wordmark:opacity-100 motion-reduce:transition-none"
             />
 
             {/* Stacked Wordmark Layers (identical metrics, zero font-weight/size/position change) */}
             <span className="relative z-10 inline-grid place-items-center">
               {/* Layer 1: Default solid dark grey (#696B72 — >= 3.8:1 large-text WCAG AA on #08090D) */}
               <span
-                className="col-start-1 row-start-1 uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(2.4rem,13.1vw,11.35rem)] md:text-[clamp(5rem,13.8vw,11.35rem)] text-[#696B72]"
+                className="col-start-1 row-start-1 uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(1.95rem,11.2vw,10.5rem)] md:text-[clamp(4.4rem,12.5vw,10.6rem)] text-[#696B72]"
                 style={{
                   fontWeight: 900,
                   fontVariationSettings: '"wght" 900',
@@ -349,7 +348,7 @@ export default function Footer({ settings }: FooterProps) {
               {/* Layer 2: Premium orange gradient transition (#FF5108 dominant + brighter highlight) */}
               <span
                 aria-hidden="true"
-                className="footer-wordmark-illuminate col-start-1 row-start-1 pointer-events-none uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(2.4rem,13.1vw,11.35rem)] md:text-[clamp(5rem,13.8vw,11.35rem)]"
+                className="footer-wordmark-illuminate col-start-1 row-start-1 pointer-events-none uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(1.95rem,11.2vw,10.5rem)] md:text-[clamp(4.4rem,12.5vw,10.6rem)]"
                 style={{
                   fontWeight: 900,
                   fontVariationSettings: '"wght" 900',
@@ -361,7 +360,7 @@ export default function Footer({ settings }: FooterProps) {
               {/* Layer 3: Gentle left-to-right bright orange light sweep across letters on hover/focus */}
               <span
                 aria-hidden="true"
-                className="footer-wordmark-sweep col-start-1 row-start-1 pointer-events-none uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(2.4rem,13.1vw,11.35rem)] md:text-[clamp(5rem,13.8vw,11.35rem)]"
+                className="footer-wordmark-sweep col-start-1 row-start-1 pointer-events-none uppercase whitespace-nowrap tracking-[-0.035em] leading-[0.88] text-[clamp(1.95rem,11.2vw,10.5rem)] md:text-[clamp(4.4rem,12.5vw,10.6rem)]"
                 style={{
                   fontWeight: 900,
                   fontVariationSettings: '"wght" 900',
@@ -374,7 +373,7 @@ export default function Footer({ settings }: FooterProps) {
             {/* Superscript Registered Mark ® */}
             <sup
               aria-hidden="true"
-              className="relative z-10 text-[clamp(0.8rem,2.1vw,1.85rem)] leading-none font-[700] ml-1.5 sm:ml-2 mt-1 sm:mt-2 text-[#7D8088] transition-colors duration-[600ms] ease-out group-hover/wordmark:text-[#FF5108] group-focus-visible/wordmark:text-[#FF5108] motion-reduce:transition-none"
+              className="relative z-10 text-[clamp(0.7rem,1.9vw,1.65rem)] leading-none font-[700] ml-1 sm:ml-2 mt-1 sm:mt-2 shrink-0 text-[#7D8088] transition-colors duration-[600ms] ease-out group-hover/wordmark:text-[#FF5108] motion-reduce:transition-none"
             >
               ®
             </sup>

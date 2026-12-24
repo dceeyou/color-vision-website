@@ -19,7 +19,7 @@ export default function Error({
   return (
     <div className="min-h-screen flex flex-col bg-[#08090D] text-[#F4F2ED]">
       <Navigation />
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-32 text-center relative overflow-hidden">
+      <main id="main-content" className="flex-1 flex flex-col items-center justify-center px-6 py-32 text-center relative overflow-hidden">
         <div className="max-w-[640px] mx-auto space-y-6 relative z-10">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.03]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF5108]" aria-hidden="true" />
@@ -43,7 +43,7 @@ export default function Error({
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#FF5108] text-white font-[600] text-[13px] tracking-[0.06em] uppercase hover:bg-[#e54907] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D]"
+              className="inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-[#FF5108] text-[#08090D] font-[700] text-[13px] tracking-[0.06em] uppercase hover:bg-[#ff6726] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090D]"
             >
               Try Again
             </button>

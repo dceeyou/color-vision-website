@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback, useMemo, useSyncExternalStore } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Testimonial, HighlightStyleOption } from "@/lib/wordpress/types";
@@ -543,6 +544,9 @@ export default function Testimonials({
             ========================================================================= */}
         <div
           ref={carouselContainerRef}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Client testimonials"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -567,6 +571,7 @@ export default function Testimonials({
             {repeatedItems.map((item, idx) => {
               const itemLogicalIndex = idx % count;
               const isCurrentCard = itemLogicalIndex === activeLogicalIndex;
+              const isClonedCard = idx < count || idx >= count * 2;
 
               // Clean client monogram initials
               const initials =
@@ -582,6 +587,8 @@ export default function Testimonials({
               return (
                 <div
                   key={`${item.id}-${idx}`}
+                  aria-hidden={isClonedCard || undefined}
+                  inert={isClonedCard || undefined}
                   style={{
                     width: `${cardWidth}px`,
                     flexShrink: 0,
@@ -631,12 +638,13 @@ export default function Testimonials({
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {/* Client Avatar or Monogram */}
-                        <div className="w-10 h-10 rounded-full overflow-hidden bg-white/[0.05] border border-white/12 flex items-center justify-center font-[700] text-[12px] text-[#F4F2ED] shrink-0 group-hover:border-[#FF5108]/40 transition-colors shadow-inner">
+                        <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white/[0.05] border border-white/12 flex items-center justify-center font-[700] text-[12px] text-[#F4F2ED] shrink-0 group-hover:border-[#FF5108]/40 transition-colors shadow-inner">
                           {item.clientPhoto ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
+                            <Image
                               src={item.clientPhoto}
                               alt={`${item.clientName} portrait`}
+                              width={40}
+                              height={40}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -668,7 +676,7 @@ export default function Testimonials({
             ========================================================================= */}
         <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/[0.06]">
           {/* Dots Indicator */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5">
             {rawTestimonials.map((_, i) => (
               <button
                 key={`dot-${i}`}
@@ -676,12 +684,16 @@ export default function Testimonials({
                 onClick={() => goToLogicalIndex(i)}
                 aria-label={`Go to slide ${i + 1}`}
                 aria-current={i === activeLogicalIndex ? "true" : undefined}
-                className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#FF5108] ${
-                  i === activeLogicalIndex
-                    ? "w-8 bg-[#FF5108]"
-                    : "w-2 bg-white/20 hover:bg-white/40"
-                }`}
-              />
+                className="group min-w-[28px] min-h-[44px] px-1.5 flex items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108]"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                    i === activeLogicalIndex
+                      ? "w-8 bg-[#FF5108]"
+                      : "w-2 bg-white/20 group-hover:bg-white/40"
+                  }`}
+                />
+              </button>
             ))}
           </div>
 
