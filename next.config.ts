@@ -14,6 +14,10 @@ const cmsOrigin = resolveOrigin(process.env.NEXT_PUBLIC_WORDPRESS_URL, "https://
 const connectSrcList = [
   "'self'",
   cmsOrigin,
+  "https://www.googletagmanager.com",
+  "https://tagmanager.google.com",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
   ...(isDev ? ["http://colorvision.local", "http://localhost:3000"] : []),
 ].filter((v, i, arr) => arr.indexOf(v) === i);
 
@@ -99,11 +103,12 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-              "style-src 'self' 'unsafe-inline'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://tagmanager.google.com",
+              "style-src 'self' 'unsafe-inline' https://tagmanager.google.com",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data:",
               `connect-src ${connectSrcList.join(" ")}`,
+              "frame-src 'self' https://www.googletagmanager.com https://tagmanager.google.com",
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "form-action 'self'",
