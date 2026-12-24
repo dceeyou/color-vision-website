@@ -5,9 +5,9 @@ export const termsAndConditionsData: LegalPageData = {
   eyebrow: "LEGAL / INFORMATION",
   title: "Terms & Conditions",
   introduction:
-    "These terms explain the conditions for accessing and using the Color Vision website. Please read them carefully before using our website or submitting an inquiry.",
-  lastUpdated: "November 25, 2026",
-  readingTime: "~7 min read",
+    "Welcome to Color Vision. These Terms & Conditions govern your access to and use of our website, services, and related communications. By accessing our website or engaging with our services, you agree to these terms. If you do not agree, please discontinue using our website and services.",
+  lastUpdated: "24 December 2026",
+  readingTime: "~8 min read",
   relatedLink: {
     label: "Related Policy",
     title: "Privacy Policy",
@@ -15,174 +15,241 @@ export const termsAndConditionsData: LegalPageData = {
   },
   sections: [
     {
-      id: "introduction",
-      sectionNumber: "01",
-      title: "Introduction",
-      content: [
-        "Welcome to Color Vision (\"we,\" \"us,\" or \"our\"). These Terms and Conditions (\"Terms\") govern your access to and browsing of our website located at colorvision.lk and any affiliated pages or digital subdomains.",
-        "By accessing, visiting, or navigating this website, or by submitting information through our digital inquiry forms, you agree to be bound by these Terms and our companion Privacy Policy. If you do not agree with any part of these Terms, you should discontinue using the website immediately.",
-      ],
-    },
-    {
       id: "about-color-vision",
-      sectionNumber: "02",
+      sectionNumber: "01",
       title: "About Color Vision",
       content: [
-        "Color Vision is a professional creative design team based in Colombo, Sri Lanka. We partner with ambitious businesses and technology teams globally to deliver strategic, purposeful design solutions.",
+        "Color Vision is a creative design team providing professional design and digital services, including:",
       ],
-      subsections: [
-        {
-          subtitle: "Studio Capabilities & Core Services",
-          paragraphs: [
-            "Our published multidisciplinary service offerings encompass:",
-          ],
-          bulletPoints: [
-            "Brand Identity Design (visual identity systems, brand guidelines, typography, iconography, and art direction)",
-            "UI/UX Design (wireframing, user journeys, responsive interface design, design systems, and prototyping)",
-            "Digital Product Design (web applications, SaaS platforms, mobile ecosystems, and multi-platform experiences)",
-            "Web Design & Development (bespoke frontend architecture, Next.js applications, CMS integrations, and animation)",
-            "Design Systems (component libraries, token architectures, documentation, and design-engineering handoffs)",
-            "Visual Communication (editorial layouts, presentations, interactive decks, and studio assets)",
-          ],
-        },
+      bulletPoints: [
+        "Brand Identity Design",
+        "UI/UX Design",
+        "Digital Product Design",
+        "Web Design",
+        "Design Systems",
+        "Visual Communication",
+      ],
+      trailingContent: [
+        "Website: https://colorvision.lk\nEmail: info@colorvision.lk\nPhone: +94 76 142 8445",
+        'In these terms, "Color Vision", "we", "our", and "us" refer to the team operating the Color Vision website and providing its services. "You", "your", and "client" refer to any individual, business, or organisation accessing our website or engaging with our services.',
       ],
     },
     {
       id: "website-usage",
-      sectionNumber: "03",
-      title: "Website Usage & Acceptable Conduct",
+      sectionNumber: "02",
+      title: "Website Usage",
       content: [
-        "You are granted a limited, revocable, non-exclusive license to view and navigate the content on our website solely for legitimate informational and professional inquiry purposes.",
+        "You may use our website for lawful purposes and in accordance with these terms.",
+        "You agree not to:",
       ],
-      subsections: [
-        {
-          subtitle: "Prohibited Actions",
-          paragraphs: [
-            "When using our website, you expressly agree not to engage in any of the following prohibited behaviors:",
-          ],
-          bulletPoints: [
-            "Engaging in unlawful, deceptive, fraudulent, or harassing activities",
-            "Attempting to circumvent, breach, or probe our website security, authentication mechanisms, or server configurations",
-            "Introducing viruses, trojans, worms, malicious scripts, or denial-of-service traffic intended to degrade performance",
-            "Using automated scrapers, crawlers, or harvesting tools to collect website copy, images, or client showcase assets without prior written consent",
-            "Submitting false, impersonated, or spam inquiries through our project contact forms",
-          ],
-        },
+      bulletPoints: [
+        "Use the website for unlawful, fraudulent, or misleading activities.",
+        "Attempt to gain unauthorised access to our website, systems, or infrastructure.",
+        "Interfere with the website's functionality, security, or availability.",
+        "Upload or transmit malicious code or harmful content.",
+        "Copy, reproduce, or misuse website content without appropriate permission.",
+        "Use our website in a way that infringes the rights of others.",
+      ],
+      trailingContent: [
+        "We reserve the right to restrict access to our website where misuse or security concerns are identified.",
       ],
     },
     {
-      id: "intellectual-property",
+      id: "services-and-project-inquiries",
+      sectionNumber: "03",
+      title: "Services and Project Inquiries",
+      content: [
+        "Our website provides information about our creative services and allows potential clients to submit project inquiries.",
+        "Submitting an inquiry does not automatically establish a client relationship, create a contractual obligation, or guarantee that we will accept the project.",
+        "All projects are subject to our review, availability, agreed scope, pricing, timelines, and written confirmation.",
+        "We reserve the right to decline inquiries or projects that are outside our capabilities, availability, or business requirements.",
+      ],
+    },
+    {
+      id: "proposals-pricing-and-payments",
       sectionNumber: "04",
+      title: "Proposals, Pricing and Payments",
+      content: [
+        "Project proposals, quotations, pricing, payment schedules, and deliverables will be communicated separately through an agreed proposal, quotation, invoice, or service agreement.",
+        "Unless otherwise agreed in writing:",
+      ],
+      bulletPoints: [
+        "Project work begins after the scope, pricing, and relevant terms have been approved.",
+        "Any required advance payment must be received before work begins.",
+        "Additional requests outside the agreed scope may require additional fees.",
+        "Payment deadlines must be followed as stated in the relevant invoice or agreement.",
+        "Delays in client payments or approvals may affect project timelines.",
+        "All applicable taxes, transaction charges, and other costs will be communicated where relevant.",
+      ],
+      trailingContent: [
+        "The specific payment and commercial terms agreed for an individual project will take precedence over general descriptions on our website.",
+      ],
+    },
+    {
+      id: "project-scope-and-revisions",
+      sectionNumber: "05",
+      title: "Project Scope and Revisions",
+      content: [
+        "Each project will have an agreed scope of work, including the expected deliverables and project timeline.",
+        "We aim to understand client requirements and provide design solutions that align with the agreed objectives.",
+        "Clients are responsible for:",
+      ],
+      bulletPoints: [
+        "Providing accurate project information and requirements.",
+        "Supplying necessary content, assets, and reference materials.",
+        "Reviewing submitted work and providing feedback within agreed timelines.",
+        "Ensuring they have permission to use any materials supplied to us.",
+      ],
+      trailingContent: [
+        "Revisions and additional design requests will be handled according to the agreed project scope.",
+        "Requests that significantly change the original requirements may be treated as additional work and quoted separately.",
+      ],
+    },
+    {
+      id: "intellectual-property-rights",
+      sectionNumber: "06",
       title: "Intellectual Property Rights",
       content: [
-        "All original materials published on this website—including but not limited to the Color Vision name, logo, graphic marks, typography system, page layouts, text copy, custom illustrations, UI demonstrations, and proprietary code—are the intellectual property of Color Vision and are protected by applicable copyright, trademark, and intellectual property laws.",
+        "Unless otherwise agreed in writing, all original website content and materials published by Color Vision, including text, graphics, layouts, branding, illustrations, visual elements, and other creative materials, remain the intellectual property of Color Vision or their respective owners.",
+        "You may not reproduce, redistribute, modify, publish, or commercially exploit these materials without prior written permission.",
       ],
       subsections: [
         {
-          subtitle: "Studio Assets & Showcase Material",
+          subtitle: "Client Project Deliverables",
           paragraphs: [
-            "You may not reproduce, duplicate, modify, distribute, publish, or commercially exploit any material from this website without explicit, written authorization from Color Vision.",
+            "Ownership and usage rights for final project deliverables will be determined by the relevant project agreement.",
+            "Unless otherwise agreed:",
           ],
-        },
-        {
-          subtitle: "Client Ownership & Deliverables",
-          paragraphs: [
-            "Case studies, client project previews, and portfolio artifacts displayed on this website represent collaborative work executed for our clients. Intellectual property ownership, usage licenses, and copyright assignments for commissioned deliverables are governed solely by the specific written client service agreements and statements of work executed between Color Vision and the respective client upon complete payment of agreed professional fees.",
-          ],
-        },
-        {
-          subtitle: "Third-Party Trademarks",
-          paragraphs: [
-            "All third-party company names, product brands, and registered trademarks showcased in our portfolio or client logos belong exclusively to their respective owners.",
-          ],
-        },
-      ],
-    },
-    {
-      id: "services-and-inquiries",
-      sectionNumber: "05",
-      title: "Services & Project Inquiries",
-      content: [
-        "The submission of a project brief, contact form message, or consultation request through this website does not create a binding design engagement, partnership, agency, or contractual client relationship.",
-        "Color Vision reserves the right to evaluate incoming project inquiries and decline engagements based on scheduling capacity, creative fit, or strategic alignment.",
-        "A formal client engagement is created only upon mutual execution of a customized written project proposal, statement of work (SOW), or design contract signed by authorized representatives of both parties.",
-      ],
-    },
-    {
-      id: "proposals-payments-and-refunds",
-      sectionNumber: "06",
-      title: "Proposals, Payments & Terms of Engagement",
-      content: [
-        "Because our creative and digital design engagements are tailored to the distinct requirements of each brand, specific terms regarding quotations, milestone billing, deliverables, schedules, revisions, and cancellations are defined individually in formal written project proposals.",
-      ],
-      subsections: [
-        {
-          subtitle: "Key Engagement Principles",
-          paragraphs: [],
           bulletPoints: [
-            "Quotations: Estimates provided in response to exploratory inquiries are indicative and subject to adjustment following thorough scope definition.",
-            "Payment Schedules: Project initiation deposits, progress installments, and final delivery milestones are set forth in each individual client contract.",
-            "Refunds & Cancellations: Because bespoke design services involve committed studio resources, intellectual creative labor, and reserved calendar availability, cancellation terms and refund conditions are strictly governed by the signed project agreement.",
+            "Final approved deliverables may be transferred or licensed to the client after all agreed payments have been completed.",
+            "Preliminary concepts, rejected design directions, working files, source files, and unused creative materials are not automatically included in the final delivery.",
+            "Third-party fonts, stock assets, software, plugins, and other licensed materials remain subject to their respective licence terms.",
+            "Color Vision retains ownership of its pre-existing tools, methods, templates, processes, and reusable resources.",
+          ],
+          afterParagraphs: [
+            "Any transfer of intellectual property or source files must be expressly covered by the relevant project agreement.",
           ],
         },
       ],
     },
     {
-      id: "third-party-services",
+      id: "portfolio-and-project-showcases",
       sectionNumber: "07",
-      title: "Third-Party Services & Links",
+      title: "Portfolio and Project Showcases",
       content: [
-        "Our website may reference or link to third-party platforms, design archives, client URLs, or external communication tools (including WhatsApp and external portfolio directories).",
-        "These links are provided solely for convenience and reference. Color Vision does not endorse, control, or assume liability for the availability, privacy practices, content, or technical functionality of external third-party websites.",
+        "Color Vision may showcase completed projects, design work, and selected deliverables through its website, portfolio, social media channels, and other promotional materials.",
+        "Where appropriate, we may identify the client or project associated with the showcased work.",
+        "If a project involves confidential information, non-public materials, or an agreed restriction on public disclosure, we will respect the relevant written agreement.",
+        "Clients who require confidentiality or restrictions on portfolio publication should communicate these requirements before project commencement.",
       ],
     },
     {
-      id: "website-availability",
+      id: "client-supplied-materials",
       sectionNumber: "08",
-      title: "Website Availability & Accuracy",
+      title: "Client-Supplied Materials",
       content: [
-        "We make reasonable efforts to maintain our website's stability, security, and continuous accessibility. However, the website is provided on an \"as is\" and \"as available\" basis without warranties of any kind.",
-        "We do not warrant that website access will be uninterrupted, error-free, timely, or completely immune to server downtime, network latency, or maintenance windows. We reserve the right to modify, suspend, or discontinue any feature of the website at any time without notice.",
+        "Clients are responsible for ensuring that any content, images, logos, documents, fonts, or other materials supplied to Color Vision are legally permitted for use in the project.",
+        "You confirm that you have the necessary rights, licences, and permissions to provide those materials.",
+        "Color Vision is not responsible for claims arising from the unauthorised use of materials supplied by a client.",
+      ],
+    },
+    {
+      id: "third-party-services-and-external-links",
+      sectionNumber: "09",
+      title: "Third-Party Services and External Links",
+      content: [
+        "Our website or projects may include links to third-party websites, tools, platforms, software, or services.",
+        "These services are operated independently and may have their own terms, privacy policies, pricing, and usage restrictions.",
+        "Color Vision does not control or guarantee the availability, accuracy, security, or performance of third-party services.",
+        "Clients are responsible for reviewing and complying with the relevant third-party terms when using those services.",
+      ],
+    },
+    {
+      id: "website-availability-and-accuracy",
+      sectionNumber: "10",
+      title: "Website Availability and Accuracy",
+      content: [
+        "We aim to keep our website accurate, accessible, and up to date.",
+        "However, we do not guarantee that:",
+      ],
+      bulletPoints: [
+        "The website will always be available without interruption.",
+        "All website information will be completely accurate or current.",
+        "The website will be free from errors, vulnerabilities, or technical interruptions.",
+        "All website features will operate without temporary maintenance or service disruptions.",
+      ],
+      trailingContent: [
+        "We may update, modify, suspend, or discontinue website features or content without prior notice.",
       ],
     },
     {
       id: "limitation-of-liability",
-      sectionNumber: "09",
+      sectionNumber: "11",
       title: "Limitation of Liability",
       content: [
-        "To the fullest extent permitted by applicable law, Color Vision, its principals, designers, and contractors shall not be liable for any direct, indirect, incidental, consequential, special, or punitive damages arising from or connected with your access to, inability to access, or reliance upon the information provided on this website.",
-        "Nothing in these Terms shall limit or exclude liability where such limitation or exclusion is prohibited by applicable statutory consumer protection or mandatory laws.",
+        "To the extent permitted by applicable law, Color Vision will not be liable for indirect, incidental, special, or consequential losses arising from the use of our website or inability to access it.",
+        "This may include loss of business opportunities, revenue, data, or anticipated profits.",
+        "Nothing in these terms excludes or limits liability where such exclusion or limitation is prohibited by applicable law.",
+        "Any liability relating to an individual client project will be governed by the relevant project agreement and applicable law.",
       ],
     },
     {
-      id: "changes-to-terms",
-      sectionNumber: "10",
+      id: "confidentiality",
+      sectionNumber: "12",
+      title: "Confidentiality",
+      content: [
+        "We respect the confidentiality of information shared with us during project discussions and service delivery.",
+        "We will take reasonable steps to protect confidential business information, project details, and materials shared by clients.",
+        "Clients should identify confidential information clearly and communicate any special confidentiality requirements before sharing sensitive materials.",
+        "Confidentiality obligations may also be established through a separate non-disclosure agreement or project contract.",
+      ],
+    },
+    {
+      id: "privacy-and-personal-information",
+      sectionNumber: "13",
+      title: "Privacy and Personal Information",
+      content: [
+        "Your use of our website is also subject to our Privacy Policy, which explains how we collect, use, store, and protect personal information.",
+        "Please review our Privacy Policy for further details.",
+        "Privacy Policy: https://colorvision.lk/privacy-policy",
+      ],
+    },
+    {
+      id: "termination-and-suspension",
+      sectionNumber: "14",
+      title: "Termination and Suspension",
+      content: [
+        "We reserve the right to restrict or suspend access to our website or discontinue communications where there is misuse, unlawful activity, security risk, or a violation of these terms.",
+        "The termination of an individual client project will be governed by the relevant project agreement, including any agreed payment, cancellation, and deliverable arrangements.",
+      ],
+    },
+    {
+      id: "changes-to-these-terms",
+      sectionNumber: "15",
       title: "Changes to These Terms",
       content: [
-        "We reserve the right to revise, amend, or update these Terms & Conditions at our discretion to reflect evolving design capabilities, legal requirements, or platform updates.",
-        "When revisions are published, the \"Last Updated\" date at the top of this document will be updated. Your continued browsing or submission of inquiries following the posting of amended Terms constitutes your agreement to the modified provisions.",
+        "We may revise these Terms & Conditions from time to time to reflect changes in our services, website functionality, business operations, or applicable legal requirements.",
+        'Updated terms will be published on this page with a revised "Last Updated" date.',
+        "Your continued use of the website after updated terms are published constitutes acceptance of those changes to the extent permitted by applicable law.",
       ],
     },
     {
       id: "governing-law",
-      sectionNumber: "11",
-      title: "Governing Law & Jurisdiction",
+      sectionNumber: "16",
+      title: "Governing Law",
       content: [
-        "These Terms and Conditions shall be governed by, construed, and enforced in accordance with the substantive laws of Sri Lanka, without regard to conflict of law principles.",
-        "Any legal action, dispute, or proceeding arising out of or relating to your use of this website shall be subject to the exclusive jurisdiction of the competent courts of Sri Lanka.",
+        "These Terms & Conditions shall be interpreted in accordance with the laws of Sri Lanka, subject to applicable legal requirements.",
+        "Any dispute arising from the use of our website or services shall be handled through the appropriate legal processes and jurisdiction in Sri Lanka.",
       ],
-      callout: {
-        type: "confirmation",
-        title: "Jurisdiction Notice",
-        text: "The proposed governing jurisdiction for website usage is Sri Lanka. For international commercial engagements, cross-border dispute resolution mechanisms (such as commercial arbitration or mutual settlement provisions) may be specified separately in individual project contracts.",
-      },
     },
     {
       id: "contact",
-      sectionNumber: "12",
-      title: "Contact Information",
+      sectionNumber: "17",
+      title: "Contact Us",
       content: [
-        "If you have questions, comments, or legal inquiries regarding these Terms & Conditions, please contact us through our official studio channels:",
+        "If you have questions regarding these Terms & Conditions, our services, or any other matter relating to Color Vision, please contact us.",
+        "Color Vision\nEmail: info@colorvision.lk\nPhone: +94 76 142 8445\nWebsite: https://colorvision.lk",
+        "Thank you for choosing Color Vision. We value clear communication, mutual respect, and professional collaboration in every project.",
       ],
     },
   ],

@@ -2012,7 +2012,7 @@ export async function getLegalPage(slug: "privacy-policy" | "terms-and-condition
       introduction: (hasStructuredSections && parsed.introduction) || fallback.introduction,
       lastUpdated:
         parsed.lastUpdated ||
-        (p.modified
+        (hasStructuredSections && p.modified
           ? new Date(p.modified).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
           : fallback.lastUpdated),
       sections: hasStructuredSections ? parsed.sections : fallback.sections,

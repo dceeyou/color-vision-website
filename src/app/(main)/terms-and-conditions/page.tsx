@@ -91,7 +91,7 @@ export default async function TermsAndConditionsPage() {
                 {termsAndConditionsData.sections.map((section) => (
                   <div key={section.id}>
                     <LegalContentSection section={section} />
-                    {section.id === "contact" && (
+                    {(section.id === "contact" || section.id === "contact-us") && (
                       <LegalContactCard
                         email={siteSettings.email || "info@colorvision.lk"}
                         whatsapp={siteSettings.phone || "+94 76 142 8445"}
