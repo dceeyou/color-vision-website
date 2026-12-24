@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo, useSyncExternalStore } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Testimonial, HighlightStyleOption } from "@/lib/wordpress/types";
@@ -210,19 +211,19 @@ export default function Testimonials({
   }, []);
 
   // Responsive card and gap measurements:
-  // Desktop: 3 complete cards + partial preview (~3.35 visible)
-  // Tablet: 2 complete cards + partial preview (~2.25 visible)
-  // Mobile: 1 complete card + partial preview (~1.18 visible)
+  // Desktop (>= 1024px container): 1 complete card + 50% next card (~1.5 visible)
+  // Tablet (640px - 1023px container): 1 complete card + 30% next card (~1.3 visible)
+  // Mobile (< 640px container): 1 complete card + 10% next card (~1.1 visible)
   const gap = containerWidth < 640 ? 16 : 24;
-  let visibleCards = 3.35;
+  let visibleCards = 1.5;
   if (containerWidth < 640) {
-    visibleCards = 1.18;
+    visibleCards = 1.1;
   } else if (containerWidth < 1024) {
-    visibleCards = 2.25;
+    visibleCards = 1.3;
   }
 
   const cardWidth = Math.max(
-    280,
+    240,
     Math.floor((containerWidth - Math.floor(visibleCards) * gap) / visibleCards)
   );
   const stepWidth = cardWidth + gap;
@@ -434,7 +435,7 @@ export default function Testimonials({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       aria-label="Client Testimonials and Reviews"
-      className="relative w-full bg-transparent py-24 md:py-32 lg:py-40 border-b border-white/[0.06] overflow-hidden"
+      className="relative w-full bg-transparent py-20 md:py-28 lg:py-32 border-b border-white/[0.06] overflow-hidden"
     >
       <div className="w-full max-w-[1280px] mx-auto px-4 md:px-6 lg:px-8">
         {/* =========================================================================
@@ -442,7 +443,7 @@ export default function Testimonials({
             ========================================================================= */}
         <div
           ref={headerRef}
-          className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 lg:gap-16 mb-14 md:mb-18"
+          className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-8 lg:gap-16 mb-10 md:mb-14"
         >
           {/* Left Column: Eyebrow + Main Heading */}
           <div className="lg:w-7/12">
@@ -557,8 +558,8 @@ export default function Testimonials({
         >
           <div
             onTransitionEnd={handleTransitionEnd}
+            className="flex items-start sm:items-stretch"
             style={{
-              display: "flex",
               gap: `${gap}px`,
               transform: `translate3d(${currentTranslateX}px, 0, 0)`,
               transition:
@@ -593,7 +594,7 @@ export default function Testimonials({
                     width: `${cardWidth}px`,
                     flexShrink: 0,
                   }}
-                  className={`group relative rounded-2xl bg-[#11141A] border transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[400px] ${
+                  className={`group relative rounded-2xl bg-[#11141A] border transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] ${
                     isCurrentCard
                       ? "border-white/20 shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
                       : "border-white/[0.08] hover:border-[#FF5108]/40 hover:bg-[#131722]"
@@ -601,7 +602,7 @@ export default function Testimonials({
                 >
                   {/* Top Content: Category & Quote Icon */}
                   <div>
-                    <div className="flex items-center justify-between gap-3 mb-6">
+                    <div className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
                       {/* Service Category */}
                       <span className="text-[10px] sm:text-[11px] font-[600] uppercase tracking-[0.16em] text-[#FF5108] bg-[#FF5108]/10 px-2.5 py-1 rounded-full border border-[#FF5108]/20 truncate">
                         {item.serviceCategory || "Design & Strategy"}
@@ -623,21 +624,21 @@ export default function Testimonials({
 
                     {/* Testimonial Quote Text */}
                     <blockquote className="m-0">
-                      <p className="text-[#F4F2ED] text-[14.5px] sm:text-[15.5px] leading-[1.68] font-[400] tracking-[-0.01em]">
+                      <p className="text-[#F4F2ED] text-[14.5px] sm:text-[15.5px] leading-[1.65] font-[400] tracking-[-0.01em]">
                         “{item.testimonial}”
                       </p>
                     </blockquote>
                   </div>
 
                   {/* Bottom Metadata & Divider */}
-                  <div className="mt-8">
+                  <div className="mt-6">
                     {/* Fine horizontal divider */}
-                    <div className="w-full h-px bg-white/[0.08] mb-5 group-hover:bg-white/[0.12] transition-colors" />
+                    <div className="w-full h-px bg-white/[0.08] mb-4 group-hover:bg-white/[0.12] transition-colors" />
 
-                    {/* Client info row */}
-                    <div className="flex items-center justify-between gap-3">
+                    {/* Client info & optional related project */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        {/* Client Avatar or Monogram */}
+                        {/* Client Avatar, Company Logo, or Monogram */}
                         <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white/[0.05] border border-white/12 flex items-center justify-center font-[700] text-[12px] text-[#F4F2ED] shrink-0 group-hover:border-[#FF5108]/40 transition-colors shadow-inner">
                           {item.clientPhoto ? (
                             <Image
@@ -646,6 +647,14 @@ export default function Testimonials({
                               width={40}
                               height={40}
                               className="w-full h-full object-cover"
+                            />
+                          ) : item.companyLogo ? (
+                            <Image
+                              src={item.companyLogo}
+                              alt={`${item.companyName} logo`}
+                              width={40}
+                              height={40}
+                              className="w-full h-full object-contain p-1.5"
                             />
                           ) : (
                             initials
@@ -663,6 +672,23 @@ export default function Testimonials({
                           </span>
                         </div>
                       </div>
+
+                      {item.projectReference && (
+                        item.projectSlug ? (
+                          <Link
+                            href={`/work/${item.projectSlug}`}
+                            tabIndex={isClonedCard ? -1 : undefined}
+                            className="inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0 text-[11px] font-mono text-[#A6A8AE] hover:text-[#FF5108] bg-white/[0.04] hover:bg-[#FF5108]/10 border border-white/10 hover:border-[#FF5108]/30 px-2.5 py-1 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] max-w-full truncate"
+                          >
+                            <span className="truncate">{item.projectReference}</span>
+                            <span aria-hidden="true">↗</span>
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center self-start sm:self-auto shrink-0 text-[11px] font-mono text-[#8E9098] bg-white/[0.03] border border-white/[0.08] px-2.5 py-1 rounded-full max-w-full truncate">
+                            {item.projectReference}
+                          </span>
+                        )
+                      )}
                     </div>
                   </div>
                 </div>
@@ -674,7 +700,7 @@ export default function Testimonials({
         {/* =========================================================================
             BOTTOM PROGRESS BAR & PAGINATION INDICATORS
             ========================================================================= */}
-        <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/[0.06]">
+        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/[0.06]">
           {/* Dots Indicator */}
           <div className="flex items-center gap-0.5">
             {rawTestimonials.map((_, i) => (

@@ -333,4 +333,103 @@ add_action('graphql_register_types', function () {
             ];
         },
     ]);
+
+    // -------------------------------------------------------------------------
+    // 6. REGISTER TESTIMONIAL RELATIONSHIP RESOLVERS (SERVICE & PROJECT)
+    // -------------------------------------------------------------------------
+    register_graphql_object_type('TestimonialRelatedEntity', [
+        'description' => 'Resolved WordPress Service or Project linked to a testimonial',
+        'fields'      => [
+            'databaseId' => ['type' => 'Int'],
+            'title'      => ['type' => 'String'],
+            'slug'       => ['type' => 'String'],
+        ],
+    ]);
+
+    register_graphql_field('Testimonial', 'resolvedService', [
+        'type'        => 'TestimonialRelatedEntity',
+        'description' => 'Published Service linked via related_service relationship field',
+        'resolve'     => function ($root) {
+            return color_vision_resolve_testimonial_entity($root->ID, 'related_service', 'services');
+        },
+    ]);
+
+    register_graphql_field('Testimonial', 'resolvedProject', [
+        'type'        => 'TestimonialRelatedEntity',
+        'description' => 'Published non-Coming-Soon Project linked via related_project relationship field',
+        'resolve'     => function ($root) {
+            return color_vision_resolve_testimonial_entity($root->ID, 'related_project', 'projects', true);
+        },
+    ]);
+
+    register_graphql_field('Testimonial', 'legacyServiceCategory', [
+        'type'        => 'String',
+        'description' => 'Preserved legacy manual service category text prior to relationship migration',
+        'resolve'     => function ($root) {
+            $val = get_post_meta($root->ID, 'service_category', true);
+            return is_string($val) && trim($val) !== '' ? trim($val) : null;
+        },
+    ]);
+
+    register_graphql_field('Testimonial', 'legacyProjectReference', [
+        'type'        => 'String',
+        'description' => 'Preserved legacy manual project reference text prior to relationship migration',
+        'resolve'     => function ($root) {
+            $val = get_post_meta($root->ID, 'project_reference', true);
+            return is_string($val) && trim($val) !== '' ? trim($val) : null;
+        },
+    ]);
+});
+
+/**
+ * Resolve a testimonial relationship meta key safely to a published CPT entity.
+ */
+function color_vision_resolve_testimonial_entity($testimonial_id, $meta_key, $expected_post_type, $exclude_coming_soon = false) {
+    $raw_id = get_post_meta($testimonial_id, $meta_key, true);
+    if (is_array($raw_id)) {
+        $raw_id = reset($raw_id);
+    }
+    $target_id = intval($raw_id);
+    if ($target_id <= 0) {
+        return null;
+    }
+
+    $target = get_post($target_id);
+    if (!$target || $target->post_type !== $expected_post_type || $target->post_status !== 'publish') {
+        return null;
+    }
+
+    if ($exclude_coming_soon) {
+        $status = function_exists('get_field')
+            ? get_field('project_status', $target_id)
+            : get_post_meta($target_id, 'project_status', true);
+        if (is_array($status)) {
+            $status = reset($status);
+        }
+        if ($status === 'COMING_SOON') {
+            return null;
+        }
+    }
+
+    return [
+        'databaseId' => intval($target->ID),
+        'title'      => get_the_title($target->ID),
+        'slug'       => $target->post_name,
+    ];
+}
+
+// Also expose resolved relationships on the WP REST API for testimonials
+add_action('rest_api_init', function () {
+    register_rest_field('testimonials', 'resolved_service', [
+        'get_callback' => function ($post_arr) {
+            return color_vision_resolve_testimonial_entity($post_arr['id'], 'related_service', 'services');
+        },
+        'schema' => null,
+    ]);
+    register_rest_field('testimonials', 'resolved_project', [
+        'get_callback' => function ($post_arr) {
+            return color_vision_resolve_testimonial_entity($post_arr['id'], 'related_project', 'projects', true);
+        },
+        'schema' => null,
+    ]);
 });

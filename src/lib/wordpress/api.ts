@@ -880,12 +880,22 @@ export async function getTestimonials(): Promise<Testimonial[]> {
                 sourceUrl
               }
             }
+            resolvedService {
+              databaseId
+              title
+              slug
+            }
+            resolvedProject {
+              databaseId
+              title
+              slug
+            }
+            legacyServiceCategory
+            legacyProjectReference
             testimonialFields {
               clientRole
               companyName
               quote
-              serviceCategory
-              projectReference
               companyLogo {
                 node {
                   sourceUrl
@@ -904,6 +914,10 @@ export async function getTestimonials(): Promise<Testimonial[]> {
         id: string;
         title: string;
         featuredImage?: { node?: { sourceUrl?: string } };
+        resolvedService?: { databaseId?: number; title?: string; slug?: string } | null;
+        resolvedProject?: { databaseId?: number; title?: string; slug?: string } | null;
+        legacyServiceCategory?: string | null;
+        legacyProjectReference?: string | null;
         testimonialFields?: {
           clientRole?: string;
           companyName?: string;
@@ -916,6 +930,9 @@ export async function getTestimonials(): Promise<Testimonial[]> {
     }, index: number) => {
       const n = edge.node;
       const tf = n.testimonialFields || {};
+      const resolvedServiceTitle = n.resolvedService?.title?.trim() || undefined;
+      const resolvedProjectTitle = n.resolvedProject?.title?.trim() || undefined;
+
       return {
         id: n.id || `testimonial-${index + 1}`,
         clientName: n.title,
@@ -924,8 +941,10 @@ export async function getTestimonials(): Promise<Testimonial[]> {
         testimonial: tf.quote || "",
         clientPhoto: n.featuredImage?.node?.sourceUrl || null,
         companyLogo: unwrapAcfImage(tf.companyLogo)?.sourceUrl || null,
-        projectReference: tf.projectReference || undefined,
-        serviceCategory: tf.serviceCategory || undefined
+        projectReference: resolvedProjectTitle || n.legacyProjectReference || tf.projectReference || undefined,
+        projectSlug: n.resolvedProject?.slug || undefined,
+        serviceCategory: resolvedServiceTitle || n.legacyServiceCategory || tf.serviceCategory || undefined,
+        serviceSlug: n.resolvedService?.slug || undefined,
       };
     });
   }

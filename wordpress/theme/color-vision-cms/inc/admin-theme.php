@@ -568,7 +568,8 @@ add_filter('manage_testimonials_posts_columns', function ($columns) {
         'cb'              => $columns['cb'],
         'title'           => 'Client Name',
         'cv_role_company' => 'Role & Company',
-        'cv_project_ref'  => 'Project Ref',
+        'cv_service'      => 'Service Category',
+        'cv_project_ref'  => 'Related Project',
         'cv_quote'        => 'Quote Excerpt',
         'cv_status'       => 'Visibility',
         'cv_order'        => 'Order',
@@ -581,9 +582,27 @@ add_action('manage_testimonials_posts_custom_column', function ($column, $post_i
         $comp = function_exists('get_field') ? get_field('company_name', $post_id) : get_post_meta($post_id, 'company_name', true);
         echo '<span class="cv-text-primary">' . esc_html(implode(' · ', array_filter([$role, $comp])) ?: '—') . '</span>';
     }
+    if ($column === 'cv_service') {
+        $rel_id = intval(get_post_meta($post_id, 'related_service', true));
+        if ($rel_id > 0 && get_post_status($rel_id)) {
+            echo '<span class="cv-type-pill">' . esc_html(get_the_title($rel_id)) . '</span>';
+        } else {
+            $legacy = get_post_meta($post_id, 'service_category', true);
+            if (is_string($legacy) && trim($legacy) !== '') {
+                echo '<span class="cv-text-muted" title="Legacy text value">' . esc_html($legacy) . ' <em>(legacy)</em></span>';
+            } else {
+                echo '<span class="cv-text-muted">—</span>';
+            }
+        }
+    }
     if ($column === 'cv_project_ref') {
-        $ref = function_exists('get_field') ? get_field('project_reference', $post_id) : get_post_meta($post_id, 'project_reference', true);
-        echo '<span class="cv-text-muted">' . esc_html($ref ?: '—') . '</span>';
+        $rel_id = intval(get_post_meta($post_id, 'related_project', true));
+        if ($rel_id > 0 && get_post_status($rel_id)) {
+            echo '<span class="cv-text-primary">' . esc_html(get_the_title($rel_id)) . '</span>';
+        } else {
+            $ref = get_post_meta($post_id, 'project_reference', true);
+            echo '<span class="cv-text-muted">' . esc_html($ref ?: '—') . '</span>';
+        }
     }
     if ($column === 'cv_quote') {
         $quote = function_exists('get_field') ? get_field('quote', $post_id) : get_post_meta($post_id, 'quote', true);

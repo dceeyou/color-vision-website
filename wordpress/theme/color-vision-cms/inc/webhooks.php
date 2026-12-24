@@ -43,12 +43,14 @@ function color_vision_dispatch_revalidation($post) {
         $tags[] = 'projects';
         $tags[] = 'project';
         $tags[] = "project-{$slug}";
+        $tags[] = 'testimonials';
     } elseif ($post_type === 'services') {
         $paths[] = '/services';
         $paths[] = "/services/{$slug}";
         $paths[] = '/contact';
         $tags[] = 'services';
         $tags[] = 'service-pillar';
+        $tags[] = 'testimonials';
     } elseif ($post_type === 'testimonials') {
         $tags[] = 'testimonials';
     } elseif ($post_type === 'process_steps') {

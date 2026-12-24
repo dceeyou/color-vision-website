@@ -122,3 +122,72 @@ add_filter('acf/location/rule_match/page', function ($match, $rule, $options) {
     return $match;
 }, 10, 3);
 
+// -----------------------------------------------------------------------------
+// 5. DYNAMIC RELATIONSHIP DROPDOWNS FOR TESTIMONIALS (SERVICE & PROJECT)
+// -----------------------------------------------------------------------------
+add_filter('acf/fields/post_object/query/key=field_cv_testimonial_service_cat', function ($args) {
+    $args['post_status'] = 'publish';
+    $args['orderby']     = ['menu_order' => 'ASC', 'title' => 'ASC'];
+    return $args;
+});
+
+add_filter('acf/fields/post_object/query/key=field_cv_testimonial_project_ref', function ($args) {
+    $args['post_status'] = 'publish';
+    $args['orderby']     = ['date' => 'DESC', 'title' => 'ASC'];
+    $args['meta_query']  = [
+        'relation' => 'OR',
+        [
+            'key'     => 'project_status',
+            'compare' => 'NOT EXISTS',
+        ],
+        [
+            'key'     => 'project_status',
+            'value'   => 'COMING_SOON',
+            'compare' => '!=',
+        ],
+    ];
+    return $args;
+});
+
+add_filter('acf/fields/post_object/result/key=field_cv_testimonial_service_cat', function ($text, $post) {
+    return $post instanceof WP_Post ? $post->post_title : $text;
+}, 10, 2);
+
+add_filter('acf/fields/post_object/result/key=field_cv_testimonial_project_ref', function ($text, $post) {
+    return $post instanceof WP_Post ? $post->post_title : $text;
+}, 10, 2);
+
+add_filter('acf/prepare_field/key=field_cv_testimonial_service_cat', function ($field) {
+    if (!empty($field['value'])) {
+        return $field;
+    }
+    $post_id = isset($_GET['post']) ? intval($_GET['post']) : (isset($GLOBALS['post']->ID) ? intval($GLOBALS['post']->ID) : 0);
+    if ($post_id > 0) {
+        $legacy = get_post_meta($post_id, 'service_category', true);
+        if (is_string($legacy) && trim($legacy) !== '') {
+            $field['instructions'] = trim(
+                ($field['instructions'] ?? '')
+                . '<br><strong>Legacy text preserved:</strong> <code>' . esc_html($legacy) . '</code> (displayed on frontend until you link a Service above).'
+            );
+        }
+    }
+    return $field;
+});
+
+add_filter('acf/prepare_field/key=field_cv_testimonial_project_ref', function ($field) {
+    if (!empty($field['value'])) {
+        return $field;
+    }
+    $post_id = isset($_GET['post']) ? intval($_GET['post']) : (isset($GLOBALS['post']->ID) ? intval($GLOBALS['post']->ID) : 0);
+    if ($post_id > 0) {
+        $legacy = get_post_meta($post_id, 'project_reference', true);
+        if (is_string($legacy) && trim($legacy) !== '') {
+            $field['instructions'] = trim(
+                ($field['instructions'] ?? '')
+                . '<br><strong>Legacy reference preserved:</strong> <code>' . esc_html($legacy) . '</code> (displayed on frontend until you link a Project above).'
+            );
+        }
+    }
+    return $field;
+});
+

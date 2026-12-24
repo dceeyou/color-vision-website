@@ -110,7 +110,9 @@ export interface Testimonial {
   clientPhoto: string | null;
   companyLogo: string | null;
   projectReference?: string;
+  projectSlug?: string;
   serviceCategory?: string;
+  serviceSlug?: string;
 }
 
 export interface ContactContent {

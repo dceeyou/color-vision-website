@@ -33,18 +33,33 @@
     {
       "key": "field_cv_testimonial_service_cat",
       "label": "Service Category",
-      "name": "service_category",
-      "type": "text",
-      "placeholder": "e.g. UI/UX & Product Design",
-      "instructions": "Pill badge shown above the testimonial quote.",
+      "name": "related_service",
+      "type": "post_object",
+      "post_type": [
+        "services"
+      ],
+      "allow_null": 1,
+      "multiple": 0,
+      "return_format": "id",
+      "ui": 1,
+      "placeholder": "— Select Service Category —",
+      "instructions": "Select an existing Service from the CMS. Displays dynamically as the category badge on the testimonial card.",
       "show_in_graphql": 1
     },
     {
       "key": "field_cv_testimonial_project_ref",
-      "label": "Related Project Reference",
-      "name": "project_reference",
-      "type": "text",
-      "placeholder": "e.g. 01 — Client Project Name",
+      "label": "Related Project",
+      "name": "related_project",
+      "type": "post_object",
+      "post_type": [
+        "projects"
+      ],
+      "allow_null": 1,
+      "multiple": 0,
+      "return_format": "id",
+      "ui": 1,
+      "placeholder": "No related project",
+      "instructions": "Optional. Select a published portfolio project (Coming Soon projects are excluded). Leave empty for no related project.",
       "show_in_graphql": 1
     },
     {
