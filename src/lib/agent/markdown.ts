@@ -304,6 +304,14 @@ export async function renderPageMarkdown(rawPath: string): Promise<string | null
         `## ${sec.sectionNumber}. ${sec.title}`,
         "",
         ...sec.content,
+        ...(sec.bulletPoints?.map((b) => `- ${b}`) || []),
+        ...(sec.trailingContent || []),
+        ...(sec.subsections?.flatMap((sub) => [
+          `### ${sub.subtitle}`,
+          ...sub.paragraphs,
+          ...(sub.bulletPoints?.map((b) => `- ${b}`) || []),
+          ...(sub.afterParagraphs || []),
+        ]) || []),
         "",
       ]),
     ].join("\n");

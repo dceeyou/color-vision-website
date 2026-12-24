@@ -26,7 +26,39 @@ export default function LegalContentSection({ section }: LegalContentSectionProp
           {section.content.map((paragraph, idx) => (
             <p
               key={idx}
-              className="text-[#B2B4BC] text-[15px] sm:text-[16px] md:text-[16.5px] leading-[1.75] font-[400]"
+              className="text-[#B2B4BC] text-[15px] sm:text-[16px] md:text-[16.5px] leading-[1.75] font-[400] whitespace-pre-line"
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* Section Top-Level Bullet Points */}
+      {section.bulletPoints && section.bulletPoints.length > 0 && (
+        <ul className="space-y-2.5 mt-4 pl-1 list-none max-w-[760px]">
+          {section.bulletPoints.map((point, bIdx) => (
+            <li
+              key={bIdx}
+              className="flex items-start gap-3 text-[#B2B4BC] text-[14.5px] sm:text-[15.5px] leading-[1.65]"
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-[#FF5108] shrink-0 mt-2"
+                aria-hidden="true"
+              />
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Section Trailing Prose */}
+      {section.trailingContent && section.trailingContent.length > 0 && (
+        <div className="space-y-4 mt-4 max-w-[760px]">
+          {section.trailingContent.map((paragraph, idx) => (
+            <p
+              key={idx}
+              className="text-[#B2B4BC] text-[15px] sm:text-[16px] md:text-[16.5px] leading-[1.75] font-[400] whitespace-pre-line"
             >
               {paragraph}
             </p>
@@ -71,6 +103,19 @@ export default function LegalContentSection({ section }: LegalContentSectionProp
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {sub.afterParagraphs && sub.afterParagraphs.length > 0 && (
+                <div className="space-y-3 pt-1">
+                  {sub.afterParagraphs.map((p, pIdx) => (
+                    <p
+                      key={pIdx}
+                      className="text-[#B2B4BC] text-[15px] sm:text-[16px] leading-[1.75] font-[400]"
+                    >
+                      {p}
+                    </p>
+                  ))}
+                </div>
               )}
             </div>
           ))}

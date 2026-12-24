@@ -2,6 +2,7 @@ export interface LegalSubsection {
   subtitle: string;
   paragraphs: string[];
   bulletPoints?: string[];
+  afterParagraphs?: string[];
 }
 
 export interface LegalSectionCallout {
@@ -15,6 +16,8 @@ export interface LegalSection {
   sectionNumber: string;
   title: string;
   content: string[];
+  bulletPoints?: string[];
+  trailingContent?: string[];
   subsections?: LegalSubsection[];
   callout?: LegalSectionCallout;
 }

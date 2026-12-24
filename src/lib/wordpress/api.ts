@@ -13,7 +13,7 @@ import { contactData as defaultContactData } from "@/lib/contact/contactData";
 import { ContactPageData } from "@/lib/contact/types";
 import { privacyPolicyData } from "@/lib/legal/privacyPolicyData";
 import { termsAndConditionsData } from "@/lib/legal/termsAndConditionsData";
-import { LegalPageData } from "@/lib/legal/types";
+import { LegalPageData, LegalSection, LegalSubsection } from "@/lib/legal/types";
 import { ServicePillarData, ServicesHubData } from "@/lib/services/types";
 import { getServicePillarBySlug, servicesHubData as defaultServicesHubData, getAllServicePillarSlugs } from "@/lib/services/serviceData";
 
@@ -1855,6 +1855,131 @@ export async function getContactPage(): Promise<ContactPageData> {
   return defaultContactData;
 }
 
+function decodeLegalHtmlText(rawHtml: string): string {
+  return rawHtml
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/?[^>]+>/g, "")
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function parseWordPressLegalHtml(html: string): {
+  introduction?: string;
+  lastUpdated?: string;
+  sections: LegalSection[];
+} {
+  const headingRegex = /<h2[^>]*>([\s\S]*?)<\/h2>/gi;
+  const matches = Array.from(html.matchAll(headingRegex));
+  if (matches.length === 0) {
+    return { sections: [] };
+  }
+
+  // Extract pre-section metadata (Last Updated + Intro paragraphs)
+  const preamble = html.slice(0, matches[0].index ?? 0);
+  const introParagraphs: string[] = [];
+  let parsedLastUpdated: string | undefined;
+
+  for (const pMatch of preamble.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)) {
+    const text = decodeLegalHtmlText(pMatch[1]);
+    if (!text) continue;
+    const updatedMatch = text.match(/^Last Updated:\s*(.+)$/i);
+    if (updatedMatch) {
+      parsedLastUpdated = updatedMatch[1].trim();
+    } else {
+      introParagraphs.push(text);
+    }
+  }
+
+  const sections: LegalSection[] = [];
+  const tokenRegex = /<h3[^>]*>([\s\S]*?)<\/h3>|<ul[^>]*>([\s\S]*?)<\/ul>|<p[^>]*>([\s\S]*?)<\/p>/gi;
+
+  for (let i = 0; i < matches.length; i++) {
+    const headingText = decodeLegalHtmlText(matches[i][1]);
+    if (!headingText) continue;
+
+    const startIdx = (matches[i].index ?? 0) + matches[i][0].length;
+    const endIdx = i + 1 < matches.length ? (matches[i + 1].index ?? html.length) : html.length;
+    const bodyHtml = html.slice(startIdx, endIdx);
+
+    const numMatch = headingText.match(/^(\d+)\.\s*(.+)$/);
+    const sectionNumber = numMatch
+      ? numMatch[1].padStart(2, "0")
+      : String(sections.length + 1).padStart(2, "0");
+    const cleanTitle = (numMatch ? numMatch[2] : headingText).trim();
+    const rawSlug = cleanTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    const id = rawSlug === "contact-us" ? "contact" : rawSlug || `section-${sections.length + 1}`;
+
+    const content: string[] = [];
+    const bulletPoints: string[] = [];
+    const trailingContent: string[] = [];
+    const subsections: LegalSubsection[] = [];
+    let currentSub: LegalSubsection | null = null;
+
+    for (const token of bodyHtml.matchAll(tokenRegex)) {
+      if (token[1] !== undefined) {
+        const subtitle = decodeLegalHtmlText(token[1]);
+        if (subtitle) {
+          currentSub = { subtitle, paragraphs: [] };
+          subsections.push(currentSub);
+        }
+      } else if (token[2] !== undefined) {
+        const items = Array.from(token[2].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi))
+          .map((m) => decodeLegalHtmlText(m[1]))
+          .filter(Boolean);
+        if (items.length > 0) {
+          if (currentSub) {
+            currentSub.bulletPoints = [...(currentSub.bulletPoints || []), ...items];
+          } else {
+            bulletPoints.push(...items);
+          }
+        }
+      } else if (token[3] !== undefined) {
+        const pText = decodeLegalHtmlText(token[3]);
+        if (!pText) continue;
+        if (currentSub) {
+          if (currentSub.bulletPoints && currentSub.bulletPoints.length > 0) {
+            currentSub.afterParagraphs = [...(currentSub.afterParagraphs || []), pText];
+          } else {
+            currentSub.paragraphs.push(pText);
+          }
+        } else if (bulletPoints.length > 0) {
+          trailingContent.push(pText);
+        } else {
+          content.push(pText);
+        }
+      }
+    }
+
+    sections.push({
+      id,
+      sectionNumber,
+      title: cleanTitle,
+      content,
+      ...(bulletPoints.length > 0 ? { bulletPoints } : {}),
+      ...(trailingContent.length > 0 ? { trailingContent } : {}),
+      ...(subsections.length > 0 ? { subsections } : {}),
+    });
+  }
+
+  return {
+    introduction: introParagraphs.length > 0 ? introParagraphs.join(" ") : undefined,
+    lastUpdated: parsedLastUpdated,
+    sections,
+  };
+}
+
 /**
  * Legal page content getter (Privacy Policy / Terms & Conditions).
  */
@@ -1875,12 +2000,22 @@ export async function getLegalPage(slug: "privacy-policy" | "terms-and-condition
 
   if (data?.page) {
     const p = data.page;
+    const parsed = typeof p.content === "string" && p.content.trim().length > 0
+      ? parseWordPressLegalHtml(p.content)
+      : { sections: [] };
+
+    const hasStructuredSections = parsed.sections.length >= 2;
+
     return {
       ...fallback,
       title: p.title || fallback.title,
-      lastUpdated: p.modified
-        ? new Date(p.modified).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
-        : fallback.lastUpdated,
+      introduction: (hasStructuredSections && parsed.introduction) || fallback.introduction,
+      lastUpdated:
+        parsed.lastUpdated ||
+        (p.modified
+          ? new Date(p.modified).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+          : fallback.lastUpdated),
+      sections: hasStructuredSections ? parsed.sections : fallback.sections,
     };
   }
 

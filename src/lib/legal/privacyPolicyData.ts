@@ -5,9 +5,9 @@ export const privacyPolicyData: LegalPageData = {
   eyebrow: "LEGAL / INFORMATION",
   title: "Privacy Policy",
   introduction:
-    "Your privacy matters to us. This policy explains how Color Vision collects, uses and protects personal information when you visit our website or contact us about our services.",
-  lastUpdated: "November 25, 2026",
-  readingTime: "~6 min read",
+    "At Color Vision, we respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect information when you visit our website or communicate with us about our services. By using our website, you acknowledge the practices described in this policy.",
+  lastUpdated: "24 December 2026",
+  readingTime: "~7 min read",
   relatedLink: {
     label: "Related Agreement",
     title: "Terms & Conditions",
@@ -15,12 +15,13 @@ export const privacyPolicyData: LegalPageData = {
   },
   sections: [
     {
-      id: "introduction",
+      id: "about-color-vision",
       sectionNumber: "01",
-      title: "Introduction",
+      title: "About Color Vision",
       content: [
-        "This Privacy Policy outlines the practices of Color Vision (\"we,\" \"us,\" or \"our\") regarding the collection, processing, use, and protection of personal data provided through our website (colorvision.lk) or via direct studio correspondence.",
-        "Color Vision is a professional creative design team based in Colombo, Sri Lanka, providing brand identity design, UI/UX design, digital product design, web development, design systems, and visual communication services.",
+        "Color Vision is a creative design team providing services in brand identity, UI/UX design, digital product design, web design, and visual communication.",
+        "Website: https://colorvision.lk\nEmail: info@colorvision.lk\nPhone: +94 76 142 8445",
+        'In this policy, "Color Vision", "we", "our", and "us" refer to the team operating the Color Vision website and providing its services.',
       ],
     },
     {
@@ -28,175 +29,245 @@ export const privacyPolicyData: LegalPageData = {
       sectionNumber: "02",
       title: "Information We Collect",
       content: [
-        "We collect only the personal information necessary to provide our design services, communicate effectively with clients and prospective partners, and operate our website reliably.",
+        "We may collect personal information that you voluntarily provide when interacting with our website.",
       ],
       subsections: [
         {
-          subtitle: "Information Voluntarily Provided by Visitors",
+          subtitle: "Information You Provide",
           paragraphs: [
-            "When you submit a project inquiry through our online contact form, request a consultation, or email us directly, we collect the details you voluntarily furnish:",
+            "When submitting a project inquiry or contacting us, we may collect:",
           ],
           bulletPoints: [
-            "Full name and professional title",
+            "Full name",
             "Email address",
-            "Phone number or direct messaging handle (e.g., WhatsApp)",
-            "Company name and website URL",
-            "Project scope, budget parameters, and creative requirements",
-            "Any additional attachments, design briefs, or background notes you include",
+            "Company or business name",
+            "Service you are interested in",
+            "Estimated project budget",
+            "Project description and requirements",
+            "Any additional information you choose to provide",
+          ],
+          afterParagraphs: [
+            "If you contact us directly through email or WhatsApp, we may also receive the information contained in those communications.",
           ],
         },
         {
-          subtitle: "Information Collected Automatically",
+          subtitle: "Automatically Collected Information",
           paragraphs: [
-            "When you browse our website, our hosting environment and edge network may log standard, non-personally identifiable technical telemetry necessary for routing and site security:",
+            "When you visit our website, certain technical information may be collected automatically, including:",
           ],
           bulletPoints: [
-            "Internet Protocol (IP) address",
-            "Browser type, version, and operating system",
-            "Referring website URL and exit pages",
-            "Timestamps of requests and server response codes",
+            "IP address",
+            "Browser type and version",
+            "Device and operating system information",
+            "Pages visited and interactions",
+            "Referring website",
+            "Date and time of access",
+          ],
+          afterParagraphs: [
+            "This information helps us understand website performance, maintain security, and improve the user experience.",
           ],
         },
       ],
     },
     {
-      id: "how-we-use-information",
+      id: "how-we-use-your-information",
       sectionNumber: "03",
-      title: "How We Use Information",
+      title: "How We Use Your Information",
       content: [
-        "Color Vision processes personal information strictly for legitimate commercial, operational, and client communication purposes. Specifically, your data is used to:",
+        "We use collected information for legitimate business and operational purposes, including:",
       ],
-      subsections: [
-        {
-          subtitle: "Core Uses",
-          paragraphs: [],
-          bulletPoints: [
-            "Review and respond to incoming project inquiries and studio correspondence",
-            "Evaluate project scope, feasibility, and deliver tailored design proposals",
-            "Execute client agreements, project milestones, design handoffs, and invoicing",
-            "Maintain the security, stability, and diagnostic performance of our website",
-            "Comply with applicable legal, accounting, and tax recordkeeping obligations",
-          ],
-        },
-        {
-          subtitle: "No Marketing Exploitation",
-          paragraphs: [
-            "We do not sell, rent, monetize, or broker your personal information. We do not use your contact information for unsolicited mass marketing or automated email sequences without explicit, affirmative consent.",
-          ],
-        },
+      bulletPoints: [
+        "Responding to project inquiries and questions.",
+        "Understanding your project requirements.",
+        "Preparing proposals, estimates, and service recommendations.",
+        "Communicating about potential or ongoing projects.",
+        "Providing requested services.",
+        "Improving our website, services, and user experience.",
+        "Maintaining website security and preventing fraudulent activity.",
+        "Meeting applicable legal and regulatory obligations.",
+      ],
+      trailingContent: [
+        "We do not sell your personal information to third parties.",
       ],
     },
     {
-      id: "cookies-and-analytics",
+      id: "project-inquiries-and-communication",
       sectionNumber: "04",
-      title: "Cookies & Analytics",
+      title: "Project Inquiries and Communication",
       content: [
-        "We believe in minimal, privacy-conscious web design. Our current website implementation does not utilize invasive behavioral advertising pixels, cross-site social media tracking cookies, or third-party marketing tags.",
-        "Essential technical storage (such as session headers and CDN cache keys) may be deployed strictly to enable responsive rendering, web font display, and security firewall operations.",
-        "Should Color Vision implement privacy-first aggregate analytics in the future to understand general visitor counts or geographical distribution, this section will be updated with full disclosure of the tool and data retention parameters.",
+        "When you submit a project inquiry through our website, the information you provide may be processed through our website backend and transactional email service to deliver your inquiry to our business email address.",
+        "We may use your email address to:",
       ],
-      callout: {
-        type: "notice",
-        title: "Notice: Zero Analytics Cookies Currently Deployed",
-        text: "Color Vision does not currently install analytics trackers, marketing pixels, or advertising beacons on your device. Any future deployment of privacy-focused aggregate analytics will be transparently disclosed here.",
-      },
+      bulletPoints: [
+        "Acknowledge receipt of your inquiry.",
+        "Respond to your questions.",
+        "Discuss project requirements.",
+        "Share relevant proposals or service information.",
+      ],
+      trailingContent: [
+        "We do not use project inquiry information for unrelated marketing communications without an appropriate basis.",
+      ],
     },
     {
-      id: "sharing-information",
+      id: "cookies-and-similar-technologies",
       sectionNumber: "05",
-      title: "Sharing Information",
+      title: "Cookies and Similar Technologies",
       content: [
-        "We treat your creative concepts and personal data with discretion. Information is shared only with trusted infrastructure providers essential to our studio operations under strict confidentiality obligations:",
+        "Our website may use cookies and similar technologies to support essential website functionality and understand how visitors interact with our website.",
+        "These technologies may be used for:",
       ],
-      subsections: [
-        {
-          subtitle: "Service Providers & Infrastructure",
-          paragraphs: [
-            "Information may pass through or be securely stored by our verified operational infrastructure:",
-          ],
-          bulletPoints: [
-            "Web Hosting & Edge Infrastructure (e.g., Vercel / Next.js edge platform)",
-            "Transactional Email Routing Providers (e.g., Resend, standard SMTP mail systems)",
-            "Professional Studio Communication Tools (e.g., official studio email and WhatsApp Business)",
-          ],
-        },
-        {
-          subtitle: "Legal & Regulatory Compliance",
-          paragraphs: [
-            "We may disclose personal data if required to do so by applicable law, court order, or authorized governmental authority, or where necessary to defend our legal rights, property, or client safety.",
-          ],
-        },
+      bulletPoints: [
+        "Essential website functionality.",
+        "Website performance and security.",
+        "Remembering relevant website preferences.",
+        "Understanding visitor behaviour and improving website usability, where analytics tools are enabled.",
+      ],
+      trailingContent: [
+        "You can manage or disable cookies through your browser settings. Disabling certain cookies may affect some website functionality.",
+        "Where required, we will request consent before using non-essential cookies or tracking technologies.",
+      ],
+    },
+    {
+      id: "third-party-services",
+      sectionNumber: "06",
+      title: "Third-Party Services",
+      content: [
+        "We may use trusted third-party service providers to operate, maintain, and improve our website and business operations.",
+        "These may include:",
+      ],
+      bulletPoints: [
+        "Website Hosting: Hostinger may provide hosting infrastructure for our website.",
+        "DNS and Website Security: Cloudflare may process technical information to manage DNS, security, and website traffic.",
+        "Business Email: Zoho Mail is used for business email communication.",
+        "Transactional Email: Resend may be used to securely deliver project inquiry notifications and automated email confirmations.",
+        "Website Analytics: Analytics services may be used to understand website performance and visitor interactions, where configured.",
+      ],
+      trailingContent: [
+        "These providers may process relevant information according to their own privacy policies and service agreements. We do not authorise them to use your personal information for unrelated purposes.",
+      ],
+    },
+    {
+      id: "sharing-of-personal-information",
+      sectionNumber: "07",
+      title: "Sharing of Personal Information",
+      content: [
+        "We do not sell, rent, or trade your personal information.",
+        "We may share relevant information only when necessary:",
+      ],
+      bulletPoints: [
+        "With trusted service providers who support our website and business operations.",
+        "When required by applicable law, legal proceedings, or lawful government requests.",
+        "To protect our rights, property, security, or the safety of others.",
+        "With your permission or at your direction.",
+      ],
+      trailingContent: [
+        "We aim to share only the information necessary for the relevant purpose.",
       ],
     },
     {
       id: "data-storage-and-security",
-      sectionNumber: "06",
+      sectionNumber: "08",
       title: "Data Storage and Security",
       content: [
-        "We implement reasonable and industry-standard technical and organizational security measures to protect submitted information against unauthorized access, loss, misuse, or alteration.",
-        "All data transmitted between your browser and our website is protected using Transport Layer Security (TLS/HTTPS) encryption.",
-        "While we apply rigorous standards to protect our systems, no method of electronic storage or internet transmission can be certified as 100% impenetrable. Consequently, we cannot provide an absolute guarantee of total security against unforeseen security compromises.",
+        "We take reasonable technical and organisational measures to protect personal information against unauthorised access, disclosure, alteration, loss, or misuse.",
+        "These measures may include:",
+      ],
+      bulletPoints: [
+        "Secure website connections using HTTPS.",
+        "Restricted access to administrative systems.",
+        "Secure handling of application credentials.",
+        "Appropriate hosting and infrastructure security.",
+        "Limiting access to personal information to authorised individuals.",
+      ],
+      trailingContent: [
+        "However, no method of internet transmission or electronic storage is completely secure. We cannot guarantee absolute security.",
       ],
     },
     {
       id: "data-retention",
-      sectionNumber: "07",
+      sectionNumber: "09",
       title: "Data Retention",
       content: [
-        "Color Vision retains personal data only for as long as is reasonably necessary to fulfill the specific purposes for which it was collected, including fulfilling client contractual agreements, addressing follow-up support, and complying with statutory accounting, tax, or legal requirements.",
-        "Project inquiry records that do not result in an active client engagement are routinely reviewed and pruned from our active inboxes when no longer needed for business follow-up.",
+        "We retain personal information only for as long as reasonably necessary to fulfil the purposes described in this policy.",
+        "For example:",
+      ],
+      bulletPoints: [
+        "Project inquiries may be retained while we communicate about a potential project.",
+        "Client-related information may be retained for the duration of a business relationship and any necessary legal or administrative period.",
+        "Technical and security logs may be retained for operational and security purposes.",
+      ],
+      trailingContent: [
+        "When information is no longer required, we will take reasonable steps to securely delete or anonymise it, subject to applicable legal obligations.",
       ],
     },
     {
       id: "your-privacy-rights",
-      sectionNumber: "08",
+      sectionNumber: "10",
       title: "Your Privacy Rights",
       content: [
-        "Depending on your geographical location and applicable privacy laws, you may hold rights concerning the personal information we maintain about you, including:",
+        "Depending on applicable law, you may have rights relating to your personal information, including:",
       ],
-      subsections: [
-        {
-          subtitle: "Available Rights",
-          paragraphs: [],
-          bulletPoints: [
-            "The right to request confirmation of whether we hold personal data concerning you",
-            "The right to request a copy of the personal information you have provided to us",
-            "The right to request the correction of inaccurate or incomplete records",
-            "The right to request the deletion or erasure of your personal details, subject to overriding legal retention mandates",
-          ],
-        },
-        {
-          subtitle: "Exercising Your Rights",
-          paragraphs: [
-            "To submit a privacy inquiry or exercise your data rights, please email us directly at info@colorvision.lk with the subject line \"Data Privacy Request.\" We will verify your identity and review your request in accordance with applicable legal timelines.",
-          ],
-        },
+      bulletPoints: [
+        "Requesting access to personal information we hold about you.",
+        "Requesting correction of inaccurate or incomplete information.",
+        "Requesting deletion of personal information where applicable.",
+        "Raising concerns about how your information is collected or used.",
+        "Withdrawing consent where processing is based on consent.",
+        "Objecting to certain types of processing where applicable.",
+      ],
+      trailingContent: [
+        "To make a privacy-related request, contact us using the details provided below.",
+        "We may need to verify your identity before responding to certain requests.",
       ],
     },
     {
-      id: "third-party-links",
-      sectionNumber: "09",
-      title: "Third-Party Links",
+      id: "international-data-processing",
+      sectionNumber: "11",
+      title: "International Data Processing",
       content: [
-        "Our website may contain links to external third-party websites, portfolio platforms (such as Behance or Dribbble), client showcase URLs, or messaging providers (such as WhatsApp).",
-        "Color Vision does not operate or control these third-party platforms. When you follow an external link, you leave our website and become subject to that operator's distinct privacy policies and terms. We encourage you to review their policies directly.",
+        "Some of our third-party service providers may process or store information on servers located outside Sri Lanka.",
+        "Where this occurs, information may be subject to the laws and regulations of the relevant jurisdictions.",
+        "We take reasonable steps to use service providers that maintain appropriate security and data protection measures.",
       ],
     },
     {
-      id: "policy-updates",
-      sectionNumber: "10",
-      title: "Policy Updates",
+      id: "childrens-privacy",
+      sectionNumber: "12",
+      title: "Children's Privacy",
       content: [
-        "We reserve the right to amend this Privacy Policy periodically to reflect changes in our design studio operations, website functionality, or applicable statutory standards.",
-        "Any revisions will be posted directly to this page with an updated \"Last Updated\" revision date at the top of the policy. Continued use of our website following the publication of changes signifies your acknowledgment of the updated terms.",
+        "Our website and services are intended for businesses, organisations, and individuals seeking professional design services.",
+        "We do not knowingly collect personal information from children for purposes unrelated to our services.",
+        "If you believe a child has provided personal information to us, please contact us so we can review the matter and take appropriate action.",
+      ],
+    },
+    {
+      id: "external-links",
+      sectionNumber: "13",
+      title: "External Links",
+      content: [
+        "Our website may contain links to third-party websites, platforms, or services.",
+        "We are not responsible for the privacy practices, content, or security of external websites. We encourage visitors to review the privacy policies of those websites before sharing personal information.",
+      ],
+    },
+    {
+      id: "changes-to-this-privacy-policy",
+      sectionNumber: "14",
+      title: "Changes to This Privacy Policy",
+      content: [
+        "We may update this Privacy Policy from time to time to reflect changes in our services, website functionality, third-party providers, or applicable legal requirements.",
+        'Any updates will be published on this page with a revised "Last Updated" date.',
+        "We encourage visitors to review this page periodically.",
       ],
     },
     {
       id: "contact",
-      sectionNumber: "11",
-      title: "Contact Information",
+      sectionNumber: "15",
+      title: "Contact Us",
       content: [
-        "If you have any questions, clarifications, or requests concerning this Privacy Policy or our studio data practices, please reach out directly through our verified studio channels:",
+        "If you have questions, concerns, or requests relating to this Privacy Policy or the way we handle personal information, please contact us.",
+        "Color Vision\nEmail: info@colorvision.lk\nPhone: +94 76 142 8445\nWebsite: https://colorvision.lk",
+        "We will make reasonable efforts to review and respond to privacy-related inquiries.",
+        "Your privacy matters to us. We are committed to handling your information responsibly and transparently.",
       ],
     },
   ],
