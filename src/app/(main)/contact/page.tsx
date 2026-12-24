@@ -53,13 +53,18 @@ export default async function ContactPage() {
     getServices(),
   ]);
 
-  // Dynamically populate form service options from CMS services collection (deduplicated)
+  // Dynamically populate form service options from CMS services collection (deduplicated + "Other")
+  const baseServiceOptions =
+    services.length > 0
+      ? Array.from(new Set(services.map((s) => s.name)))
+      : contactData.form.serviceOptions;
+  const serviceOptionsWithOther = baseServiceOptions.some((opt) => opt.trim().toLowerCase() === "other")
+    ? baseServiceOptions
+    : [...baseServiceOptions, "Other"];
+
   const dynamicForm = {
     ...contactData.form,
-    serviceOptions:
-      services.length > 0
-        ? Array.from(new Set(services.map((s) => s.name)))
-        : contactData.form.serviceOptions,
+    serviceOptions: serviceOptionsWithOther,
   };
 
   const webpageSchema = getWebPageSchema({

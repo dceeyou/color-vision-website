@@ -20,7 +20,7 @@ export const contactData: ContactPageData = {
       "Logo Design & Brand Guidelines",
       "Product Packaging Design",
       "Full Brand & Product Package",
-      "Other Inquiries",
+      "Other",
     ],
     budgetOptions: [
       "< $5,000",

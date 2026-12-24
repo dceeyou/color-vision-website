@@ -57,6 +57,13 @@ export function buildBusinessNotificationEmail(
   const safeCompany = escapeHtml(inquiry.company);
   const safeService = escapeHtml(inquiry.service);
   const safeBudget = escapeHtml(inquiry.budget);
+  const safeBudgetMeta =
+    inquiry.budgetStatus === "selected" && inquiry.budgetCurrency && inquiry.budgetAmount !== null
+      ? `Currency: ${inquiry.budgetCurrency} · Amount: ${inquiry.budgetAmount.toLocaleString("en-US")}`
+      : inquiry.budgetStatus === "not_sure"
+        ? "Status: Not sure yet"
+        : "Status: Not provided (left blank)";
+  const safeBudgetMetaHtml = escapeHtml(safeBudgetMeta);
   const safeTimeline = escapeHtml(inquiry.timeline);
   const safeDetailsHtml = formatMultilineHtml(inquiry.details);
   const safeTimestamp = escapeHtml(ts.combined);
@@ -131,7 +138,8 @@ export function buildBusinessNotificationEmail(
                     Estimated Budget
                   </td>
                   <td style="padding:10px 0;border-bottom:1px solid #2A2C31;vertical-align:top;font-size:14px;color:#F4F2ED;">
-                    ${safeBudget}
+                    <span style="display:block;font-weight:600;">${safeBudget}</span>
+                    <span style="display:block;font-size:12px;color:#8E9098;margin-top:2px;">${safeBudgetMetaHtml}</span>
                   </td>
                 </tr>
                 <tr>
@@ -181,7 +189,7 @@ export function buildBusinessNotificationEmail(
     `Email Address: ${inquiry.email}`,
     `Company / Business: ${inquiry.company}`,
     `Service Required: ${inquiry.service}`,
-    `Estimated Budget: ${inquiry.budget}`,
+    `Estimated Budget: ${inquiry.budget} (${safeBudgetMeta})`,
     `Timeline: ${inquiry.timeline}`,
     `Submitted At: ${ts.combined}`,
     "",

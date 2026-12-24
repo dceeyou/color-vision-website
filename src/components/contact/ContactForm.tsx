@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { ContactFormData } from "@/lib/contact/types";
+import {
+  BudgetCurrencyCode,
+  BudgetStatus,
+  DEFAULT_BUDGET_CURRENCY,
+  formatBudgetSummary,
+} from "@/lib/contact/budgetConfig";
+import EstimatedBudgetField from "@/components/contact/EstimatedBudgetField";
 
 interface ContactFormProps {
   data: ContactFormData;
@@ -14,10 +21,22 @@ export default function ContactForm({ data }: ContactFormProps) {
     email: "",
     company: "",
     service: "",
-    budget: "",
+    customService: "",
     details: "",
     _hp: "",
   });
+
+  const [budgetCurrency, setBudgetCurrency] = useState<BudgetCurrencyCode>(DEFAULT_BUDGET_CURRENCY);
+  const [budgetAmount, setBudgetAmount] = useState<number | null>(null);
+  const [budgetStatus, setBudgetStatus] = useState<BudgetStatus>("blank");
+
+  const serviceOptions = useMemo(() => {
+    const cleaned = (data.serviceOptions || []).filter(Boolean);
+    if (cleaned.some((opt) => opt.trim().toLowerCase() === "other")) {
+      return cleaned;
+    }
+    return [...cleaned, "Other"];
+  }, [data.serviceOptions]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -27,7 +46,11 @@ export default function ContactForm({ data }: ContactFormProps) {
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
 
-  const validateField = (field: string, value: string): string => {
+  const validateField = (
+    field: string,
+    value: string,
+    currentService: string = formData.service
+  ): string => {
     switch (field) {
       case "name":
         if (!value.trim()) return "Full name is required.";
@@ -42,6 +65,17 @@ export default function ContactForm({ data }: ContactFormProps) {
       case "service":
         if (!value) return "Please select a service category.";
         return "";
+      case "customService":
+        if (currentService === "Other") {
+          if (!value.trim()) return "Please specify your service requirement.";
+          if (value.trim().length < 3) {
+            return "Custom service requirement must be at least 3 characters.";
+          }
+          if (value.trim().length > 150) {
+            return "Custom service requirement must be 150 characters or fewer.";
+          }
+        }
+        return "";
       case "details":
         if (!value.trim()) return "Project details are required.";
         if (value.trim().length < 10) return "Please provide at least 10 characters describing your project.";
@@ -53,14 +87,27 @@ export default function ContactForm({ data }: ContactFormProps) {
 
   const handleBlur = (field: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    const error = validateField(field, formData[field as keyof typeof formData]);
+    const val = formData[field as keyof typeof formData] ?? "";
+    const error = validateField(field, String(val));
     setErrors((prev) => ({ ...prev, [field]: error }));
   };
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => {
+      const updated = { ...prev, [field]: value };
+      if (field === "service" && value !== "Other") {
+        updated.customService = prev.customService;
+      }
+      return updated;
+    });
+
+    if (field === "service" && value !== "Other") {
+      setErrors((prev) => ({ ...prev, customService: "" }));
+    }
+
     if (touched[field]) {
-      const error = validateField(field, value);
+      const nextService = field === "service" ? value : formData.service;
+      const error = validateField(field, value, nextService);
       setErrors((prev) => ({ ...prev, [field]: error }));
     }
   };
@@ -74,6 +121,7 @@ export default function ContactForm({ data }: ContactFormProps) {
       name: true,
       email: true,
       service: true,
+      ...(formData.service === "Other" ? { customService: true } : {}),
       details: true,
     };
     setTouched((prev) => ({ ...prev, ...allTouched }));
@@ -83,6 +131,7 @@ export default function ContactForm({ data }: ContactFormProps) {
       name: validateField("name", formData.name),
       email: validateField("email", formData.email),
       service: validateField("service", formData.service),
+      customService: validateField("customService", formData.customService, formData.service),
       details: validateField("details", formData.details),
     };
 
@@ -92,7 +141,9 @@ export default function ContactForm({ data }: ContactFormProps) {
     if (hasErrors) {
       const firstErrorKey = Object.keys(newErrors).find((k) => newErrors[k]);
       if (firstErrorKey) {
-        document.getElementById(`field-${firstErrorKey}`)?.focus();
+        const targetId =
+          firstErrorKey === "customService" ? "field-custom-service" : `field-${firstErrorKey}`;
+        document.getElementById(targetId)?.focus();
       }
       return;
     }
@@ -102,11 +153,32 @@ export default function ContactForm({ data }: ContactFormProps) {
     setSubmitStatus("idle");
     setStatusMessage("");
 
+    const formattedBudget =
+      budgetStatus === "blank"
+        ? ""
+        : formatBudgetSummary({
+            status: budgetStatus,
+            currency: budgetCurrency,
+            amount: budgetAmount,
+          });
+
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          company: formData.company,
+          service: formData.service,
+          customService: formData.service === "Other" ? formData.customService : "",
+          budget: formattedBudget,
+          budgetStatus,
+          budgetCurrency,
+          budgetAmount,
+          details: formData.details,
+          _hp: formData._hp,
+        }),
       });
 
       const resData = await res.json().catch(() => ({}));
@@ -148,10 +220,13 @@ export default function ContactForm({ data }: ContactFormProps) {
       email: "",
       company: "",
       service: "",
-      budget: "",
+      customService: "",
       details: "",
       _hp: "",
     });
+    setBudgetCurrency(DEFAULT_BUDGET_CURRENCY);
+    setBudgetAmount(null);
+    setBudgetStatus("blank");
     setTouched({});
     setErrors({});
     setSubmitStatus("idle");
@@ -334,7 +409,7 @@ export default function ContactForm({ data }: ContactFormProps) {
               <option value="" disabled className="text-[#8E9098]">
                 Select a service
               </option>
-              {data.serviceOptions.map((opt, idx) => (
+              {serviceOptions.map((opt, idx) => (
                 <option key={`${opt}-${idx}`} value={opt} className="bg-[#111218] text-[#F4F2ED]">
                   {opt}
                 </option>
@@ -349,34 +424,63 @@ export default function ContactForm({ data }: ContactFormProps) {
           </div>
         </div>
 
-        {/* Project Budget Field (Optional) */}
-        <div>
-          <label
-            htmlFor="field-budget"
-            className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
-          >
-            {data.budgetLabel || "Estimated Budget"}{" "}
-            {!/\(optional/i.test(data.budgetLabel || "") && (
-              <span className="text-[#8E9098] font-[400] text-[11px] font-mono">(Optional range)</span>
+        {/* Conditional Custom Requirement Field when "Other" Service is Selected */}
+        {formData.service === "Other" && (
+          <div>
+            <label
+              htmlFor="field-custom-service"
+              className="block text-[13px] font-[600] uppercase tracking-[0.12em] text-[#F4F2ED] mb-2"
+            >
+              Custom Service Requirement <span className="text-[#FF5108]">*</span>
+            </label>
+            <input
+              type="text"
+              id="field-custom-service"
+              name="customService"
+              maxLength={150}
+              value={formData.customService}
+              onChange={(e) => handleChange("customService", e.target.value)}
+              onBlur={() => handleBlur("customService")}
+              placeholder="e.g. Pitch deck design, consulting workshop, custom integration"
+              className={`w-full px-4 py-3.5 rounded-xl bg-white/[0.03] border text-[#F4F2ED] placeholder:text-[#8E9098] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] ${
+                touched.customService && errors.customService
+                  ? "border-red-500/70 bg-red-500/[0.02]"
+                  : "border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108]"
+              }`}
+              aria-invalid={Boolean(touched.customService && errors.customService)}
+              aria-describedby={touched.customService && errors.customService ? "error-custom-service" : undefined}
+            />
+            {touched.customService && errors.customService && (
+              <p id="error-custom-service" role="alert" className="text-red-400 text-[12.5px] mt-1.5 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>{errors.customService}</span>
+              </p>
             )}
-          </label>
-          <select
-            id="field-budget"
-            name="budget"
-            value={formData.budget}
-            onChange={(e) => handleChange("budget", e.target.value)}
-            className="w-full px-4 py-3.5 rounded-xl bg-[#0e0f14] border border-white/[0.12] hover:border-white/[0.2] focus:border-[#FF5108] text-[#F4F2ED] text-[15px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5108] cursor-pointer"
-          >
-            <option value="" className="text-[#8E9098]">
-              Select budget range (optional)
-            </option>
-            {data.budgetOptions.map((opt) => (
-              <option key={opt} value={opt} className="bg-[#111218] text-[#F4F2ED]">
-                {opt}
-              </option>
-            ))}
-          </select>
-        </div>
+          </div>
+        )}
+
+        {/* Interactive Currency & Budget Slider (Optional) */}
+        <EstimatedBudgetField
+          currency={budgetCurrency}
+          amount={budgetAmount}
+          status={budgetStatus}
+          error={errors.budget}
+          onCurrencyChange={(nextCurrency) => {
+            setBudgetCurrency(nextCurrency);
+            if (errors.budget) setErrors((prev) => ({ ...prev, budget: "" }));
+          }}
+          onAmountChange={(nextAmount, nextStatus) => {
+            setBudgetAmount(nextAmount);
+            setBudgetStatus(nextStatus);
+            if (errors.budget) setErrors((prev) => ({ ...prev, budget: "" }));
+          }}
+          onToggleNotSure={() => {
+            setBudgetStatus((prev) =>
+              prev === "not_sure" ? (budgetAmount !== null ? "selected" : "blank") : "not_sure"
+            );
+            if (errors.budget) setErrors((prev) => ({ ...prev, budget: "" }));
+          }}
+        />
 
         {/* Project Details Textarea */}
         <div>

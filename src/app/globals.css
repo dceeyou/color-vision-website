@@ -118,6 +118,41 @@ input, button, select, textarea, optgroup {
   background: var(--muted);
 }
 
+/* Estimated Project Budget Interactive Range Thumb */
+.cv-budget-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FF5108;
+  border: 2px solid #08090D;
+  box-shadow: 0 0 0 2px rgba(255, 81, 8, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cv-budget-range:hover:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px rgba(255, 81, 8, 0.25);
+}
+
+.cv-budget-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FF5108;
+  border: 2px solid #08090D;
+  box-shadow: 0 0 0 2px rgba(255, 81, 8, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cv-budget-range:hover:not(:disabled)::-moz-range-thumb {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px rgba(255, 81, 8, 0.25);
+}
+
 /* Animated Marquee */
 @keyframes marquee-scroll {
   0% {

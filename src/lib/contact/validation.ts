@@ -1,11 +1,22 @@
+import {
+  BudgetCurrencyCode,
+  BudgetStatus,
+  formatBudgetSummary,
+  isSupportedBudgetCurrency,
+} from "@/lib/contact/budgetConfig";
+
 export interface ValidatedInquiry {
   name: string;
   headerSafeName: string;
   email: string;
   company: string;
   service: string;
+  customService: string;
   headerSafeService: string;
   budget: string;
+  budgetStatus: BudgetStatus;
+  budgetCurrency: BudgetCurrencyCode | null;
+  budgetAmount: number | null;
   timeline: string;
   details: string;
 }
@@ -87,6 +98,20 @@ export function parseAndValidateInquiry(rawBody: unknown): ValidationOutcome {
     fieldErrors.service = "Please select a valid service category.";
   }
 
+  let cleanCustomService = "";
+  if (rawService === "Other") {
+    cleanCustomService =
+      typeof body.customService === "string"
+        ? stripUnsafeControlChars(body.customService, false).trim()
+        : "";
+    if (cleanCustomService.length < 3 || cleanCustomService.length > 150) {
+      fieldErrors.customService =
+        "Please describe the custom service you require (3 to 150 characters).";
+    }
+  } else if (body.customService !== undefined && body.customService !== null && typeof body.customService === "string") {
+    cleanCustomService = stripUnsafeControlChars(body.customService, false).trim().slice(0, 150);
+  }
+
   const rawDetails =
     typeof body.details === "string"
       ? stripUnsafeControlChars(body.details.replace(/\r\n?/g, "\n"), true).trim()
@@ -107,14 +132,72 @@ export function parseAndValidateInquiry(rawBody: unknown): ValidationOutcome {
     }
   }
 
+  // Budget status, currency, and numeric amount (plus backward-compatible string support)
   let cleanBudget = "";
-  if (body.budget !== undefined && body.budget !== null) {
+  let resolvedBudgetStatus: BudgetStatus = "blank";
+  let resolvedBudgetCurrency: BudgetCurrencyCode | null = null;
+  let resolvedBudgetAmount: number | null = null;
+
+  const hasStructuredBudget =
+    body.budgetStatus !== undefined ||
+    body.budgetCurrency !== undefined ||
+    body.budgetAmount !== undefined;
+
+  if (hasStructuredBudget) {
+    const rawStatus = body.budgetStatus;
+    if (
+      rawStatus !== undefined &&
+      rawStatus !== "blank" &&
+      rawStatus !== "selected" &&
+      rawStatus !== "not_sure"
+    ) {
+      fieldErrors.budget = "Invalid budget status.";
+    } else {
+      resolvedBudgetStatus = (rawStatus as BudgetStatus) || "blank";
+    }
+
+    if (resolvedBudgetStatus === "selected") {
+      if (!isSupportedBudgetCurrency(body.budgetCurrency)) {
+        fieldErrors.budget = "Please select a supported budget currency (USD, GBP, or LKR).";
+      } else {
+        resolvedBudgetCurrency = body.budgetCurrency;
+      }
+
+      if (
+        typeof body.budgetAmount !== "number" ||
+        !Number.isFinite(body.budgetAmount) ||
+        body.budgetAmount < 0 ||
+        body.budgetAmount > 1_000_000_000
+      ) {
+        fieldErrors.budget = "Please enter a valid positive budget amount.";
+      } else {
+        resolvedBudgetAmount = Math.round(body.budgetAmount);
+      }
+    } else if (resolvedBudgetStatus === "not_sure") {
+      if (body.budgetCurrency !== undefined && body.budgetCurrency !== null && isSupportedBudgetCurrency(body.budgetCurrency)) {
+        resolvedBudgetCurrency = body.budgetCurrency;
+      }
+      resolvedBudgetAmount = null;
+    }
+
+    if (!fieldErrors.budget) {
+      cleanBudget = formatBudgetSummary({
+        status: resolvedBudgetStatus,
+        currency: resolvedBudgetCurrency,
+        amount: resolvedBudgetAmount,
+      });
+    }
+  } else if (body.budget !== undefined && body.budget !== null) {
     if (typeof body.budget !== "string") {
       fieldErrors.budget = "Budget selection must be plain text.";
     } else {
       cleanBudget = stripUnsafeControlChars(body.budget, false).trim();
       if (cleanBudget.length > 100) {
         fieldErrors.budget = "Budget selection must be 100 characters or fewer.";
+      } else if (/^not sure yet$/i.test(cleanBudget)) {
+        resolvedBudgetStatus = "not_sure";
+      } else if (cleanBudget.length > 0) {
+        resolvedBudgetStatus = "selected";
       }
     }
   }
@@ -142,6 +225,10 @@ export function parseAndValidateInquiry(rawBody: unknown): ValidationOutcome {
 
   const [localPart, domainPart] = rawEmail.split("@");
   const normalizedEmail = `${localPart}@${domainPart.toLowerCase()}`;
+  const displayService =
+    rawService === "Other" && cleanCustomService
+      ? `Other — ${cleanCustomService}`
+      : rawService;
 
   return {
     ok: true,
@@ -150,9 +237,13 @@ export function parseAndValidateInquiry(rawBody: unknown): ValidationOutcome {
       headerSafeName: sanitizeHeaderValue(rawName) || "Visitor",
       email: normalizedEmail,
       company: cleanCompany || "Not provided",
-      service: rawService,
-      headerSafeService: sanitizeHeaderValue(rawService) || "Design Inquiry",
+      service: displayService,
+      customService: rawService === "Other" ? cleanCustomService : "",
+      headerSafeService: sanitizeHeaderValue(displayService) || "Design Inquiry",
       budget: cleanBudget || "Not provided",
+      budgetStatus: resolvedBudgetStatus,
+      budgetCurrency: resolvedBudgetCurrency,
+      budgetAmount: resolvedBudgetAmount,
       timeline: cleanTimeline || "Not provided",
       details: rawDetails,
     },
